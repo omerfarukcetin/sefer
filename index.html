@@ -588,6 +588,9 @@ button.chainline{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
 #zfull.ok .zf-c small{color:var(--leaf)}#zfull.ok #zfr{stroke:var(--leaf)}
 .zf-hint{text-align:center;color:var(--mist);font-size:var(--t-meta)}
 .btn.wa{background:#1fa855;border-color:#1fa855;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+.kzlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.kzi{display:flex;align-items:center;gap:8px}.kzl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.kzl b{font-size:var(--t-item)}.kzl small{color:var(--mist);font-size:var(--t-meta)}
+.kzp{padding:9px 14px;min-width:84px}.kzrow{width:100%;text-align:left}
 /* ---- tutarlılık: tek kutu ve yazı ölçüsü ---- */
 .panel,.hcard,.fold,.chainbox,.weekbar,.scard2,.stat,.hedit,.trow{border-radius:var(--r-lg);padding:var(--pad)}
 .fold{padding:0}.fold summary{padding:var(--pad)}.fold .sgrid,.ybox{padding:0 var(--pad) var(--pad)}
@@ -1071,6 +1074,46 @@ function notifAct(a,id,k){
 }
 function actFromUrl(){ const m=location.search.match(/[?&]act=([a-z]+)~([^~&]+)~(\d{4}-\d\d-\d\d)/); if(!m) return; history.replaceState(null,'',location.pathname+location.hash); setTimeout(()=>notifAct(m[1],decodeURIComponent(m[2]),m[3]),300); }
 
+/* ================= KAZA TAKİBİ: kaza namazları ve oruçlar ================= */
+const KZ=[['sabah','Sabah'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı'],['vitir','Vitir']];
+const kz = () => S.kaza || null;
+const kzDay = k => (S.days[k]||{}).kz || {};
+function kzDone(){ const out={}; for(const d of Object.values(S.days)) for(const [id,n] of Object.entries(d.kz||{})) out[id]=(out[id]||0)+(+n||0); return out; }
+function kzStats(){ const c=kz(); if(!c) return null; const D=kzDone(); const items=[...KZ.filter(([id])=>id!=='vitir'||c.vitir!==false),['oruc','Oruç']].map(([id,l])=>{ const tot=+((id==='oruc'?c.oruc:(c.nmz||{})[id])||0), d=D[id]||0; return {id,l,tot,d,left:Math.max(0,tot-d)}; });
+  const N=items.filter(x=>x.id!=='oruc'), O=items.find(x=>x.id==='oruc');
+  const span=Math.min(30,Math.round((new Date(dk())-new Date(c.since||dk()))/864e5)+1); let last30=0; for(let i=0;i<span;i++){ const z=kzDay(addDays(dk(),-i)); for(const [id,n] of Object.entries(z)) if(id!=='oruc') last30+=+n||0; }
+  const today=Object.entries(kzDay(dk())).reduce((s,[id,n])=>s+(id==='oruc'?0:+n||0),0);
+  return {items,N,O,nLeft:N.reduce((s,x)=>s+x.left,0),nTot:N.reduce((s,x)=>s+x.tot,0),nDone:N.reduce((s,x)=>s+Math.min(x.d,x.tot),0),today,pace:span>=7?last30/span:0}; }
+const fmtN = n => (+n||0).toLocaleString('tr-TR');
+function kzEta(left,pace){ if(!left) return 'Bitti, Allah kabul etsin.'; if(!pace) return ''; const days=Math.ceil(left/pace), y=Math.floor(days/365), m=Math.round((days%365)/30);
+  return `Son 30 günün hızıyla ${y?y+' yıl ':''}${m?m+' ay':y?'':'1 aydan az'} içinde biter.`; }
+function kazaRow(){ const st=kzStats(); if(!st) return ''; const g=+kz().goal||0;
+  return `<button class="task multi kzrow" data-act="kzopen"><span class="medal" style="--c:var(--sky)">${ico('huzur')}</span>
+    <span class="tx"><b>Kaza</b><small>${g?`Bugün ${st.today} / ${g}`:`Bugün ${st.today}`} · ${fmtN(st.nLeft)} namaz${st.O.tot?`, ${fmtN(st.O.left)} oruç`:''} kaldı</small>${st.nTot?`<span class="mbar"><i style="width:${(st.nDone/st.nTot*100).toFixed(1)}%;background:var(--sky)"></i></span>`:''}</span><span class="chev">›</span></button>`; }
+function openKaza(){
+  const st=kzStats(); if(!st) return openKazaSet();
+  const z=kzDay(dk()), row=x=>`<div class="kzi"><div class="kzl"><b>${x.l}</b><small>${fmtN(x.left)} kaldı${x.tot?` / ${fmtN(x.tot)}`:''}${z[x.id]?` · bugün ${z[x.id]}`:''}</small><span class="mbar"><i style="width:${x.tot?Math.min(100,x.d/x.tot*100):0}%;background:var(--sky)"></i></span></div>
+    ${z[x.id]?`<button class="qbtn" data-act="kzm" data-id="${x.id}" aria-label="${x.l} bir azalt">−</button>`:''}<button class="btn turq kzp" data-act="kzp" data-id="${x.id}" ${!x.left?'disabled':''}>${x.id==='oruc'?'Tuttum':'Kıldım'}</button></div>`;
+  modal(`<h3>Kaza borcum</h3><p class="muted" style="margin:2px 0 4px">${fmtN(st.nLeft)} namaz${st.O.tot?`, ${fmtN(st.O.left)} oruç`:''} kaldı. ${kzEta(st.nLeft,st.pace)}</p>
+    <div class="kzlist">${st.N.map(row).join('')}</div>${st.O.tot||st.O.d?`<div class="kzlist" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">${row(st.O)}</div>`:''}
+    <button class="linkb" style="margin-top:14px;font-size:var(--t-meta)" data-act="kzset">Borcu ya da günlük hedefi düzenle</button>`);
+}
+function openKazaSet(){
+  const c=kz()||{nmz:{},oruc:0,vitir:true,goal:0}, D=kzDone();
+  modal(`<h3>Kaza borcunu gir</h3><p class="muted" style="margin:2px 0 12px">Kılamadığın namazları ve tutamadığın oruçları yaklaşık olarak gir. Kıldıkça işaretlersin, kalan sayı düşer. Zincire sayılmaz.</p>
+    <span class="lab">Hızlı hesap</span><div class="sureadd" style="grid-template-columns:1fr auto"><input id="kz_y" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Kaç yıllık namaz? Örneğin 3"><button class="btn" data-act="kzyil">Doldur</button></div>
+    <p class="muted" style="font-size:var(--t-meta);margin:6px 0 12px">Her vakte yıl × 365 yazar. Sonra tek tek düzeltebilirsin.</p>
+    <div class="g3">${KZ.map(([id,l])=>`<label><span class="lab">${l}</span><input id="kz_${id}" type="number" inputmode="numeric" min="0" value="${+((c.nmz||{})[id]||0)||''}" placeholder="0"></label>`).join('')}</div>
+    <label class="ck" style="margin-top:8px"><input type="checkbox" id="kz_vit" ${c.vitir!==false?'checked':''}> Vitir namazını da takip et</label>
+    <div class="g2" style="margin-top:12px"><label><span class="lab">Kaza orucu (gün)</span><input id="kz_oruc" type="number" inputmode="numeric" min="0" value="${+c.oruc||''}" placeholder="0"></label>
+      <label><span class="lab">Günlük hedef (namaz)</span><input id="kz_goal" type="number" inputmode="numeric" min="0" value="${+c.goal||''}" placeholder="İsteğe bağlı"></label></div>
+    <p class="muted" style="font-size:var(--t-meta);margin-top:8px">Girdiğin sayılar toplam borç. Bugüne kadar işaretlediklerin (${fmtN(Object.entries(D).filter(([k])=>k!=='oruc').reduce((s,[,n])=>s+n,0))} namaz) bundan düşülür.</p>
+    <button class="btn turq" style="width:100%;margin-top:12px" data-act="kzsave">Kaydet</button>
+    ${kz()?`<button class="linkb" style="margin-top:12px;font-size:var(--t-meta)" data-act="kzoff">Kaza takibini kapat</button>`:''}`);
+}
+function kzMark(id,d){ const r=rec(); r.kz=r.kz||{}; r.kz[id]=Math.max(0,(r.kz[id]||0)+d); if(!r.kz[id]) delete r.kz[id]; if(!Object.keys(r.kz).length) delete r.kz; vib(d>0?12:15); save(); render(); openKaza();
+  if(d>0){ const st=kzStats(), g=+kz().goal||0; toast(id==='oruc'?'Kaza orucu işaretlendi.':g&&st.today===g?`Bugünkü ${g} kaza tamam.`:`${KZ.find(x=>x[0]===id)[1]} kazası işaretlendi. ${fmtN(st.nLeft)} kaldı.`); } }
+
 /* ---------- zamanlayıcı ---------- */
 let TM=null, tmInt=null, actx=null;
 const mmss = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
@@ -1153,7 +1196,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='72';
+const CFG=window.SEFER_CONFIG||{}, VER='73';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1173,7 +1216,7 @@ function mergeDays(older,newer){
     for(const id of new Set([...Object.keys(a.prog||{}),...Object.keys(b.prog||{})])){
       const pa=(a.prog||{})[id], pb=(b.prog||{})[id], n=Math.max(pa||0,pb||0), src=Math.max(pa!=null?(+a.u||0):0, pb!=null?(+b.u||0):0);
       if(del[id] && del[id]>=src) continue; prog[id]=n; }
-    out[k]={...a,...b,done,prog,del,excused:b.u?!!b.excused:!!(a.excused||b.excused),note:b.u?(b.note||''):(b.note||a.note||''),nmz:{...(a.nmz||{}),...(b.nmz||{})},u:Math.max(+a.u||0,+b.u||0)||undefined};
+    out[k]={...a,...b,done,prog,del,excused:b.u?!!b.excused:!!(a.excused||b.excused),note:b.u?(b.note||''):(b.note||a.note||''),nmz:{...(a.nmz||{}),...(b.nmz||{})},kz:b.u?b.kz:(b.kz||a.kz),u:Math.max(+a.u||0,+b.u||0)||undefined};
   }
   return out;
 }
@@ -1849,7 +1892,7 @@ function vBugun(){
   const grp = (title,items,first,pre='') => { const open=items.filter(it=>!it.done); if(!open.length&&!pre) return '';
     return `<div class="group ${first?'first':''} g-${title==='İbadet'?'ib':title==='Sağlık'?'sa':'ge'}"><div class="ghead"><h3>${title}</h3><small>${open.length?open.length+' kaldı':'tamam'}</small></div><div class="tcard">${pre}${open.map(rowOf).join('')}</div></div>`; };
   const asIt = L => L.map(t=>({t,done:isDone(t,k)}));
-  const gV='', gD=grp('İbadet',[...vitems,...asIt(dini)],true,namazRow(vnow)), gG=grp('Gelişim',asIt(diger),!gD), gS=grp('Sağlık',asIt(saglik),!gD&&!gG);
+  const gV='', gD=grp('İbadet',[...vitems,...asIt(dini)],true,namazRow(vnow)+kazaRow()), gG=grp('Gelişim',asIt(diger),!gD), gS=grp('Sağlık',asIt(saglik),!gD&&!gG);
   const doneItems=[...vitems,...asIt(dini),...asIt(diger),...asIt(saglik)].filter(it=>it.done&&!(it.t&&it.t.quick));
   const quickDone=asIt(saglik).concat(asIt(diger),asIt(dini)).filter(it=>it.done&&it.t&&it.t.quick);
   const ex=excuseBox(), left2=excuseLeft(), barP=need?Math.min(100,n/need*100):100;
@@ -1985,6 +2028,8 @@ function vAyarlar(){
       <div class="tlist" style="margin-top:14px">${S.tasks.filter(t=>!t.parent).map(t=>`<button class="trow2" data-act="edit" data-id="${esc(t.id)}"><span class="medal sm" style="--c:${col(t)}">${ico(t.icon)}</span>
       <span class="tx"><b>${esc(t.name)}${t.dini?'<span class="tag">İbadet</span>':''}</b><small>${esc(taskSummary(t))}</small></span><span class="chev">›</span></button>`).join('')}</div>
       <button class="btn" style="width:100%;margin-top:12px" data-act="add">${ico('plus')} Görev ekle</button>
+      <div class="panel"><h3>Kaza takibi</h3><p class="muted" style="font-size:var(--t-body);margin-bottom:8px">${kz()?(()=>{const st=kzStats();return `${fmtN(st.nLeft)} namaz${st.O.tot?`, ${fmtN(st.O.left)} oruç`:''} kaldı.`;})():'Kaza namazı ve orucu borcunu gir, kıldıkça işaretle. Zincire sayılmaz.'}</p>
+        <button class="btn" data-act="${kz()?'kzset':'kzopen'}">${kz()?'Borcu düzenle':'Kaza takibini başlat'}</button></div>
       <div class="panel"><h3>Hazır görevler</h3><p class="muted" style="font-size:var(--t-body);margin-bottom:8px">Sağlık için hazır ayarlı görevler. Dokununca eklenir; zincire sayılmaz, istersen düzenleyebilirsin.</p>
         <div class="chips">${TPL_L.map(([k,l])=>`<button class="chip" data-act="tpladd" data-id="${k}">${ico('plus')} ${l}</button>`).join('')}</div></div>
       <p class="muted" style="font-size:var(--t-meta);margin-top:10px">Günlerini, hatırlatma saatini ya da sırasını değiştirmek için göreve dokun.</p>`;
@@ -2151,6 +2196,14 @@ const ACT={
   cpct:v=>{ S.chainPct=+v; save(); render(); },
   nmzv:v=>{ const c=nmz(), l=c.list.includes(v)?c.list.filter(x=>x!==v):[...c.list,v]; S.nmz={...c,list:NAMAZ.map(x=>x[0]).filter(x=>l.includes(x))}; save(); render(); },
   tpladd:k=>addTpl(k),
+  kzopen:()=>openKaza(), kzset:()=>openKazaSet(),
+  kzp:id=>kzMark(id,1), kzm:id=>kzMark(id,-1),
+  kzyil:()=>{ const y=+$('kz_y').value||0; if(y<=0) return toast('Kaç yıl olduğunu yaz.'); KZ.forEach(([id])=>{ $('kz_'+id).value=Math.round(y*365); }); },
+  kzsave:()=>{ const nmz={}; KZ.forEach(([id])=>{ const v=Math.max(0,Math.round(+$('kz_'+id).value||0)); if(v) nmz[id]=v; });
+    const oruc=Math.max(0,Math.round(+$('kz_oruc').value||0)), goal=Math.max(0,Math.round(+$('kz_goal').value||0));
+    if(!Object.keys(nmz).length&&!oruc) return toast('En az bir sayı gir.');
+    S.kaza={nmz,oruc,goal,vitir:$('kz_vit').checked,since:(kz()&&kz().since)||dk()}; save(); render(); openKaza(); toast('Kaza takibi kaydedildi. Bugün sayfasında İbadet bölümünde.'); },
+  kzoff:()=>{ if(!confirmTwice('kzoff')) return toast('Kapatmak için bir daha dokun. İşaretlediklerin silinmez.'); delete S.kaza; save(); closeModal(); render(); toast('Kaza takibi kapatıldı.'); },
   qminus:id=>quickAdd(id,-1),
   zkopen:()=>openZikir(),
   zkname:v=>{ const el=$('zk_n'); if(el){ el.value=v; const c=$('zk_c'); if(c) c.focus(); } },
