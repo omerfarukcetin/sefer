@@ -591,6 +591,13 @@ button.chainline{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
 .kzlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .kzi{display:flex;align-items:center;gap:8px}.kzl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.kzl b{font-size:var(--t-item)}.kzl small{color:var(--mist);font-size:var(--t-meta)}
 .kzp{padding:9px 14px;min-width:84px}.kzrow{width:100%;text-align:left}
+.syncst{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:0 0 0 6px;font:inherit;font-size:var(--t-tiny);color:var(--mist);vertical-align:middle;cursor:pointer}
+.syncst i{width:7px;height:7px;border-radius:50%;background:var(--leaf);display:inline-block}
+.syncst.s-wait i{background:var(--saffron);animation:sdp 1s infinite alternate}.syncst.s-off i{background:var(--mist)}.syncst.s-err{color:var(--coral)}.syncst.s-err i{background:var(--coral)}
+@keyframes sdp{to{opacity:.3}}@media (prefers-reduced-motion:reduce){.syncst.s-wait i{animation:none}}
+.nmzi{margin-left:6px;color:var(--turq)}.nmzi::before{content:'· ';color:var(--mist)}.nmzi.late{color:var(--coral);font-weight:700}
+.dsum{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;padding:12px;border:1px solid var(--line);border-radius:14px}
+.dsum .vbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.dsl{display:flex;flex-direction:column;gap:2px}.dsl span:last-child{font-size:var(--t-body)}
 /* ---- tutarlılık: tek kutu ve yazı ölçüsü ---- */
 .panel,.hcard,.fold,.chainbox,.weekbar,.scard2,.stat,.hedit,.trow{border-radius:var(--r-lg);padding:var(--pad)}
 .fold{padding:0}.fold summary{padding:var(--pad)}.fold .sgrid,.ybox{padding:0 var(--pad) var(--pad)}
@@ -1114,6 +1121,43 @@ function openKazaSet(){
 function kzMark(id,d){ const r=rec(); r.kz=r.kz||{}; r.kz[id]=Math.max(0,(r.kz[id]||0)+d); if(!r.kz[id]) delete r.kz[id]; if(!Object.keys(r.kz).length) delete r.kz; vib(d>0?12:15); save(); render(); openKaza();
   if(d>0){ const st=kzStats(), g=+kz().goal||0; toast(id==='oruc'?'Kaza orucu işaretlendi.':g&&st.today===g?`Bugünkü ${g} kaza tamam.`:`${KZ.find(x=>x[0]===id)[1]} kazası işaretlendi. ${fmtN(st.nLeft)} kaldı.`); } }
 
+/* ---------- eşitleme göstergesi ---------- */
+function syncState(){ if(typeof cloudOn!=='function'||!cloudOn()) return '';
+  if(!navigator.onLine) return 'off'; if(saving||saveT) return 'wait';
+  if(cloudMsg&&!/Eşitlendi|Kaydediliyor/.test(cloudMsg)) return 'err'; return 'ok'; }
+function syncHtml(){ const s=syncState(); if(!s) return '<span id="syncst"></span>';
+  const L={ok:'',wait:'Kaydediliyor',off:'Çevrimdışı',err:'Eşitlenemedi'}, T={ok:'Bütün cihazlarla eşit',wait:'Değişiklikler buluta gönderiliyor',off:'İnternet yok. Bağlanınca gönderilecek',err:cloudMsg||'Eşitlenemedi'};
+  return `<button id="syncst" class="syncst s-${s}" data-act="syncinfo" title="${esc(T[s])}" aria-label="${esc(T[s])}"><i></i>${L[s]}</button>`; }
+function updSync(){ const el=$('syncst'); if(el) el.outerHTML=syncHtml(); }
+window.addEventListener('online',()=>{ updSync(); if(typeof pushCloud==='function'&&cloudOn()) pushCloud(); });
+window.addEventListener('offline',updSync);
+/* ---------- namaz satırı: vaktin çıkmasına kalan süre ---------- */
+const VEND={sabah:'gunes',ogle:'ikindi',ikindi:'aksam',aksam:'yatsi',yatsi:'imsak'}, VSTART={sabah:'imsak',ogle:'ogle',ikindi:'ikindi',aksam:'aksam',yatsi:'yatsi'};
+const NDAT={sabah:'Sabaha',ogle:'Öğleye',ikindi:'İkindiye',aksam:'Akşama',yatsi:'Yatsıya'};
+const durTxt = m => m>=60?`${Math.floor(m/60)} sa${m%60?' '+m%60+' dk':''}`:`${m} dk`;
+function nmzInfo(){
+  const k=dk(), v=vakitOf(k); if(!v) return ''; const now=new Date(), nm=now.getHours()*60+now.getMinutes(), base=kDate(k).toDateString()===now.toDateString()?0:1440;
+  const toM=hm=>{ const [h,m]=hm.split(':').map(Number); return h*60+m; }, cur=nm+base;
+  const L=[['sabah','Sabah'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı']];
+  for(const [id,lb] of L){ const st=toM(v[VSTART[id]]); let en=v[VEND[id]]?toM(v[VEND[id]]):null; if(id==='yatsi'){ const v2=vakitOf(addDays(k,1)); en=v2&&v2.imsak?toM(v2.imsak)+1440:null; }
+    if(en!=null&&cur>=st&&cur<en){ const left=en-cur;
+      if(!prayed(k,id)&&left<=45) return `<span class="nmzi ${left<=20?'late':''}">${lb} vakti: ${durTxt(left)} kaldı</span>`;
+      return ''; } }
+  return '';
+}
+/* ---------- gün özeti (takvimden) ---------- */
+function daySummary(k){
+  const r=S.days[k]||{}, parts=[], L=[['sabah','Sabah'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı']];
+  const nm=`<div class="vbtns dsum-n">${L.map(([id,lb])=>{ const d=prayed(k,id); return `<button class="vb ${d?'on':''}" data-act="dnmz" data-id="${k}|${id}" aria-pressed="${d}">${d?ico('check'):''}<span>${lb}</span></button>`; }).join('')}</div>`;
+  S.tasks.filter(isQuranRead).forEach(t=>{ const su=suresOn(t,k); if(su.length) parts.push(['Okunan sureler',su.map(x=>`${esc(x.s)}${x.n>1?' ×'+x.n:''}`).join(', ')]); });
+  const zk=[]; S.tasks.filter(t=>t.type==='count'&&!t.quick).forEach(t=>{ const e=(r.done||{})[t.id], n=e?+e.n||0:((r.prog||{})[t.id]||0); if(n) zk.push(`${esc(t.name)} ${fmtN(n)}`); });
+  Object.entries(r.zk||{}).forEach(([n,c])=>zk.push(`${esc(n)} ${fmtN(c)}`)); if(zk.length) parts.push(['Zikirler',zk.join(', ')]);
+  const pg=[]; S.tasks.filter(t=>(t.type==='pages'||t.type==='hatim')&&!t.parent).forEach(t=>{ const e=(r.done||{})[t.id]; if(e&&+e.n) pg.push(`${esc(t.name)} ${e.n} sayfa`); }); if(pg.length) parts.push(['Okuma',pg.join(', ')]);
+  const h=[]; S.tasks.filter(t=>t.type==='count'&&t.quick).forEach(t=>{ const e=(r.done||{})[t.id], n=e?Math.max(+e.n||0,(r.prog||{})[t.id]||0):((r.prog||{})[t.id]||0); if(n) h.push(`${esc(t.name)} ${n}${t.goal?' / '+t.goal:''}${unitOf(t)?' '+esc(unitOf(t)):''}`); }); if(h.length) parts.push(['Sağlık',h.join(', ')]);
+  const kzz=Object.entries(r.kz||{}); if(kzz.length) parts.push(['Kaza',kzz.map(([id,n])=>`${id==='oruc'?'Oruç':(KZ.find(x=>x[0]===id)||[,id])[1]} ${n}`).join(', ')]);
+  return `<div class="dsum"><span class="lab">Namaz</span>${nm}${parts.map(([a,b])=>`<div class="dsl"><span class="lab">${a}</span><span>${b}</span></div>`).join('')}</div>`;
+}
+
 /* ---------- zamanlayıcı ---------- */
 let TM=null, tmInt=null, actx=null;
 const mmss = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
@@ -1196,7 +1240,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='73';
+const CFG=window.SEFER_CONFIG||{}, VER='74';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1242,8 +1286,8 @@ function mergeTasks(older,newer){
   const ids=[...(ordSrc.tasks||[]).map(t=>t.id), ...(other.tasks||[]).map(t=>t.id)].filter((id,i,arr)=>arr.indexOf(id)===i&&out.has(id));
   return {tasks:ids.map(id=>out.get(id)), tdel, tordU:ordSrc.tordU, tordS:JSON.stringify(ids)};
 }
-function setCloud(m){ cloudMsg=m; if(tab==='ayarlar'&&setTab==='hesap'){ const el=$('cloudmsg'); if(el) el.textContent=m; } }
-function scheduleSave(){ if(!cloudOn()) return; clearTimeout(saveT); saveT=setTimeout(()=>{ saveT=null; pushCloud(); },500); }
+function setCloud(m){ cloudMsg=m; updSync(); if(tab==='ayarlar'&&setTab==='hesap'){ const el=$('cloudmsg'); if(el) el.textContent=m; } }
+function scheduleSave(){ if(!cloudOn()) return; clearTimeout(saveT); saveT=setTimeout(()=>{ saveT=null; pushCloud(); },500); updSync(); }
 function flushSave(){ if(saveT){ clearTimeout(saveT); saveT=null; pushCloud(); } }
 window.addEventListener('pagehide',flushSave);
 const SYNC_KEY='sefer-sync';
@@ -1812,7 +1856,7 @@ function vHeader(){
   const T=todays(), d=T.filter(t=>isDone(t,dk())).length, TC=T.filter(inChain), dc=TC.filter(t=>isDone(t,dk())).length, need=chainNeed(TC.length), linked=TC.length&&dc>=need, warn=excuseBox().includes('warn');
   const glowNow = linked&&wasLinked===false; setTimeout(()=>{ wasLinked=!!linked; },0); if(wasLinked===null) wasLinked=!!linked;
   return `<div class="hrow"><div class="brandm">${ico('huzur')}</div>
-    <div class="who"><strong>${kDate(dk()).toLocaleDateString('tr-TR',{weekday:'long'})}, ${kDate(dk()).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</strong><span>${hijri(kDate(dk()))}</span></div>
+    <div class="who"><strong>${kDate(dk()).toLocaleDateString('tr-TR',{weekday:'long'})}, ${kDate(dk()).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</strong><span>${hijri(kDate(dk()))} ${syncHtml()}</span></div>
     <button class="pills" data-act="chainmenu" aria-label="Zincir ve mazeret"><span class="pill ${warn?'risk':''}" style="color:var(--saffron)" title="Zincir">${ico('chain')}<span style="color:var(--white)">${chainNow()} gün</span>${warn?'<i class="pdot"></i>':''}</span><span class="pill" style="color:var(--turq)">${ico('check')}<span style="color:var(--white)">${d} / ${T.length}</span></span></button></div>
     ${tab==='bugun'&&T.length?`<div class="hprog ${linked?'ok':''} ${linked&&wasLinked===false?'glow':''}" title="Zincir için ${need} görev"><i style="width:${Math.min(100,TC.length?dc/need*100:100).toFixed(0)}%"></i></div>`:''}`;
 }
@@ -1862,7 +1906,7 @@ function namazRow(vnow){
   const L=[['sabah','Sabah','imsak'],['ogle','Öğle','ogle'],['ikindi','İkindi','ikindi'],['aksam','Akşam','aksam'],['yatsi','Yatsı','yatsi']];
   const dn=L.filter(([id])=>prayed(k,id)).length;
   return `<div class="task multi namaz ${L.some(([id])=>id===justPrayed)?'pop':''}"><span class="medal" style="--c:var(--turq)">${ico('huzur')}</span>
-    <span class="tx"><b>Namaz</b><small>${dn} / 5 kılındı</small></span>
+    <span class="tx"><b>Namaz</b><small>${dn} / 5 kılındı${dn<5?nmzInfo():''}</small></span>
     <span class="vbtns">${L.map(([id,lb,vk])=>{ const d=prayed(k,id), open=late||!v||v[vk]<=hm, nowv=vnow===id||(id==='sabah'&&vnow==='sabah');
       return `<button class="vb ${d?'on':''} ${!d&&open&&nowv?'now':''} ${id===justPrayed?'pop':''}" data-act="nmzpr" data-id="${id}" ${!d&&!open?'disabled':''} aria-pressed="${d}" aria-label="${lb} namazı ${d?'kılındı':'kılınmadı'}">${d?ico('check'):''}<span>${lb}</span></button>`; }).join('')}</span></div>`;
 }
@@ -1962,6 +2006,7 @@ function openDay(k){
   const st=dayState(k);
   modal(`<h3>${kDate(k).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</h3>
     <p class="muted" style="margin:4px 0 6px">${st==='full'?'Zincir halkası tamam.':excused(k)?'Mazeretli gün: seriler korundu.':`${T.filter(t=>!isWeekly(t)&&isDone(t,k)).length} / ${T.filter(t=>!isWeekly(t)).length} görev yapıldı.`}</p>
+    ${daySummary(k)}<h4 class="sub">Görevler</h4>
     ${past?'<p class="muted" style="font-size:var(--t-meta);margin-bottom:6px">Unuttuğun bir görevi işaretleyebilir ya da yanlış işaretlediğini kaldırabilirsin.</p>':''}
     ${T.map(row).join('')||'<p class="muted">Bu gün planlı görev yoktu.</p>'}
     ${past?`<label class="ck" style="margin-top:12px"><input type="checkbox" data-f="dex" data-id="${k}" ${excused(k)?'checked':''}> Bu günü mazeretli say <span class="muted">(bu ay ${Math.max(0,excuseLeft(k))} hak)</span></label>`:''}
@@ -2210,7 +2255,7 @@ const ACT={
   zksave:()=>{ const n=($('zk_n').value||'').trim(), c=Math.round(+$('zk_c').value||0); if(!n) return toast('Zikrin adını yaz.'); if(c<=0) return toast('Kaç kez çektiğini yaz.');
     const r=rec(); r.zk=r.zk||{}; r.zk[n]=(r.zk[n]||0)+c; save(); render(); openZikir(); toast(`${n} ${r.zk[n]} oldu.`); },
   zkdel:n=>{ const r=rec(); if(r.zk){ delete r.zk[n]; if(!Object.keys(r.zk).length) delete r.zk; } save(); render(); openZikir(); },
-  nmzpr:v=>{ justPrayed=v; setTimeout(()=>{ justPrayed=''; },900); markPrayed(v,dk(),undefined,true); },
+  nmzpr:v=>{ if(prayed(dk(),v)&&!confirmTwice('nmzun'+v)) return toast(`${(NAMAZ.find(x=>x[0]===v)||[])[1]} işaretini kaldırmak için tekrar dokun.`); justPrayed=v; setTimeout(()=>{ justPrayed=''; },900); markPrayed(v,dk(),undefined,true); },
   rapor:()=>openRapor(),
   rapwk:k=>openRapor(k),
   sradd:id=>addSure(id),
@@ -2241,6 +2286,8 @@ const ACT={
   excuse:k=>{ if(excuseLeft(k)<=0) return toast('Bu ayki mazeret hakların bitti.'); closeModal(); rec(k).excused=true; save(); toast(k===dk()?'Bugün mazeretli sayıldı. Serilerin korunuyor.':'Dün mazeretli sayıldı. Serilerin kurtarıldı.'); render(); },
   unexcuse:k=>{ if(S.days[k]) S.days[k].excused=false; save(); closeModal(); render(); },
   day:k=>openDay(k),
+  dnmz:v=>{ const [k,id]=v.split('|'); if(k>dk()) return; markPrayed(id,k,undefined,true); openDay(k); },
+  syncinfo:()=>{ const s=syncState(); if(s==='err'){ tab='ayarlar'; setTab='hesap'; render(); return; } toast(s==='ok'?'Bütün cihazlarla eşit.':s==='wait'?'Değişiklikler buluta gönderiliyor.':'İnternet yok. Bağlanınca kendiliğinden gönderilecek.'); },
   calm:d=>{ const cur=dk().slice(0,7), m=calM||cur, [y,mo]=m.split('-').map(Number), n=new Date(y,mo-1+(+d),1); const nm=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); calM=nm>cur?cur:nm; render(); },
   setTab:v=>{ setTab=v; render(); },
   uiTheme:v=>{ S.ui.theme=v; save(); applyUI(); render(); },
