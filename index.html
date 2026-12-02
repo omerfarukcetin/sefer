@@ -593,11 +593,15 @@ button.chainline{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
 .kzp{padding:9px 14px;min-width:84px}.kzrow{width:100%;text-align:left}
 .syncst{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:0 0 0 6px;font:inherit;font-size:var(--t-tiny);color:var(--mist);vertical-align:middle;cursor:pointer}
 .syncst i{width:7px;height:7px;border-radius:50%;background:var(--leaf);display:inline-block}
-.syncst.s-wait i{background:var(--saffron);animation:sdp 1s infinite alternate}.syncst.s-off i{background:var(--mist)}.syncst.s-err{color:var(--coral)}.syncst.s-err i{background:var(--coral)}
+.syncst.s-wait i{background:var(--saffron);animation:sdp 1s infinite alternate}.syncst.s-off i{background:var(--mist)}.syncst.s-err,.syncst.s-out{color:var(--coral)}.syncst.s-out i{background:var(--coral)}.syncst.s-err i{background:var(--coral)}
 @keyframes sdp{to{opacity:.3}}@media (prefers-reduced-motion:reduce){.syncst.s-wait i{animation:none}}
 .nmzi{margin-left:6px;color:var(--turq)}.nmzi::before{content:'· ';color:var(--mist)}.nmzi.late{color:var(--coral);font-weight:700}
 .dsum{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;padding:12px;border:1px solid var(--line);border-radius:14px}
 .dsum .vbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.dsl{display:flex;flex-direction:column;gap:2px}.dsl span:last-child{font-size:var(--t-body)}
+.wkpg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}.wkd{display:flex;flex-direction:column;align-items:center;gap:2px}
+.wkb{width:100%;height:56px;display:flex;align-items:flex-end;background:color-mix(in srgb,var(--line) 40%,transparent);border-radius:8px;overflow:hidden}.wkb i{display:block;width:100%;background:var(--turq);border-radius:8px 8px 0 0}
+.wkd b{font-size:var(--t-meta)}.wkd small{font-size:var(--t-tiny);color:var(--mist)}
+.webwarn{display:block;margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--coral) 18%,transparent);color:var(--white);font-size:var(--t-meta);text-decoration:none}
 /* ---- tutarlılık: tek kutu ve yazı ölçüsü ---- */
 .panel,.hcard,.fold,.chainbox,.weekbar,.scard2,.stat,.hedit,.trow{border-radius:var(--r-lg);padding:var(--pad)}
 .fold{padding:0}.fold summary{padding:var(--pad)}.fold .sgrid,.ybox{padding:0 var(--pad) var(--pad)}
@@ -1122,11 +1126,11 @@ function kzMark(id,d){ const r=rec(); r.kz=r.kz||{}; r.kz[id]=Math.max(0,(r.kz[i
   if(d>0){ const st=kzStats(), g=+kz().goal||0; toast(id==='oruc'?'Kaza orucu işaretlendi.':g&&st.today===g?`Bugünkü ${g} kaza tamam.`:`${KZ.find(x=>x[0]===id)[1]} kazası işaretlendi. ${fmtN(st.nLeft)} kaldı.`); } }
 
 /* ---------- eşitleme göstergesi ---------- */
-function syncState(){ if(typeof cloudOn!=='function'||!cloudOn()) return '';
+function syncState(){ if(/claude/.test(location.hostname)) return ''; if(CFG.supabaseUrl&&!sbUser) return 'out'; if(typeof cloudOn!=='function'||!cloudOn()) return '';
   if(!navigator.onLine) return 'off'; if(saving||saveT) return 'wait';
   if(cloudMsg&&!/Eşitlendi|Kaydediliyor/.test(cloudMsg)) return 'err'; return 'ok'; }
 function syncHtml(){ const s=syncState(); if(!s) return '<span id="syncst"></span>';
-  const L={ok:'',wait:'Kaydediliyor',off:'Çevrimdışı',err:'Eşitlenemedi'}, T={ok:'Bütün cihazlarla eşit',wait:'Değişiklikler buluta gönderiliyor',off:'İnternet yok. Bağlanınca gönderilecek',err:cloudMsg||'Eşitlenemedi'};
+  const L={ok:'',wait:'Kaydediliyor',off:'Çevrimdışı',err:'Eşitlenemedi',out:'Giriş yap'}, T={out:'Bu cihaz eşitlenmiyor. Giriş yapmak için dokun',ok:'Bütün cihazlarla eşit',wait:'Değişiklikler buluta gönderiliyor',off:'İnternet yok. Bağlanınca gönderilecek',err:cloudMsg||'Eşitlenemedi'};
   return `<button id="syncst" class="syncst s-${s}" data-act="syncinfo" title="${esc(T[s])}" aria-label="${esc(T[s])}"><i></i>${L[s]}</button>`; }
 function updSync(){ const el=$('syncst'); if(el) el.outerHTML=syncHtml(); }
 window.addEventListener('online',()=>{ updSync(); if(typeof pushCloud==='function'&&cloudOn()) pushCloud(); });
@@ -1152,11 +1156,26 @@ function daySummary(k){
   S.tasks.filter(isQuranRead).forEach(t=>{ const su=suresOn(t,k); if(su.length) parts.push(['Okunan sureler',su.map(x=>`${esc(x.s)}${x.n>1?' ×'+x.n:''}`).join(', ')]); });
   const zk=[]; S.tasks.filter(t=>t.type==='count'&&!t.quick).forEach(t=>{ const e=(r.done||{})[t.id], n=e?+e.n||0:((r.prog||{})[t.id]||0); if(n) zk.push(`${esc(t.name)} ${fmtN(n)}`); });
   Object.entries(r.zk||{}).forEach(([n,c])=>zk.push(`${esc(n)} ${fmtN(c)}`)); if(zk.length) parts.push(['Zikirler',zk.join(', ')]);
-  const pg=[]; S.tasks.filter(t=>(t.type==='pages'||t.type==='hatim')&&!t.parent).forEach(t=>{ const e=(r.done||{})[t.id]; if(e&&+e.n) pg.push(`${esc(t.name)} ${e.n} sayfa`); }); if(pg.length) parts.push(['Okuma',pg.join(', ')]);
+  const pg=[]; S.tasks.filter(isPageTask).forEach(t=>{ const n=pagesOn(t,k); if(n) pg.push(`${esc(t.name)} ${n}`); }); const tp=dayPages(k); if(tp) parts.push([`Okuma: toplam ${tp} sayfa`,pg.join(', ')]);
   const h=[]; S.tasks.filter(t=>t.type==='count'&&t.quick).forEach(t=>{ const e=(r.done||{})[t.id], n=e?Math.max(+e.n||0,(r.prog||{})[t.id]||0):((r.prog||{})[t.id]||0); if(n) h.push(`${esc(t.name)} ${n}${t.goal?' / '+t.goal:''}${unitOf(t)?' '+esc(unitOf(t)):''}`); }); if(h.length) parts.push(['Sağlık',h.join(', ')]);
   const kzz=Object.entries(r.kz||{}); if(kzz.length) parts.push(['Kaza',kzz.map(([id,n])=>`${id==='oruc'?'Oruç':(KZ.find(x=>x[0]===id)||[,id])[1]} ${n}`).join(', ')]);
   return `<div class="dsum"><span class="lab">Namaz</span>${nm}${parts.map(([a,b])=>`<div class="dsl"><span class="lab">${a}</span><span>${b}</span></div>`).join('')}</div>`;
 }
+
+/* ---------- açık kalan sekme eski sürümde kalmasın: yeni sürüm varsa kendini yeniler ---------- */
+let updWanted=false;
+const busyUI = () => (document.activeElement&&/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) || $('modal').classList.contains('open') || (typeof TM!=='undefined'&&TM&&TM.running) || (typeof ZF!=='undefined'&&ZF);
+function updReady(){ // aynı sürümle 10 dakikada bir defadan fazla yenilemez (GitHub önbelleği eski sayfayı verirse döngüye girmesin)
+  let last={}; try{ last=JSON.parse(sessionStorage.getItem('sefer-rl')||'{}'); }catch(e){}
+  if(last.v===VER&&Date.now()-last.t<600000){ updWanted=false; return false; }
+  updWanted=true; if(busyUI()) return false;
+  try{ sessionStorage.setItem('sefer-rl',JSON.stringify({v:VER,t:Date.now()})); persist(); }catch(e){} location.reload(); return true; }
+async function checkUpdate(){ if(location.protocol!=='https:'||/claude/.test(location.hostname)) return;
+  try{ const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const m=(await r.text()).match(/VER='(\d+)'/); if(m&&+m[1]>+VER) updReady(); }catch(e){} }
+setInterval(()=>{ if(updWanted) updReady(); else if(document.visibilityState==='visible') checkUpdate(); },300000);
+setInterval(()=>{ if(updWanted) updReady(); },5000);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkUpdate(); });
+const newerApp = d => d && +(d.appVer||0) > +VER;
 
 /* ---------- zamanlayıcı ---------- */
 let TM=null, tmInt=null, actx=null;
@@ -1240,7 +1259,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='75';
+const CFG=window.SEFER_CONFIG||{}, VER='76';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1302,11 +1321,12 @@ async function pushCloud(){
     for(let attempt=1;;attempt++){
       const g=await tmo(sb.from('sefer_state').select('data,updated_at').eq('user_id',sbUser.id).maybeSingle());
       if(g.error) throw g.error;
+      if(g.data&&newerApp(g.data.data)&&updReady()) throw new Error('Sefer güncelleniyor, sayfa yenilenecek');
       const remoteAt = g.data ? (+g.data.updated_at||0) : null;
       if(g.data&&g.data.data){ const before=JSON.stringify(S.days); S=mergeState(S,{...g.data.data,updatedAt:+g.data.updated_at||+g.data.data.updatedAt||0}); S.owner=sbUser.id; persist(); snapDays(); lastPull=Date.now();
         if(JSON.stringify(S.days)!==before && !(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName)) && !$('modal').classList.contains('open')) render(); }
       // Her yazma buluttaki sürümden büyük olmalı: aynı sürümü okuyan başka cihaz bu yazmanın üstüne yazamaz
-      const at=Math.max(+S.updatedAt||0, Date.now(), (remoteAt||0)+1); S.updatedAt=at; persist();
+      const at=Math.max(+S.updatedAt||0, Date.now(), (remoteAt||0)+1); S.updatedAt=at; S.appVer=+VER; persist();
       let r;
       if(remoteAt===null){
         r=await tmo(sb.from('sefer_state').insert({user_id:sbUser.id,data:S,updated_at:at}).select('updated_at'));
@@ -1329,6 +1349,7 @@ async function pullCloud(){
   try{ const r=await tmo(sb.from('sefer_state').select('data,updated_at').eq('user_id',sbUser.id).maybeSingle()); data=r.data; error=r.error; }catch(e){ error=e; }
   if(error){ setCloud(cloudErr(error)); syncLog('err',(error.message||String(error)).slice(0,160)); if(tab==='ayarlar') render(); return; }
   syncLog('pull',Date.now());
+  if(data&&newerApp(data.data)&&updReady()){ setCloud('Sefer güncelleniyor…'); return; }
   if(S.owner && S.owner!==sbUser.id){ S = data&&data.data ? merge(data.data) : defaults(); }
   else if(data&&data.data){ const before=JSON.stringify(data.data); S=mergeState(S,{...data.data,updatedAt:+data.updated_at||+data.data.updatedAt||0}); if(JSON.stringify(S)!==before) scheduleSave(); }
   else scheduleSave();
@@ -1403,12 +1424,15 @@ function weekSummary(ws){
   for(let k=ws;k<=we;k=addDays(k,1)){ const st=dayState(k); if(st==='full') full++; if(st==='ex'||excused(k)) ex++; if(noteOf(k)) notes.push(k); }
   const rows=S.tasks.map(t=>{
     if(isWeekly(t)){ const n=weekDone(t,ws), g=+t.perWeek||3; return `<div class="log"><span>${esc(t.name)} <span class="muted">(haftada ${g})</span></span><b style="color:${n>=g?'var(--turq)':'var(--coral)'}">${n} / ${g}</b></div>`; }
-    let s=0,d=0,p=0; for(let k=ws;k<=last;k=addDays(k,1)){ if(scheduled(t,k)&&!excused(k)){ s++; if(isDone(t,k)) d++; } if(t.type==='pages'||t.type==='hatim') p+=pagesOn(t,k); }
-    pages+=p; if(!s && !p) return '';
+    let s=0,d=0,p=0; for(let k=ws;k<=last;k=addDays(k,1)){ if(scheduled(t,k)&&!excused(k)){ s++; if(isDone(t,k)) d++; } if(isPageTask(t)) p+=pagesOn(t,k); }
+    if(t.parent) return ''; pages+=p; if(!s && !p) return '';
     return `<div class="log"><span>${esc(t.name)}${p?` <span class="muted">(${p} sayfa)</span>`:''}</span><b style="color:${d===s?'var(--turq)':'var(--coral)'}">${d} / ${s}</b></div>`; }).join('');
   const prev=addDays(ws,-7), next=addDays(ws,7);
   return `<h3>Haftalık özet</h3><p class="muted" style="margin-top:2px">${lbl}</p>
     <div class="cel-stats"><div><b>${full}</b><small>tam gün</small></div><div><b>${pages}</b><small>sayfa okundu</small></div><div><b>${ex}</b><small>mazeret</small></div></div>
+    ${pages?`<h4 class="sub">Günlük okuma</h4><div class="wkpg">${[0,1,2,3,4,5,6].map(i=>{ const k=addDays(ws,i), n=k>dk()?null:dayPages(k), mx=Math.max(1,...[0,1,2,3,4,5,6].map(j=>dayPages(addDays(ws,j))));
+      return `<div class="wkd"><span class="wkb"><i style="height:${n?Math.max(6,n/mx*100):0}%"></i></span><b>${n==null?'':n}</b><small>${WD[(kDate(k).getDay()+6)%7]}</small></div>`; }).join('')}</div>
+      <p class="muted" style="font-size:var(--t-meta);margin:4px 0 8px">Haftada toplam ${pages} sayfa, günde ortalama ${fmt1(pages/Math.max(1,Math.round((new Date(last)-new Date(ws))/864e5)+1))} sayfa.</p>`:''}
     ${rows}
     ${notes.length?`<h4 class="sub">Notların</h4>${notes.map(k=>`<div class="nprev"><b>${kDate(k).toLocaleDateString('tr-TR',{weekday:'long'})}</b><p>${esc(noteOf(k))}</p></div>`).join('')}`:''}
     <div class="between" style="margin-top:14px"><button class="btn ghost" data-act="wsum" data-id="${prev}" ${prev<wkStart(firstKey())?'disabled':''}>‹ Önceki hafta</button>
@@ -1710,6 +1734,8 @@ function hatimCard(t,compact){
 }
 /* ---------- kitap hedefi: bitiş tarihi ve günlük sayfa birbirine bağlı ---------- */
 const hasBook = t => +t.total>0;
+const isPageTask = t => !t.parent && ['pages','hatim','books'].includes(t.type);
+const dayPages = k => S.tasks.filter(isPageTask).reduce((a,t)=>a+pagesOn(t,k),0);
 function todayPages(t){ return pagesOn(t,dk()); }
 function planOf(t){ // bugünün başındaki duruma göre plan
   if(!hasBook(t)) return null; const h=hProg(t), leftStart=Math.max(0,h.left+todayPages(t));
@@ -1864,7 +1890,7 @@ function hijri(d=new Date()){ // gün, ay ve yılı sayı olarak alıp ay adın�
 function vHeader(){
   const T=todays(), d=T.filter(t=>isDone(t,dk())).length, TC=T.filter(inChain), dc=TC.filter(t=>isDone(t,dk())).length, need=chainNeed(TC.length), linked=TC.length&&dc>=need, warn=excuseBox().includes('warn');
   const glowNow = linked&&wasLinked===false; setTimeout(()=>{ wasLinked=!!linked; },0); if(wasLinked===null) wasLinked=!!linked;
-  return `<div class="hrow"><div class="brandm">${ico('huzur')}</div>
+  return `${/claude/.test(location.hostname)?'<a class="webwarn" href="https://omerfarukcetin.github.io/sefer/" target="_blank" rel="noopener">Bu kopya cihazlarınla eşitlenmez. Sefer\'i omerfarukcetin.github.io/sefer adresinden aç.</a>':''}<div class="hrow"><div class="brandm">${ico('huzur')}</div>
     <div class="who"><strong>${kDate(dk()).toLocaleDateString('tr-TR',{weekday:'long'})}, ${kDate(dk()).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</strong><span>${hijri(kDate(dk()))} ${syncHtml()}</span></div>
     <button class="pills" data-act="chainmenu" aria-label="Zincir ve mazeret"><span class="pill ${warn?'risk':''}" style="color:var(--saffron)" title="Zincir">${ico('chain')}<span style="color:var(--white)">${chainNow()} gün</span>${warn?'<i class="pdot"></i>':''}</span><span class="pill" style="color:var(--turq)">${ico('check')}<span style="color:var(--white)">${d} / ${T.length}</span></span></button></div>
     ${tab==='bugun'&&T.length?`<div class="hprog ${linked?'ok':''} ${linked&&wasLinked===false?'glow':''}" title="Zincir için ${need} görev"><i style="width:${Math.min(100,TC.length?dc/need*100:100).toFixed(0)}%"></i></div>`:''}`;
@@ -2307,7 +2333,7 @@ const ACT={
   unexcuse:k=>{ if(S.days[k]) S.days[k].excused=false; save(); closeModal(); render(); },
   day:k=>openDay(k),
   dnmz:v=>{ const [k,id]=v.split('|'); if(k>dk()) return; markPrayed(id,k,undefined,true); openDay(k); },
-  syncinfo:()=>{ const s=syncState(); if(s==='err'){ tab='ayarlar'; setTab='hesap'; render(); return; } toast(s==='ok'?'Bütün cihazlarla eşit.':s==='wait'?'Değişiklikler buluta gönderiliyor.':'İnternet yok. Bağlanınca kendiliğinden gönderilecek.'); },
+  syncinfo:()=>{ const s=syncState(); if(s==='err'||s==='out'){ tab='ayarlar'; setTab='hesap'; render(); return; } toast(s==='ok'?'Bütün cihazlarla eşit.':s==='wait'?'Değişiklikler buluta gönderiliyor.':'İnternet yok. Bağlanınca kendiliğinden gönderilecek.'); },
   calm:d=>{ const cur=dk().slice(0,7), m=calM||cur, [y,mo]=m.split('-').map(Number), n=new Date(y,mo-1+(+d),1); const nm=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); calM=nm>cur?cur:nm; render(); },
   setTab:v=>{ setTab=v; render(); },
   uiTheme:v=>{ S.ui.theme=v; save(); applyUI(); render(); },
