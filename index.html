@@ -902,6 +902,37 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .sheet .seg{background:var(--lapis)!important}
 .sheet hr{border:0;border-top:1px solid color-mix(in srgb,var(--white) 7%,transparent)}
 @media (min-width:1000px){.sheet{border-radius:26px!important;max-width:560px;margin:auto;padding-bottom:24px!important}.sheet:before{display:none}}
+/* ---- v2: takvim (hafta / ay) ---- */
+.cal2{padding:16px}
+.cal2h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cal2h h3{margin:0!important;flex:1;min-width:0;font-size:var(--t-item)!important;white-space:nowrap}
+.cal2h .seg{width:auto;padding:3px;border-radius:12px}.cal2h .seg button{padding:6px 12px;font-size:var(--t-meta);border-radius:9px}
+.cal2n{display:flex;gap:4px}.cnav2{width:32px;height:32px;border-radius:50%;background:var(--lapis3);color:var(--white);font-size:18px;line-height:1;display:grid;place-items:center}.cnav2:disabled{opacity:.3}
+.cal2g{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;margin-top:12px;justify-items:center}
+.cal2g>b{font-size:var(--t-tiny);color:var(--mist);font-weight:700;padding-bottom:2px}
+.c2{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:var(--t-meta);font-weight:700;color:var(--white);background:color-mix(in srgb,var(--lapis3) 45%,transparent)}
+.c2>span{position:relative;z-index:1}
+.c2.part{background:conic-gradient(var(--saffron) calc(var(--p)*1%),color-mix(in srgb,var(--lapis3) 70%,transparent) 0)}
+.c2.part::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--lapis2)}
+.c2.full{background:var(--saffron);color:var(--ink)}
+.c2.ex{background:color-mix(in srgb,var(--sky) 28%,transparent);color:var(--white)}
+.c2.free{background:transparent;color:var(--mist)}
+.c2.fut{background:transparent;color:var(--mist);opacity:.45}
+.c2.today{box-shadow:0 0 0 2px var(--lapis2),0 0 0 4px var(--saffron)}
+.c2.link::before{content:"";position:absolute;right:calc(100% - 2px);top:50%;width:14px;height:4px;margin-top:-2px;border-radius:2px;background:var(--saffron);z-index:0}
+.c2 em{position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--sky);z-index:1}
+.c2.full em{background:var(--ink)}
+.cal2s{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:var(--t-tiny);color:var(--mist);font-weight:600}.cal2s span{display:inline-flex;align-items:center;gap:5px}
+.lg2{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;box-sizing:border-box}.lg2.f{background:var(--saffron)}.lg2.p{border:2px solid var(--saffron)}.lg2.e{background:color-mix(in srgb,var(--sky) 45%,transparent)}
+.wk7{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px}
+.wkc{display:flex;flex-direction:column;align-items:center;gap:5px}.wkc small{font-size:var(--t-tiny);color:var(--mist);font-weight:700}.wkc b{font-size:var(--t-tiny);color:var(--mist);font-weight:700;font-variant-numeric:tabular-nums;min-height:1em}
+.wkc .c2{width:40px;height:40px}
+.wm{margin-top:14px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--white) 7%,transparent);display:grid;gap:4px}
+.wm-r{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,22px);gap:4px;align-items:center}
+.wm-h small{font-size:10px;color:var(--mist);text-align:center;font-weight:700}
+.wm-n{display:flex;align-items:center;gap:7px;min-width:0}.wm-n .ico{width:15px;height:15px;color:var(--mist);flex:none}.wm-n b{font-size:var(--t-meta);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-r>i{width:14px;height:14px;border-radius:5px;justify-self:center;background:color-mix(in srgb,var(--lapis3) 60%,transparent)}
+.wm-r>i.d{background:var(--leaf)}.wm-r>i.m{background:color-mix(in srgb,var(--coral) 35%,transparent)}.wm-r>i.e{background:color-mix(in srgb,var(--sky) 40%,transparent)}
+.wm-r>i.o{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lapis3) 80%,transparent);transform:scale(.6)}.wm-r>i.t{box-shadow:inset 0 0 0 2px var(--saffron);background:transparent}.wm-r>i.u{opacity:.35}
 </style>
 </head>
 <body>
@@ -1592,7 +1623,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='85';
+const CFG=window.SEFER_CONFIG||{}, VER='86';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2339,25 +2370,34 @@ function vBugun(){
 let calM=null, calTask=null;
 function dots7(t){ let h=''; for(let i=6;i>=0;i--){ const k=addDays(dk(),-i), sc=isWeekly(t)||scheduled(t,k);
   h+=`<i class="${!sc?'off':excused(k)?'ex':isDone(t,k)?'on':k===dk()?'pend':''}" title="${WD[wd(k)]}">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'][wd(k)]}</i>`; } return h; }
+let calW=null; const WD2=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
 function vCal(){
-  const cur=dk().slice(0,7), m=calM||cur, [y,mo]=m.split('-').map(Number), today=dk(), T=S.tasks;
-  const startDow=(new Date(y,mo-1,1).getDay()+6)%7, nd=new Date(y,mo,0).getDate();
+  const view=(S.ui&&S.ui.calView)||'ay', today=dk(), T=S.tasks;
+  const head = (label,prevAct,nextAct,nextDis) => `<div class="cal2h"><h3>${label}</h3>${seg(view,[['hafta','Hafta'],['ay','Ay']],'calview')}
+    <div class="cal2n"><button class="cnav2" data-act="${prevAct}" data-id="-1" aria-label="Önceki">‹</button><button class="cnav2" data-act="${nextAct}" data-id="1" aria-label="Sonraki" ${nextDis?'disabled':''}>›</button></div></div>`;
+  const cell = (k,lab) => { const fut=k>today, sc=T.filter(t=>scheduled(t,k)), dn=sc.filter(t=>isDone(t,k)).length, dst=dayState(k);
+    const cls = fut?'fut' : dst==='full'?'full' : dst==='ex'?'ex' : dst==='rest'?'free' : dn?'part':'';
+    const link = !fut && ['full','ex'].includes(dst) && wd(k)!==0 && ['full','ex'].includes(dayState(addDays(k,-1)));
+    return {fut,sc,dn,cls,html:`<button class="c2 ${cls} ${link?'link':''} ${k===today?'today':''}" style="--p:${sc.length?Math.round(dn/sc.length*100):0}" ${fut?'disabled':`data-act="day" data-id="${k}"`} aria-label="${lab}: ${dn} / ${sc.length} görev"><span>${+k.slice(8)}</span>${noteOf(k)?'<em></em>':''}</button>`}; };
+  if(view==='hafta'){
+    const ws=calW||wkStart(today), we=addDays(ws,6), D=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
+    const fmt=k=>kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+    const rows=T.filter(t=>!t.parent&&D.some(k=>scheduled(t,k)||isWeekly(t))).map(t=>`<div class="wm-r"><span class="wm-n">${ico(icoFor(t))}<b>${esc(t.name)}</b></span>${D.map(k=>{ const sc=isWeekly(t)||scheduled(t,k), d=isDone(t,k);
+      return `<i class="${k>today?'u':!sc?'o':d?'d':excused(k)?'e':k===today?'t':'m'}" title="${WD[wd(k)]}"></i>`; }).join('')}</div>`).join('');
+    const tot=D.filter(k=>k<=today).reduce((a,k)=>{ const sc=T.filter(t=>scheduled(t,k)); return [a[0]+sc.filter(t=>isDone(t,k)).length,a[1]+sc.length]; },[0,0]);
+    return `<div class="calbox panel cal2">${head(`${fmt(ws)} – ${fmt(we)}`,'calw','calw',ws>=wkStart(today))}
+      <div class="wk7">${D.map((k,i)=>{ const c=cell(k,WD[i]); return `<div class="wkc"><small>${WD[i]}</small>${c.html}<b>${c.fut?'':c.sc.length?`${c.dn}/${c.sc.length}`:'–'}</b></div>`; }).join('')}</div>
+      ${rows?`<div class="wm"><div class="wm-r wm-h"><span></span>${WD2.map(w=>`<small>${w}</small>`).join('')}</div>${rows}</div>`:''}
+      <p class="cal2s">Bu hafta ${tot[0]} / ${tot[1]} görev · ${D.filter(k=>k<=today&&dayState(k)==='full').length} zincir halkası</p></div>`;
+  }
+  const cur=today.slice(0,7), m=calM||cur, [y,mo]=m.split('-').map(Number), startDow=(new Date(y,mo-1,1).getDay()+6)%7, nd=new Date(y,mo,0).getDate();
   let cells='', full=0, ex=0;
   for(let i=0;i<startDow;i++) cells+='<span></span>';
-  for(let d=1;d<=nd;d++){
-    const k=`${m}-${String(d).padStart(2,'0')}`, fut=k>today, sc=T.filter(t=>scheduled(t,k)), dn=sc.filter(t=>isDone(t,k)).length;
-    if(sc.length&&dn===sc.length&&!fut) full++; if(excused(k)) ex++;
-    const dst=dayState(k), cls = fut?'fut' : dst==='full'?'full' : dst==='ex'?'ex' : dst==='rest'?'free' : dn?'part':'';
-    const pst = dayState(addDays(k,-1)), link = !fut && ['full','ex'].includes(dayState(k)) && wd(k)!==0 && ['full','ex'].includes(pst);
-    cells+=`<button class="cd ${cls} ${link?'link':''} ${k===today?'today':''}" ${fut?'disabled':`data-act="day" data-id="${k}"`} aria-label="${d}: ${dn}/${sc.length}">${noteOf(k)?'<em class="ndot2"></em>':''}${d}${sc.length>1&&!fut&&dn?`<i>${dn}/${sc.length}</i>`:''}</button>`;
-  }
+  for(let d=1;d<=nd;d++){ const k=`${m}-${String(d).padStart(2,'0')}`, c=cell(k,String(d)); if(c.cls==='full') full++; if(c.cls==='ex') ex++; cells+=c.html; }
   const label=new Date(y,mo-1,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
-  return `<div class="calbox panel"><div class="between"><button class="btn ghost cnav" data-act="calm" data-id="-1" aria-label="Önceki ay">‹</button>
-      <h3 style="margin:0;text-transform:capitalize">${label}</h3>
-      <button class="btn ghost cnav" data-act="calm" data-id="1" aria-label="Sonraki ay" ${m>=cur?'disabled':''}>›</button></div>
-    <div class="cal">${WD.map(w=>`<b>${w}</b>`).join('')}${cells}</div>
-    <div class="calleg"><span><i class="full"></i>Zincir halkası</span><span><i class="part"></i>Bir kısmı</span><span><i class="ex"></i>Mazeretli</span></div>
-    <div class="calsum"><div><b>${full}</b><small>tam gün</small></div><div><b>${ex}</b><small>mazeret</small></div><div><b>${Math.max(0,excuseLeft())}</b><small>kalan hak</small></div></div></div>`;
+  return `<div class="calbox panel cal2">${head(label.charAt(0).toLocaleUpperCase('tr')+label.slice(1),'calm','calm',m>=cur)}
+    <div class="cal2g">${WD2.map(w=>`<b>${w}</b>`).join('')}${cells}</div>
+    <p class="cal2s"><span><i class="lg2 f"></i>${full} tam gün</span><span><i class="lg2 p"></i>kısmen</span><span><i class="lg2 e"></i>${ex} mazeret</span><span>${Math.max(0,excuseLeft())} hak kaldı</span></p></div>`;
 }
 let foldOpen=false;
 function vTakip(){
@@ -2697,6 +2737,8 @@ const ACT={
   day:k=>openDay(k),
   dnmz:v=>{ const [k,id]=v.split('|'); if(k>dk()) return; markPrayed(id,k,undefined,true); openDay(k); },
   syncinfo:()=>{ const s=syncState(); if(s==='err'||s==='out'){ tab='ayarlar'; setTab='hesap'; render(); return; } toast(s==='ok'?'Bütün cihazlarla eşit.':s==='wait'?'Değişiklikler buluta gönderiliyor.':'İnternet yok. Bağlanınca kendiliğinden gönderilecek.'); },
+  calview:v=>{ S.ui.calView=v; save(false); render(); },
+  calw:d=>{ const cw=wkStart(dk()), w=addDays(calW||cw,7*(+d)); calW=w>=cw?null:w; render(); },
   calm:d=>{ const cur=dk().slice(0,7), m=calM||cur, [y,mo]=m.split('-').map(Number), n=new Date(y,mo-1+(+d),1); const nm=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); calM=nm>cur?cur:nm; render(); },
   setTab:v=>{ setTab=v; render(); },
   uiTheme:v=>{ S.ui.theme=v; save(); applyUI(); render(); },
