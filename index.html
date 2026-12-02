@@ -838,6 +838,38 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .linkb{color:var(--saffron)}
 .hmed{border:0!important;background:var(--lapis3)!important;color:var(--c)!important}
 .hsec>h3{font-size:var(--t-item)!important;font-weight:700!important;color:var(--mist);margin:22px 2px 8px!important}
+/* ---- v2: hareket, boş ve tamam durumları, masaüstü ---- */
+.rarc{transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1),stroke .3s}
+#view.tabin{animation:tabin .22s ease-out}@keyframes tabin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.task:active{transform:scale(.985)}.task{transition:transform .12s,background .25s}
+.chainp b{display:inline-block}.chainp.bump b{animation:bump .5s ease}@keyframes bump{40%{transform:scale(1.35)}}
+.alldone{display:flex;align-items:center;gap:14px;margin-top:18px;padding:18px 16px;border-radius:20px;background:color-mix(in srgb,var(--leaf) 14%,var(--lapis2));animation:tabin .4s ease-out}
+.alldone b{display:block;font-size:var(--t-sec)}.alldone small{display:block;color:var(--mist);font-size:var(--t-meta);margin-top:2px}
+.adring{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--leaf);color:var(--lapis)}.adring .ico{width:26px;height:26px;stroke-width:3}
+.adring.e{background:color-mix(in srgb,var(--saffron) 16%,transparent);color:var(--saffron);margin:0 auto 10px}
+.adstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.adstats div{background:var(--lapis2);border-radius:14px;padding:10px 12px}.adstats b{display:block;font-size:var(--t-sec)}.adstats small{color:var(--mist);font-size:var(--t-tiny)}
+.emptyc{margin-top:18px;padding:26px 18px;border-radius:20px;background:var(--lapis2);text-align:center;display:flex;flex-direction:column;align-items:center}
+.emptyc b{font-size:var(--t-sec)}.emptyc small{color:var(--mist);font-size:var(--t-body);margin-top:6px;max-width:34ch;line-height:1.45}
+.sk{color:transparent!important;background:linear-gradient(90deg,var(--lapis3) 25%,color-mix(in srgb,var(--lapis3) 50%,var(--mist)) 50%,var(--lapis3) 75%);background-size:200% 100%;border-radius:6px;animation:skel 1.2s linear infinite}
+@keyframes skel{to{background-position:-200% 0}}
+#siWrap.loading{background:var(--lapis)}
+#siWrap.loading::before{content:"";position:absolute;inset:24px 20px auto 20px;height:420px;border-radius:20px;background:linear-gradient(var(--lapis2),var(--lapis2)) 0 0/100% 76px no-repeat,linear-gradient(var(--lapis2),var(--lapis2)) 0 96px/48% 64px no-repeat,linear-gradient(var(--lapis2),var(--lapis2)) 100% 96px/48% 64px no-repeat,linear-gradient(var(--lapis2),var(--lapis2)) 0 184px/100% 72px no-repeat,linear-gradient(var(--lapis2),var(--lapis2)) 0 272px/100% 72px no-repeat;animation:skp 1.2s ease-in-out infinite alternate;z-index:1}
+#siWrap.loading iframe{opacity:0}#siWrap iframe{transition:opacity .2s}
+@keyframes skp{to{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.rarc,#view.tabin,.alldone,.sk,#siWrap.loading::before,.chainp.bump b{animation:none!important;transition:none!important}}
+@media (min-width:1000px){
+  nav#side{background:var(--sidebg,color-mix(in srgb,var(--lapis) 70%,#000));border-right:1px solid color-mix(in srgb,var(--white) 6%,transparent)!important}
+  nav button.on{background:color-mix(in srgb,var(--saffron) 13%,transparent)!important;color:var(--saffron)}
+  nav button.on:before{display:none}
+  nav button .nico{background:none!important}
+  .side-foot{background:var(--lapis2);border-radius:16px;padding:12px 6px!important;margin:auto 0 0}
+  .side-foot .ss{padding:6px 10px}
+  .v-bugun{grid-template-columns:minmax(0,1fr) minmax(320px,400px)!important}
+  .a-side{top:24px}
+  .tk-grid{gap:20px}
+  .v-bugun{row-gap:0!important}
+  .rnow-g{grid-template-columns:repeat(auto-fill,minmax(84px,100px))}
+}
 </style>
 </head>
 <body>
@@ -887,7 +919,7 @@ const PAL = {
   light:{huzur:'#128a88',ilim:'#4a5fc4',guc:'#cf5236',lisan:'#2f8a52',heart:'#c94468',star:'#b77b0a',meta:'#eef2f8'}
 };
 let COL = PAL.dark;
-const PALMETA={navy:'#13294b',paper:'#efe7d6',white:'#f4f6fa',black:'#0b0d10',emerald:'#0f2a24',sand:'#ece4d6'};
+const PALMETA={navy:'#0f203b',paper:'#efe7d6',white:'#f4f6fa',black:'#0b0d10',emerald:'#0f2a24',sand:'#ece4d6'};
 const ALL = [0,1,2,3,4,5,6];
 const WD = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const DEF_TASKS = [
@@ -1415,12 +1447,13 @@ function vakitNext(){ const v=vakitOf(dk()); if(!v) return null;
   if(nx){ const [h,m]=v[nx[0]].split(':').map(Number); mins=h*60+m-(now.getHours()*60+now.getMinutes()); nl=VDAT[nx[0]]; }
   else { const t=vakitOf(addDays(dk(),1)); if(t){ const [h,m]=t.imsak.split(':').map(Number); mins=24*60-(now.getHours()*60+now.getMinutes())+h*60+m; nl=VDAT.imsak; } }
   return mins==null?null:{nl,dur:durTxt(mins)}; }
-function ringSvg(p,size,sw,col,label){ const r=(size-sw)/2, C=2*Math.PI*r; return `<svg class="rsvg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--lapis3)" stroke-width="${sw}"/>${p>0?`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C*Math.min(1,p)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>`:''}${label!=null?`<text x="50%" y="50%" dy=".35em" text-anchor="middle">${label}</text>`:''}</svg>`; }
+function ringSvg(p,size,sw,col,label,key){ const r=(size-sw)/2, C=2*Math.PI*r, to=`${(C*Math.min(1,Math.max(0,p))).toFixed(1)} ${C.toFixed(1)}`, pv=key!=null&&ringPrev[key]!=null&&ringPrev[key]!==p?`${(C*Math.min(1,Math.max(0,ringPrev[key]))).toFixed(1)} ${C.toFixed(1)}`:null; if(key!=null) ringPrev[key]=p;
+  return `<svg class="rsvg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--lapis3)" stroke-width="${sw}"/>${p>0||pv?`<circle class="rarc" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${pv||to}" ${pv?`data-to="${to}"`:''} transform="rotate(-90 ${size/2} ${size/2})"/>`:''}${label!=null?`<text x="50%" y="50%" dy=".35em" text-anchor="middle">${label}</text>`:''}</svg>`; }
 function todayCard(){
   const T=todays(), k=dk(), d=T.filter(t=>isDone(t,k)).length, TC=T.filter(inChain), dc=TC.filter(t=>isDone(t,k)).length, need=chainNeed(TC.length), linked=TC.length&&dc>=need, vn=vakitNext();
-  const title = !T.length ? 'Bugün dinlenme günü' : d===T.length ? 'Bugünkü görevlerin tamam' : `${d} / ${T.length} görev tamam`;
+  const title = !T.length ? 'Bugün dinlenme günü' : `${d} / ${T.length} görev tamam`;
   const sub = !T.length ? 'Planlı görev yok, zincirin bozulmaz.' : linked ? 'Bugünün halkası eklendi.' : `Zincir için ${need-dc} görev daha`;
-  return `<div class="tday ${linked&&wasLinked===false?'glow':''}">${ringSvg(T.length?d/T.length:0,48,5,linked?'var(--leaf)':'var(--saffron)',`${d}/${T.length}`)}
+  return `<div class="tday ${linked&&wasLinked===false?'glow':''}">${ringSvg(T.length?d/T.length:0,48,5,linked?'var(--leaf)':'var(--saffron)',`${d}/${T.length}`,'today')}
     <div class="tdx"><b>${title}</b><small>${sub}</small></div>
     ${vn?`<button class="tdv" data-act="vtoggle" aria-expanded="${vOpen}"><small>${vn.nl}</small><b>${vn.dur}</b></button>`:''}</div>${vOpen?vakitStrip():''}`;
 }
@@ -1428,8 +1461,22 @@ function nmzCard(vnow){
   const k=dk(), v=vakitOf(k), now=new Date(), hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'), late=k<dk(new Date());
   const L=[['sabah','Sabah','imsak'],['ogle','Öğle','ogle'],['ikindi','İkindi','ikindi'],['aksam','Akşam','aksam'],['yatsi','Yatsı','yatsi']], dn=L.filter(([id])=>prayed(k,id)).length;
   return `<div class="nmzc"><div class="nmzh"><b>Namaz</b><small>${dn} / 5 kılındı${dn<5?nmzInfo():''}</small></div><div class="nmzv">${L.map(([id,lb,vk])=>{ const d=prayed(k,id), open=late||!v||v[vk]<=hm, nowv=vnow===id;
-    return `<button class="nv ${d?'on':''} ${!d&&open&&nowv?'now':''} ${id===justPrayed?'pop':''}" data-act="nmzpr" data-id="${id}" ${!d&&!open?'disabled':''} aria-pressed="${d}" aria-label="${lb} namazı ${d?'kılındı':'kılınmadı'}"><i>${d?ico('check'):''}</i><span>${lb}</span>${v&&v[vk]?`<em>${dot(v[vk])}</em>`:''}</button>`; }).join('')}</div></div>`;
+    return `<button class="nv ${d?'on':''} ${!d&&open&&nowv?'now':''} ${id===justPrayed?'pop':''}" data-act="nmzpr" data-id="${id}" ${!d&&!open?'disabled':''} aria-pressed="${d}" aria-label="${lb} namazı ${d?'kılındı':'kılınmadı'}"><i>${d?ico('check'):''}</i><span>${lb}</span>${v&&v[vk]?`<em>${dot(v[vk])}</em>`:S.cityId?'<em class="sk">00.00</em>':''}</button>`; }).join('')}</div></div>`;
 }
+
+/* ---------- hareket: halkalar eski değerden yenisine dolar, sekme geçişi ---------- */
+const ringPrev={}; let tabAnim=false, chPrev=null;
+function chBump(){ const c=chainNow(), b=chPrev!=null&&c>chPrev; chPrev=c; return b; }
+function animRings(){ const els=document.querySelectorAll('circle[data-to]'); if(!els.length) return;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(c=>{ c.setAttribute('stroke-dasharray',c.dataset.to); c.removeAttribute('data-to'); }))); }
+/* ---------- tamamlanmış gün ve boş durum ---------- */
+function allDoneCard(){ const k=dk(), nm=['sabah','ogle','ikindi','aksam','yatsi'].filter(id=>prayed(k,id)).length, pg=dayPages(k);
+  const zk=S.tasks.filter(t=>t.type==='count'&&!t.quick).reduce((a,t)=>{ const r=S.days[k]||{}, e=(r.done||{})[t.id]; return a+(e?+e.n||0:((r.prog||{})[t.id]||0)); },0)+Object.values(zkOf(k)).reduce((a,b)=>a+(+b||0),0);
+  return `<div class="alldone"><span class="adring">${ico('check')}</span><div><b>Bugünkü görevlerin tamam</b><small>Zincirine bir halka daha eklendi, zincir ${chainNow()} gün oldu.</small></div></div>
+    <div class="adstats"><div><b>${nm}/5</b><small>namaz</small></div><div><b>${pg}</b><small>sayfa</small></div><div><b>${fmtN(zk)}</b><small>zikir</small></div></div>`; }
+function emptyCard(){ return `<div class="emptyc"><span class="adring e">${ico('plus')}</span><b>Henüz görevin yok</b><small>Her gün yapmak istediğin ibadet ve alışkanlıkları ekle. Sefer onları hatırlatır ve zincirini tutar.</small>
+  <button class="btn" style="margin-top:14px" data-act="add">${ico('plus')} İlk görevini ekle</button>
+  <div class="chips" style="justify-content:center;margin-top:12px">${TPL_L.slice(0,3).map(([k,l])=>`<button class="chip" data-act="tpladd" data-id="${k}">${ico('plus')} ${l}</button>`).join('')}</div></div>`; }
 
 /* ---------- zamanlayıcı ---------- */
 let TM=null, tmInt=null, actx=null;
@@ -1513,7 +1560,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='83';
+const CFG=window.SEFER_CONFIG||{}, VER='84';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2159,7 +2206,7 @@ function vHeader(){
   const T=todays(), d=T.filter(t=>isDone(t,dk())).length, TC=T.filter(inChain), dc=TC.filter(t=>isDone(t,dk())).length, need=chainNeed(TC.length), linked=TC.length&&dc>=need, warn=excuseBox().includes('warn');
   const glowNow = linked&&wasLinked===false; setTimeout(()=>{ wasLinked=!!linked; },0); if(wasLinked===null) wasLinked=!!linked;
   return `${/claude/.test(location.hostname)?'<a class="webwarn" href="https://omerfarukcetin.github.io/sefer/" target="_blank" rel="noopener">Bu kopya cihazlarınla eşitlenmez. Sefer\'i omerfarukcetin.github.io/sefer adresinden aç.</a>':''}<div class="hrow hv2"><div class="who"><span>${kDate(dk()).toLocaleDateString('tr-TR',{weekday:'long'})} · ${hijri(kDate(dk())).replace(/\s\d{4}$/,'')} ${syncHtml()}</span><strong>${kDate(dk()).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</strong></div>
-    <button class="pills" data-act="chainmenu" aria-label="Zincir: ${chainNow()} gün. Zincir ve mazeret"><span class="chainp ${warn?'risk':''}">${ico('chain')}<b>${chainNow()}</b>${warn?'<i class="pdot"></i>':''}</span></button></div>`;
+    <button class="pills" data-act="chainmenu" aria-label="Zincir: ${chainNow()} gün. Zincir ve mazeret"><span class="chainp ${warn?'risk':''} ${chBump()?'bump':''}">${ico('chain')}<b>${chainNow()}</b>${warn?'<i class="pdot"></i>':''}</span></button></div>`;
 }
 function taskRow(t,k=dk()){
   const r=S.days[k]||{done:{}}, e=(r.done||{})[t.id], d=!!e, ty=t.type||'check', tool={count:'beads',timer:'timer',pages:'page',hatim:'ilim',books:'ilim',lang:'lisan'}[ty]||'';
@@ -2183,7 +2230,7 @@ function taskRow(t,k=dk()){
     <span class="tx"><b>${esc(t.name)}</b><small ${run?`id="tmh-${esc(t.id)}" style="color:var(--turq)"`:''}>${hint}</small>${hbar}</span>
     ${st?`<span class="streak" title="${st} ${isWeekly(t)?'haftalık':'günlük'} seri">${ico('flame')}${st}${isWeekly(t)?' hf':''}</span>`:''}
     ${t.quick&&ty==='count'?`<span class="qctl">${(prog||(d&&e.n))?`<span class="qbtn" data-act="qminus" data-id="${esc(t.id)}" role="button" aria-label="Bir azalt">−</span>`:''}<span class="qbtn plus" aria-hidden="true">+</span></span>`
-      : !d&&ty==='count'&&+t.goal&&prog ? `<span class="mring">${ringSvg(prog/+t.goal,34,3.5,'var(--gc,var(--saffron))',prog>999?'999+':prog)}</span>`
+      : !d&&ty==='count'&&+t.goal&&prog ? `<span class="mring">${ringSvg(prog/+t.goal,34,3.5,'var(--gc,var(--saffron))',prog>999?'999+':prog,'t:'+t.id)}</span>`
       : `<span class="tick">${ico('check')}</span>`}</button>`;
 }
 function excuseBox(){
@@ -2245,9 +2292,9 @@ function vBugun(){
   const ex=excuseBox(), left2=excuseLeft(), barP=need?Math.min(100,n/need*100):100;
   const exToday=excused(k);
   return `<div class="cols v-bugun"><div class="a-hero">
-    ${todayCard()}${nmzCard(vnow)}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
+    ${S.tasks.some(t=>!t.parent)?todayCard():''}${nmzCard(vnow)}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
     ${gV}${gD}${gG}${gS}
-    ${!gV&&!gD&&!gG&&!gS&&T.length?`<div class="group first"><div class="ghead"><h3>Bugünkü görevlerin tamam</h3></div></div>`:''}
+    ${!gV&&!gD&&!gG&&!gS&&T.length&&T.every(t=>isDone(t,k))?allDoneCard():''}${!S.tasks.filter(t=>!t.parent).length?emptyCard():''}
     ${W.length?`<div class="group"><div class="ghead"><h3>Bu hafta</h3><small>${W.filter(t=>weekMet(t,wkStart(k))).length} / ${W.length} hedef tamam</small></div>${W.map(t=>taskRow(t)).join('')}</div>`:''}
     ${doneItems.length?`<details class="group donegrp" ${doneOpen?'open':''} ontoggle="doneOpen=this.open"><summary>${ico('check')} ${doneItems.length} görev tamamlandı</summary><div class="tcard">${doneItems.map(rowOf).join('')}</div></details>`:''}
     ${quickDone.length?`<div class="group g-sa"><div class="tcard">${quickDone.map(it=>taskRow(it.t)).join('')}</div></div>`:''}
@@ -2435,7 +2482,7 @@ function siShow(on){
   const w=$('siWrap'); if(!w) return;
   document.querySelector('.wrap').hidden=on; w.hidden=!on;
   if(!on) return;
-  if(!w.firstChild){ const f=document.createElement('iframe'); f.title='Satır İzi'; f.allow='clipboard-write; camera; screen-wake-lock'; f.src=SI_URL+'?embed=sefer&nav=sefer#/'+(siPending||''); siPending=''; w.appendChild(f); }
+  if(!w.firstChild){ const f=document.createElement('iframe'); f.title='Satır İzi'; f.allow='clipboard-write; camera; screen-wake-lock'; f.src=SI_URL+'?embed=sefer&nav=sefer#/'+(siPending||''); siPending=''; w.classList.add('loading'); f.addEventListener('load',()=>setTimeout(()=>w.classList.remove('loading'),150)); w.appendChild(f); }
   siSize();
 }
 let siPending='', siKey='home';
@@ -2517,8 +2564,10 @@ function render(){
   $('nav').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" data-act="tab" data-id="${t[0]}" aria-current="${t[0]===tab?'page':'false'}"><span class="nico">${ico(t[1])}</span>${t[2]}</button>${t[0]==='kitaplar'&&tab==='kitaplar'?`<div class="sidesub">${siSubBtns()}</div>`:''}`).join('');
   $('subnav').innerHTML=tab==='kitaplar'?`<div class="subin">${siSubBtns()}</div>`:'';
   siShow(tab==='kitaplar'); const sf=$('sidefoot'); if(sf) sf.innerHTML=sideStats();
+  if(tabAnim){ tabAnim=false; const v=$('view'); v.classList.remove('tabin'); void v.offsetWidth; v.classList.add('tabin'); }
+  animRings();
 }
-function go(id){ if(tab==='kitaplar'&&id!=='kitaplar') setTimeout(siAutoAdd,300); tab=id; try{ history.replaceState(null,'','#'+id); }catch(e){} render(); window.scrollTo(0,0); }
+function go(id){ if(tab==='kitaplar'&&id!=='kitaplar') setTimeout(siAutoAdd,300); if(tab!==id) tabAnim=true; tab=id; try{ history.replaceState(null,'','#'+id); }catch(e){} render(); window.scrollTo(0,0); }
 
 /* ================= EYLEMLER ================= */
 const BYDAY=['MO','TU','WE','TH','FR','SA','SU'];
