@@ -633,11 +633,19 @@ button.chainline{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
 @media (min-width:1000px){
   .wrap:has(.v-bugun){max-width:1240px;margin-left:calc(232px + max(0px, (100vw - 232px - 1240px) / 2))}
   .v-bugun{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:20px;align-items:start}
-  .v-bugun>.a-hero,.v-bugun>.a-tasks{grid-column:1}
-  .a-side{display:flex;flex-direction:column;gap:var(--gap,14px);grid-column:2;grid-row:1 / span 2;position:sticky;top:20px}
+  .v-bugun>.a-hero{grid-area:auto;grid-column:1;grid-row:1}.v-bugun>.a-tasks{grid-area:auto;grid-column:1;grid-row:2}
+  .a-side{display:flex;flex-direction:column;gap:var(--gap,14px);grid-area:auto;grid-column:2;grid-row:1 / span 2;position:sticky;top:20px}
   .a-side .panel,.a-side .hcard{margin:0}
   .side-foot{padding:0!important}
 }
+.bkhead{display:flex;gap:12px;align-items:center;margin-top:6px}
+.bkcov{display:block;flex:none;object-fit:cover;border-radius:6px;background:var(--lapis2);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.bkcov.none{display:grid;place-items:center;color:var(--mist)}.bkcov.none .ico{width:45%;height:45%}
+.bkcov.xs{width:30px;height:44px;border-radius:4px}.bkcov.sm{width:40px;height:58px}.bkcov.md{width:56px;height:82px}.bkcov.lg{width:84px;height:124px}
+.nextbk{display:flex;gap:14px;align-items:center;margin-top:12px}.nextbk b{display:block;font-size:var(--t-sec)}.nextbk small{color:var(--mist);font-size:var(--t-body)}
+.rnow-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,120px));gap:12px;margin-top:12px}
+.rnow-b{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rnow-b .bkcov.md{width:100%;height:auto;aspect-ratio:2/3}.rnow-b b{font-size:var(--t-meta);line-height:1.25}.rnow-b small{font-size:var(--t-tiny);color:var(--mist)}
 /* ---- tutarlılık: tek kutu ve yazı ölçüsü ---- */
 .panel,.hcard,.fold,.chainbox,.weekbar,.scard2,.stat,.hedit,.trow{border-radius:var(--r-lg);padding:var(--pad)}
 .fold{padding:0}.fold summary{padding:var(--pad)}.fold .sgrid,.ybox{padding:0 var(--pad) var(--pad)}
@@ -1244,6 +1252,56 @@ function ring(p,c){ const r=31,C=2*Math.PI*r; return `<svg viewBox="0 0 80 80" c
 function sideStats(){ const k=dk(), T=todays(), d=T.filter(t=>isDone(t,k)).length, nm=['sabah','ogle','ikindi','aksam','yatsi'].filter(id=>prayed(k,id)).length, pg=dayPages(k);
   return `<span class="lab">Bugün</span><div class="ss"><span>Görevler</span><b>${d} / ${T.length}</b></div><div class="ss"><span>Namaz</span><b>${nm} / 5</b></div><div class="ss ${pg?'on':''}"><span>Okuma</span><b>${pg} sayfa</b></div><div class="ss"><span>Zincir</span><b>${chainNow()} gün</b></div>`; }
 
+/* ================= SATIR İZİ KÜTÜPHANESİYLE BİRLEŞME ================= */
+/* "Okunuyor" yapılan kitap Kitap oku görevine kendiliğinden eklenir */
+async function siAutoAdd(){
+  const P=S.tasks.find(t=>t.type==='books'); if(!P) return; const books=await siCall('listBooks'); if(!books||!books.length) return;
+  S.siSeen=S.siSeen||{}; const first=!S.siSeenInit;
+  const cand=books.filter(b=>b.status==='okunuyor'&&!b.linked&&!S.siSeen[b.id]&&!S.tasks.some(t=>t.siBook===b.id));
+  if(first){ S.siSeenInit=true; if(cand.length>3){ cand.forEach(b=>S.siSeen[b.id]=1); save(false); return; } }
+  if(!cand.length){ if(first) save(false); return; }
+  const added=[], noPg=[];
+  for(const b of cand){ S.siSeen[b.id]=1; if(!b.totalPages){ noPg.push(b.title); continue; }
+    const id=addKid(P.id), c=S.tasks.find(x=>x.id===id); Object.assign(c,{proj:b.title,total:b.totalPages,start:Math.min(b.readPages||0,b.totalPages-1),projStart:dk(),siBook:b.id});
+    siCall('setProgress',b.id,{readPages:b.readPages||0,totalPages:b.totalPages,link:{task:P.name,goal:+P.goal||0,due:'',streak:streakOf(P)}}); added.push(b.title); }
+  save(); render();
+  if(added.length) toast(`${added.join(', ')} ${P.name} görevine eklendi.`);
+  else if(noPg.length) toast(`${noPg[0]} için Satır İzi’nde toplam sayfa sayısı yok. Sayfa sayısını yazarsan ${P.name} görevine eklenir.`);
+}
+/* Kitap bitince Okuyacaklarım listesinden sıradakini öner */
+let siNextList=[];
+async function siSuggestNext(pid){
+  const P=S.tasks.find(x=>x.id===pid); if(!P) return; const books=await siCall('listBooks'); if(!books) return;
+  siNextList=books.filter(b=>b.status==='okunacak'&&!S.tasks.some(t=>t.siBook===b.id)).sort((a,b)=>(a.createdAt||'').localeCompare(b.createdAt||'')).slice(0,5);
+  if(!siNextList.length) return; const n=siNextList[0]; await loadCovers(siNextList.map(b=>b.id),true);
+  modal(`<h3>Sıradaki kitap</h3><p class="muted" style="margin-top:2px">Okuyacaklarım listenden sıradaki kitap:</p>
+    <div class="nextbk">${coverImg(n.id,'lg')}<div><b>${esc(n.title)}</b><small>${esc(n.author||'')}${n.totalPages?` · ${n.totalPages} sayfa`:''}</small></div></div>
+    <button class="btn turq" style="width:100%;margin-top:14px" data-act="sinext" data-id="${esc(pid)}|${esc(n.id)}">Okumaya başla</button>
+    ${siNextList.length>1?`<span class="lab" style="margin-top:14px">Ya da başka biri</span><div class="mbooks">${siNextList.slice(1).map(b=>`<button class="mbook mini" data-act="sinext" data-id="${esc(pid)}|${esc(b.id)}">${coverImg(b.id,'xs')}<div class="mbt"><b>${esc(b.title)}</b><small>${esc(b.author||'')}${b.totalPages?` · ${b.totalPages} sayfa`:''}</small></div><span class="chev">›</span></button>`).join('')}</div>`:''}`);
+}
+function siStartNext(pid,bid){
+  const P=S.tasks.find(x=>x.id===pid), b=siNextList.find(x=>x.id===bid); if(!P||!b) return;
+  const id=addKid(P.id), c=S.tasks.find(x=>x.id===id); Object.assign(c,{proj:b.title,total:+b.totalPages||0,start:0,projStart:dk(),siBook:b.id});
+  S.siSeen=S.siSeen||{}; S.siSeen[b.id]=1; siCall('startReading',b.id,{task:P.name,goal:+P.goal||0}); bkSel[pid]=id; save(); render();
+  if(!b.totalPages){ openBook(id); return toast('Kitabın toplam sayfa sayısını yaz.'); }
+  openBooks(pid); toast(`${b.title} ile yeni bir kitaba başladın. Hayırlı okumalar.`);
+}
+/* Kapaklar (Satır İzi'nden) */
+const siCovers={};
+async function loadCovers(ids,quiet){
+  const need=[...new Set(ids)].filter(id=>id&&!(id in siCovers)); if(!need.length) return false;
+  need.forEach(id=>siCovers[id]=''); const got=(await siCall('covers',need))||{}; let any=false;
+  for(const [id,c] of Object.entries(got)) if(c){ siCovers[id]=c; any=true; }
+  if(any&&!quiet){ const keep=$('pgn')&&$('pgn').value, b=document.querySelector('#sheet [data-act=mbsave]');
+    render(); if(b&&$('modal').classList.contains('open')){ openBooks(b.dataset.id); if(keep!=null&&$('pgn')) $('pgn').value=keep; } }
+  return any;
+}
+const coverImg = (bid,size='sm') => { if(bid&&!(bid in siCovers)) setTimeout(()=>loadCovers([bid]),0); const c=bid&&siCovers[bid];
+  return c?`<img class="bkcov ${size}" src="${esc(c)}" alt="" loading="lazy">`:`<span class="bkcov ${size} none" aria-hidden="true">${ico('ilim')}</span>`; };
+function readingNow(){ const P=S.tasks.find(t=>t.type==='books'); if(!P) return ''; const L=liveKids(P); if(!L.length) return '';
+  return `<div class="panel rnow"><div class="rc-h"><h3>Şu an okuduklarım</h3><button class="linkb" data-act="tab" data-id="kitaplar">Kütüphane</button></div>
+    <div class="rnow-g">${L.map(c=>{ const h=hProg(c); return `<button class="rnow-b" data-act="bkpick" data-id="${esc(P.id)}|${esc(c.id)}">${coverImg(c.siBook,'md')}<b>${esc(c.proj)}</b><small>%${h.pct} · ${h.cur}/${h.total}</small></button>`; }).join('')}</div></div>`; }
+
 /* ---------- zamanlayıcı ---------- */
 let TM=null, tmInt=null, actx=null;
 const mmss = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
@@ -1326,7 +1384,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='78';
+const CFG=window.SEFER_CONFIG||{}, VER='79';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1856,15 +1914,15 @@ function openBooks(pid){
   const h=hProg(c), x=pagesOn(c,dk()), base=pgMode==='count'?0:h.cur;
   modal(`<h3>${esc(P.name)}</h3><p class="muted" style="margin-top:2px">Bugün ${n}${g?' / '+g:''} sayfa okudun.${g&&L.length>1?' Hangi kitaptan okuduğun fark etmez, toplam hedefe sayılır.':''}</p>
     ${L.length>1?`<label style="margin-top:12px"><span class="lab">Kitap</span><select id="bk_pick" data-pid="${esc(pid)}">${L.map(b=>`<option value="${esc(b.id)}" ${b.id===c.id?'selected':''}>${esc(b.proj)}</option>`).join('')}</select></label>`:`<p style="margin-top:12px;font-weight:700;font-size:var(--t-item)">${esc(c.proj)}</p>`}
-    <div class="bkpos"><span>Kaldığın yer: <b>${h.cur}. sayfa</b> / ${h.total}</span>${x?`<span>bugün ${x} sayfa</span>`:''}</div>
-    <span class="mbar"><i style="width:${h.pct}%;background:${col(P)}"></i></span>
+    <div class="bkhead">${c.siBook?coverImg(c.siBook,'md'):''}<div style="flex:1;min-width:0"><div class="bkpos"><span>Kaldığın yer: <b>${h.cur}. sayfa</b> / ${h.total}</span>${x?`<span>bugün ${x} sayfa</span>`:''}</div>
+    <span class="mbar"><i style="width:${h.pct}%;background:${col(P)}"></i></span></div></div>
     <div style="margin-top:14px">${seg(pgMode,[['count','Okuduğum sayfa sayısı'],['page','Kaldığım sayfa']],'bpgMode')}</div>
     <div class="stepper"><button class="btn ghost" data-act="pgstep" data-id="-1" aria-label="Azalt">−</button><input id="pgn" type="number" inputmode="numeric" min="0" value="${base}" aria-label="${pgMode==='count'?'Okunan sayfa sayısı':'Kaldığın sayfa'}"><button class="btn ghost" data-act="pgstep" data-id="1" aria-label="Artır">+</button></div>
     ${pgChips()}
     <p class="muted" style="text-align:center;font-size:var(--t-meta);margin-top:6px">${pgMode==='count'?'Bugün bu kitaptan kaç sayfa okuduğunu yaz ya da düğmelerle ekle.':`Bıraktığın sayfanın numarası. Okuduğun sayfa sayısı kendiliğinden hesaplanır.`}</p>
     <button class="btn turq" style="width:100%;margin-top:12px" data-act="mbsave" data-id="${esc(pid)}" data-kid="${esc(c.id)}">Kaydet</button>
     <div class="bklinks"><button class="linkb" data-act="bedit" data-id="${esc(c.id)}">Kitabı düzenle</button><button class="linkb" data-act="mbadd" data-id="${esc(pid)}">${ico('plus')} Kitap ekle</button></div>
-    ${L.length>1?`<div class="mbooks">${L.filter(b=>b.id!==c.id).map(b=>{ const hb=hProg(b), xb=pagesOn(b,dk()); return `<button class="mbook mini" data-act="bkpick" data-id="${esc(pid)}|${esc(b.id)}"><div class="mbt"><b>${esc(b.proj)}</b><small>Sayfa ${hb.cur} / ${hb.total}${xb?`, bugün ${xb}`:''}</small><span class="mbar"><i style="width:${hb.pct}%;background:${col(P)}"></i></span></div><span class="chev">›</span></button>`; }).join('')}</div>`:''}
+    ${L.length>1?`<div class="mbooks">${L.filter(b=>b.id!==c.id).map(b=>{ const hb=hProg(b), xb=pagesOn(b,dk()); return `<button class="mbook mini" data-act="bkpick" data-id="${esc(pid)}|${esc(b.id)}">${b.siBook?coverImg(b.siBook,'xs'):''}<div class="mbt"><b>${esc(b.proj)}</b><small>Sayfa ${hb.cur} / ${hb.total}${xb?`, bugün ${xb}`:''}</small><span class="mbar"><i style="width:${hb.pct}%;background:${col(P)}"></i></span></div><span class="chev">›</span></button>`; }).join('')}</div>`:''}
     ${histHtml}`);
 }
 function saveBooks(pid){
@@ -1874,6 +1932,7 @@ function saveBooks(pid){
   if(pgMode==='count'&&n>Math.max(60,3*(+P.goal||20))&&!confirmTwice('bigpg')) return toast(`${n} sayfa çok fazla görünüyor. Kaldığın sayfaysa üstten “Kaldığım sayfa”yı seç. Gerçekten okuduysan tekrar Kaydet'e bas.`);
   const name=c.proj, add=siAddPages(c,n); bkSel[pid]=c.id; tidyKids(); save(); closeModal(); render();
   toast(!hasBook(c)?`${name} bitti. Tebrikler.`:`${add} sayfa eklendi. Bugün toplam ${kidPages(P,dk())} sayfa.`);
+  if(!hasBook(c)) setTimeout(()=>siSuggestNext(pid),1600);
 }
 function convMulti(){ if(S.multiConv) return; S.multiConv=true;
   const t=S.tasks.find(x=>x.id==='kitap'&&x.type==='hatim'&&!x.quran&&!x.parent); if(!t) return;
@@ -2064,7 +2123,7 @@ function vBugun(){
     ${quickDone.length?`<div class="group g-sa"><div class="tcard">${quickDone.map(it=>taskRow(it.t)).join('')}</div></div>`:''}
     ${zkHtml(k)}
     ${noteOf(k)?`<button class="notecard" data-act="note" data-id="${k}"><span class="lab">Günün notu</span><span class="nt">${esc(noteOf(k))}</span></button>`:`<button class="linkb noteadd" data-act="note" data-id="${k}">${ico('plus')} Günün notu</button>`}
-    </div><aside class="a-side">${seriCard(true)}${readChart()}${S.tasks.filter(t=>t.type==='hatim'&&t.quran).map(t=>hatimCard(t,true)).join('')}</aside></div>`;
+    </div><aside class="a-side">${seriCard(true)}${readingNow()}${readChart()}${S.tasks.filter(t=>t.type==='hatim'&&t.quran).map(t=>hatimCard(t,true)).join('')}</aside></div>`;
 }
 
 /* ---------- takip ---------- */
@@ -2281,7 +2340,7 @@ async function siInbox(){
   for(const it of box){ const t=S.tasks.find(x=>x.siBook===it.bookId&&hasBook(x)); if(t) n+=siAddPages(t,+it.pages); else miss++; }
   if(n){ save(); render(); toast(`Satır İzi’nden ${n} sayfa eklendi.`); } else if(miss) toast('Satır İzi’nden gelen sayfa kaydı bağlı bir göreve eşleşmedi.');
 }
-window.addEventListener('storage',e=>{ if(e.key==='satir-izi-sefer-inbox'&&e.newValue&&e.newValue!=='[]') siInbox(); });
+window.addEventListener('storage',e=>{ if(e.key==='satir-izi-sefer-inbox'&&e.newValue&&e.newValue!=='[]') siInbox(); if(e.key==='satir-izi-external-change'||e.key==='satir-izi-sync') siAutoAdd(); });
 async function siPicker(t){
   const box=$('bk_si'); if(!box) return; const b=await siBridge(); if(!b||!$('bk_si')) return;
   const books=(await siCall('listBooks'))||[]; if(!$('bk_si')) return;
@@ -2304,7 +2363,8 @@ async function siNextQuote(){ const old=siQ.q&&siQ.q.text; let q=null;
   if(!q) return; if(q.text===old) return toast('Arşivinde şimdilik başka satır yok.'); siQ={...siQ,q,rnd:true}; siQPaint(); }
 setInterval(()=>{ if(document.visibilityState==='visible') siLoadQuote(); },60000);
 async function siInit(){ if(!(await siCall('available'))) return; await siInbox(); siLoadQuote(); siPush(); }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ siInbox(); siLoadQuote(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ siInbox(); siLoadQuote(); siAutoAdd(); } });
+setTimeout(siAutoAdd,2500);
 
 /* ================= YÖNLENDİRME ================= */
 const TABS=[['bugun','sun','Bugün',vBugun],['takip','cal','Takip',vTakip],['kitaplar','ilim','Kitaplar',()=>''],...(DIL_ENABLED?[['dil','lisan','Dil',()=>vDil()]]:[]),['ayarlar','sliders','Ayarlar',vAyarlar]];
@@ -2322,7 +2382,7 @@ function render(){
   $('nav').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" data-act="tab" data-id="${t[0]}" aria-current="${t[0]===tab?'page':'false'}"><span class="nico">${ico(t[1])}</span>${t[2]}</button>`).join('');
   siShow(tab==='kitaplar'); const sf=$('sidefoot'); if(sf) sf.innerHTML=sideStats();
 }
-function go(id){ tab=id; try{ history.replaceState(null,'','#'+id); }catch(e){} render(); window.scrollTo(0,0); }
+function go(id){ if(tab==='kitaplar'&&id!=='kitaplar') setTimeout(siAutoAdd,300); tab=id; try{ history.replaceState(null,'','#'+id); }catch(e){} render(); window.scrollTo(0,0); }
 
 /* ================= EYLEMLER ================= */
 const BYDAY=['MO','TU','WE','TH','FR','SA','SU'];
@@ -2339,6 +2399,7 @@ const ACT={
   treset:()=>{ if(!TM) return; TM.left=TM.total; TM.running=false; clearInterval(tmInt); saveTM(); renderTimer(); render(); },
   pgadd:n=>{ const i=$('pgn'); if(!i) return; i.value=Math.max(0,Math.round(+i.value||0))+(+n); vib(8); },
   pgstep:d=>{ const i=$('pgn'); i.value=Math.max(0,Math.round(+i.value||0)+(+d)); },
+  sinext:v=>{ const [pid,bid]=v.split('|'); siStartNext(pid,bid); },
   bkpick:v=>{ const [pid,id]=v.split('|'); bkSel[pid]=id; openBooks(pid); },
   rdr:v=>{ rdRange=+v; render(); },
   pg:d=>{ const i=$('pgn'); i.value=Math.max(1,Math.round(+i.value||1)+(+d)); },
