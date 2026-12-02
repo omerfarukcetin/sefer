@@ -453,7 +453,10 @@ nav button.on:before{content:"";position:absolute;top:0;width:28px;height:3px;bo
 .sr-d span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);color:#fff}.sr-d span .ico{width:16px;height:16px}
 .sr-d.f span{background:var(--saffron);border-color:var(--saffron);color:var(--lapis)}.sr-d.e span{background:var(--turq);border-color:var(--turq);color:var(--lapis)}
 .sr-d.b span{border-color:color-mix(in srgb,var(--coral) 60%,transparent)}.sr-d.t span{border-style:dashed;border-color:var(--saffron)}.sr-d.u span{opacity:.45}
-.sr-d small{font-size:var(--t-tiny);color:var(--mist)}.sr-d.t small{color:var(--saffron);font-weight:700}
+.sr-d small{font-size:var(--t-tiny);color:var(--mist)}
+.sr-d{position:relative}.sr-d span{position:relative;z-index:1}
+.sr-d.ln::before{content:"";position:absolute;top:15px;right:50%;width:calc(100% + 6px);height:4px;background:var(--saffron);z-index:0}
+.seri.side .sr-d.ln::before{top:13px;width:calc(100% + 4px)}.sr-d.t small{color:var(--saffron);font-weight:700}
 .sr-next{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:var(--t-meta);color:var(--mist)}.sr-next .ico{width:14px;height:14px;vertical-align:-2px;color:var(--saffron)}.sr-next .mbar i{background:var(--saffron)}
 .rchart{padding:16px}.rc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.rc-h h3{margin:0}.rc-h small{color:var(--mist);font-size:var(--t-meta)}.rc-h .seg{width:auto}
 .lg.k,.lg.q{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 3px 0 6px;vertical-align:0}.lg.k{background:var(--turq)}.lg.q{background:var(--saffron)}
@@ -754,7 +757,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .c2.free{background:transparent;color:var(--mist)}
 .c2.fut{background:transparent;color:var(--mist);opacity:.45}
 .c2.today{box-shadow:0 0 0 2px var(--lapis2),0 0 0 4px var(--saffron)}
-.c2.link::before{content:"";position:absolute;right:calc(100% - 2px);top:50%;width:14px;height:4px;margin-top:-2px;border-radius:2px;background:var(--saffron);z-index:0}
+.c2w{position:relative;justify-self:stretch;align-self:stretch;display:grid;place-items:center}
+.c2w>.c2{z-index:1}
+.c2w.link::before{content:"";position:absolute;top:50%;right:50%;width:100%;height:6px;margin-top:-3px;background:var(--saffron);z-index:0}
 .c2 em{position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--sky);z-index:1}
 .c2.full em{background:var(--ink)}
 .cal2s{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:var(--t-tiny);color:var(--mist);font-weight:600}.cal2s span{display:inline-flex;align-items:center;gap:5px}
@@ -1228,7 +1233,8 @@ function seriCard(side){
   const todayOk=['full','ex'].includes(dayState(dk())), m=dk().slice(0,7), monthFull=Object.keys(S.days).filter(k=>k.startsWith(m)&&k<=dk()&&dayState(k)==='full').length;
   const msg = todayOk ? 'Bugünün halkası eklendi, yarın görüşürüz.' : ch ? 'Bugünkü görevlerini tamamla, zincir uzasın.' : 'Bugünkü görevlerini tamamla, yeni bir zincir başlasın.';
   const dots=[0,1,2,3,4,5,6].map(i=>{ const k=addDays(ws,i), s=k>dk()?'fut':dayState(k), cls=s==='full'?'f':s==='ex'?'e':s==='fut'?'u':k===dk()?'t':'b';
-    return `<div class="sr-d ${cls}"><span>${cls==='f'||cls==='e'?ico('check'):''}</span><small>${WD[i]}</small></div>`; }).join('');
+    const pk=addDays(ws,i-1), ps=i&&pk<=dk()?dayState(pk):'', ln=(cls==='f'||cls==='e')&&(ps==='full'||ps==='ex');
+    return `<div class="sr-d ${cls} ${ln?'ln':''}"><span>${cls==='f'||cls==='e'?ico('check'):''}</span><small>${WD[i]}</small></div>`; }).join('');
   if(side) return `<div class="seri panel side">
     <div class="sr-top"><span class="sr-badge">${ico('chain')}</span><div class="sr-tx"><b>${ch} günlük zincir</b><small>${msg}</small></div></div>
     <div class="sr-week">${dots}</div>
@@ -1501,7 +1507,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='97';
+const CFG=window.SEFER_CONFIG||{}, VER='98';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2235,8 +2241,8 @@ function vCal(){
     <div class="cal2n"><button class="cnav2" data-act="${prevAct}" data-id="-1" aria-label="Önceki">‹</button><button class="cnav2" data-act="${nextAct}" data-id="1" aria-label="Sonraki" ${nextDis?'disabled':''}>›</button></div></div>`;
   const cell = (k,lab) => { const fut=k>today, sc=T.filter(t=>scheduled(t,k)), dn=sc.filter(t=>isDone(t,k)).length, dst=dayState(k);
     const cls = fut?'fut' : dst==='full'?'full' : dst==='ex'?'ex' : dst==='rest'?'free' : dn?'part':'';
-    const link = !fut && ['full','ex'].includes(dst) && wd(k)!==0 && ['full','ex'].includes(dayState(addDays(k,-1)));
-    return {fut,sc,dn,cls,html:`<button class="c2 ${cls} ${link?'link':''} ${k===today?'today':''}" style="--p:${sc.length?Math.round(dn/sc.length*100):0}" ${fut?'disabled':`data-act="day" data-id="${k}"`} aria-label="${lab}: ${dn} / ${sc.length} görev"><span>${+k.slice(8)}</span>${noteOf(k)?'<em></em>':''}</button>`}; };
+    const link = !fut && ['full','ex'].includes(dst) && wd(k)!==0 && (view!=='ay'||k.slice(8)!=='01') && ['full','ex'].includes(dayState(addDays(k,-1)));
+    return {fut,sc,dn,cls,html:`<span class="c2w ${link?'link':''}"><button class="c2 ${cls} ${k===today?'today':''}" style="--p:${sc.length?Math.round(dn/sc.length*100):0}" ${fut?'disabled':`data-act="day" data-id="${k}"`} aria-label="${lab}: ${dn} / ${sc.length} görev"><span>${+k.slice(8)}</span>${noteOf(k)?'<em></em>':''}</button></span>`}; };
   if(view==='hafta'){
     const ws=calW||wkStart(today), we=addDays(ws,6), D=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
     const fmt=k=>kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
