@@ -1326,7 +1326,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='77';
+const CFG=window.SEFER_CONFIG||{}, VER='78';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1379,10 +1379,14 @@ window.addEventListener('pagehide',flushSave);
 const SYNC_KEY='sefer-sync';
 function syncLog(k,v){ try{ const o=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}'); o[k]=v; localStorage.setItem(SYNC_KEY,JSON.stringify(o)); }catch(e){} }
 function syncInfo(){ try{ return JSON.parse(localStorage.getItem(SYNC_KEY)||'{}'); }catch(e){ return {}; } }
+const stableStr = o => JSON.stringify(o,(k,v)=> v&&typeof v==='object'&&!Array.isArray(v) ? Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}) : v);
+const coreOf = o => { const {updatedAt,owner,appVer,...r}=o||{}; return stableStr(r); };
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+let retryT=null;
 const tmo = (p,ms=15000) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('Bağlantı zaman aşımına uğradı')),ms))]);
 async function pushCloud(){
   if(!cloudOn()) return; if(saving){ pendingSave=true; return; }
-  saving=true; setCloud('Kaydediliyor…'); let err=null;
+  saving=true; setCloud('Kaydediliyor…'); let err=null, busy=false; clearTimeout(retryT);
   try{
     // Okuma ile yazma arasında başka cihaz yazarsa yazma reddedilir; yeniden okunup birleştirilir (en fazla 4 deneme).
     for(let attempt=1;;attempt++){
@@ -1393,6 +1397,7 @@ async function pushCloud(){
       if(g.data&&g.data.data){ const before=JSON.stringify(S.days); S=mergeState(S,{...g.data.data,updatedAt:+g.data.updated_at||+g.data.data.updatedAt||0}); S.owner=sbUser.id; persist(); snapDays(); lastPull=Date.now();
         if(JSON.stringify(S.days)!==before && !(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName)) && !$('modal').classList.contains('open')) render(); }
       // Her yazma buluttaki sürümden büyük olmalı: aynı sürümü okuyan başka cihaz bu yazmanın üstüne yazamaz
+      if(g.data&&g.data.data&&coreOf(S)===coreOf(g.data.data)) break; // bulutta zaten aynısı var: yazmaya gerek yok
       const at=Math.max(+S.updatedAt||0, Date.now(), (remoteAt||0)+1); S.updatedAt=at; S.appVer=+VER; persist();
       let r;
       if(remoteAt===null){
@@ -1404,10 +1409,13 @@ async function pushCloud(){
       if(r.error) throw r.error;
       if(r.data&&r.data.length) break;
       syncLog('conflict',(syncInfo().conflict||0)+1);
-      if(attempt>=4) throw new Error('Başka bir cihaz aynı anda eşitliyor; biraz sonra yeniden denenecek');
+      if(attempt>=6){ busy=true; break; }
+      await sleep(250+Math.random()*900*attempt);
     }
   }catch(e){ err=e; }
-  saving=false; setCloud(err ? cloudErr(err) : 'Eşitlendi'); if(err) syncLog('err',(err.message||String(err)).slice(0,160)+' ('+new Date().toLocaleTimeString('tr-TR')+')'); else { syncLog('push',Date.now()); syncLog('err',''); }
+  saving=false;
+  if(busy&&!err){ setCloud('Kaydediliyor…'); retryT=setTimeout(pushCloud,3000+Math.random()*4000); return; } // diğer cihaz yazıyor: hata göstermeden kısa süre sonra yeniden dene
+  setCloud(err ? cloudErr(err) : 'Eşitlendi'); if(err) syncLog('err',(err.message||String(err)).slice(0,160)+' ('+new Date().toLocaleTimeString('tr-TR')+')'); else { syncLog('push',Date.now()); syncLog('err',''); }
   if(pendingSave){ pendingSave=false; pushCloud(); }
 }
 function cloudErr(e){ const m=(e&&e.message)||String(e||''); if(/sefer_state|relation|schema cache|not find/i.test(m)) return 'Supabase\'de Sefer tablosu yok. Kurulum adımını uygula.'; if(/fetch|network|Failed/i.test(m)) return 'Buluta ulaşılamadı. Veriler bu cihazda duruyor.'; return 'Eşitlenemedi: '+m; }
@@ -1418,9 +1426,9 @@ async function pullCloud(){
   syncLog('pull',Date.now());
   if(data&&newerApp(data.data)&&updReady()){ setCloud('Sefer güncelleniyor…'); return; }
   if(S.owner && S.owner!==sbUser.id){ S = data&&data.data ? merge(data.data) : defaults(); }
-  else if(data&&data.data){ const before=JSON.stringify(data.data); S=mergeState(S,{...data.data,updatedAt:+data.updated_at||+data.data.updatedAt||0}); if(JSON.stringify(S)!==before) scheduleSave(); }
+  else if(data&&data.data){ S=mergeState(S,{...data.data,updatedAt:+data.updated_at||+data.data.updatedAt||0}); if(coreOf(S)!==coreOf(data.data)) scheduleSave(); }
   else scheduleSave();
-  S.owner=sbUser.id; persist(); snapDays(); applyUI(); setCloud('Eşitlendi'); schedulePush();
+  S.owner=sbUser.id; persist(); snapDays(); applyUI(); if(!saveT) setCloud('Eşitlendi'); schedulePush();
   if(!(document.activeElement&&document.activeElement.tagName==='TEXTAREA')) render();
 }
 async function initCloud(){
@@ -2106,7 +2114,7 @@ function vTakip(){
 }
 function openDay(k){
   const past=k<dk(), T=S.tasks.filter(t=>!t.parent&&(scheduled(t,k)||isDone(t,k)||isWeekly(t)));
-  const row=t=>{ const e=isDone(t,k)&&S.days[k].done[t.id], pg=t.type==='pages'||t.type==='hatim';
+  const row=t=>{ const e=isDone(t,k)&&S.days[k].done[t.id], pg=t.type==='pages'||t.type==='hatim'||(t.type==='books'&&k<(t.multiSince||'9999')&&!(t.kids||[]).some(id=>pagesOn({id},k)));
     return `<div class="drow ${e?'on':''}"><button class="dtick" data-act="dtog" data-id="${k}|${esc(t.id)}" aria-pressed="${!!e}" aria-label="${esc(t.name)}">${e?ico('check'):''}</button>
       <span class="tx"><b>${esc(t.name)}${t.vakit?` <span class="muted">(${vLabel(t).replace(' namazı','')})</span>`:''}${isWeekly(t)?' <span class="muted">(haftalık)</span>':''}</b>${pg&&e?`<small>${e.n} sayfa</small>`:''}</span>
       ${pg?`<input type="number" min="1" class="dpg" value="${e?e.n:''}" placeholder="sayfa" data-f="dpg" data-id="${k}|${esc(t.id)}" aria-label="Sayfa">`:''}</div>`; };
