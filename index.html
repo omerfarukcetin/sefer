@@ -968,6 +968,12 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .stars{display:flex;gap:6px}.star{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--lapis);color:var(--lapis3);transition:transform .15s,color .15s}
 .star .ico{width:26px;height:26px;fill:currentColor}#sheet .star.on{color:var(--saffron)!important}.star:active{transform:scale(.9)}
 .bklinks{gap:12px;flex-wrap:wrap}
+.seri.side{padding:16px}
+.seri.side .sr-badge{width:40px;height:40px;border-radius:12px}.seri.side .sr-badge .ico{width:20px;height:20px}
+.seri.side .sr-tx b{font-size:var(--t-sec)!important;line-height:1.2}.seri.side .sr-tx small{font-size:var(--t-tiny)}
+.seri.side .sr-week{margin-top:14px;gap:4px}.seri.side .sr-d span{width:30px;height:30px}
+.sr-foot{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:var(--t-tiny);color:var(--mist);font-weight:600}.sr-foot span:first-child{flex:1 1 100%}.sr-foot .ico{width:13px;height:13px;vertical-align:-2px;color:var(--saffron)}.sr-foot b{color:var(--white)}
+.seri.side .sr-bar{margin-top:8px;height:5px}.seri.side .sr-bar i{background:var(--saffron)}
 </style>
 </head>
 <body>
@@ -1460,7 +1466,12 @@ function seriCard(side){
   const msg = todayOk ? 'Bugünün halkası eklendi, yarın görüşürüz.' : ch ? 'Bugünkü görevlerini tamamla, zincir uzasın.' : 'Bugünkü görevlerini tamamla, yeni bir zincir başlasın.';
   const dots=[0,1,2,3,4,5,6].map(i=>{ const k=addDays(ws,i), s=k>dk()?'fut':dayState(k), cls=s==='full'?'f':s==='ex'?'e':s==='fut'?'u':k===dk()?'t':'b';
     return `<div class="sr-d ${cls}"><span>${cls==='f'||cls==='e'?ico('check'):''}</span><small>${WD[i]}</small></div>`; }).join('');
-  return `<div class="seri panel ${side?'':'first'}">
+  if(side) return `<div class="seri panel side">
+    <div class="sr-top"><span class="sr-badge">${ico('chain')}</span><div class="sr-tx"><b>${ch} günlük zincir</b><small>${msg}</small></div></div>
+    <div class="sr-week">${dots}</div>
+    <div class="sr-foot"><span>${ico('star')} ${next} günlük zincire ${next-ch} gün kaldı</span><span>En uzun <b>${best}</b></span><span>Bu ay <b>${monthFull}</b></span></div>
+    <span class="mbar sr-bar"><i style="width:${Math.min(100,(ch-prevM)/Math.max(1,next-prevM)*100).toFixed(0)}%"></i></span></div>`;
+  return `<div class="seri panel first">
     <div class="sr-top"><span class="sr-badge">${ico('chain')}</span><div class="sr-tx"><b>${ch} günlük zincir</b><small>${msg}</small></div>
       <div class="sr-side"><div><b>${best}</b><small>en uzun</small></div><div><b>${monthFull}</b><small>bu ay</small></div></div></div>
     <div class="sr-week">${dots}</div>
@@ -1727,7 +1738,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='91';
+const CFG=window.SEFER_CONFIG||{}, VER='92';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
