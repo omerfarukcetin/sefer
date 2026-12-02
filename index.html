@@ -1649,7 +1649,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='88';
+const CFG=window.SEFER_CONFIG||{}, VER='89';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2624,7 +2624,7 @@ window.addEventListener('storage',e=>{ if(e.key==='satir-izi-sefer-inbox'&&e.new
 async function siPicker(t){
   const box=$('bk_si'); if(!box) return; const b=await siBridge(); if(!b||!$('bk_si')) return;
   const books=(await siCall('listBooks'))||[]; if(!$('bk_si')) return;
-  if(!books.length){ box.innerHTML=`<p class="muted" style="font-size:var(--t-meta);margin:0 0 4px">Kitaplar sekmesinde (Satır İzi) kitap eklersen buradan seçip bağlayabilirsin; sayfa ilerlemen iki tarafta da görünür.</p>`; return; }
+  if(!books.length){ box.innerHTML=`<p class="muted" style="font-size:var(--t-meta);margin:0 0 4px">Kütüphane sekmesinde (Satır İzi) kitap eklersen buradan seçip bağlayabilirsin; sayfa ilerlemen iki tarafta da görünür.</p>`; return; }
   box.innerHTML=`<label><span class="lab">Satır İzi’nden seç</span><select id="bk_sel"><option value="">Bağlama, kitabı elle gir</option>${books.map(x=>`<option value="${esc(x.id)}" ${x.id===t.siBook?'selected':''}>${esc(x.title)}${x.author?' — '+esc(x.author):''}${x.linked&&x.id!==t.siBook?' (başka göreve bağlı)':''}</option>`).join('')}</select></label>`;
   $('bk_sel').addEventListener('change',()=>{ const x=books.find(k=>k.id===$('bk_sel').value); if(!x) return;
     $('bk_n').value=x.title; if(x.totalPages) $('bk_t').value=x.totalPages; if(x.readPages!=null) $('bk_c').value=x.readPages; bookInfo(); });
@@ -2647,7 +2647,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 setTimeout(siAutoAdd,2500);
 
 /* ================= YÖNLENDİRME ================= */
-const TABS=[['bugun','sun','Bugün',vBugun],['takip','cal','Takip',vTakip],['kitaplar','ilim','Kitaplar',()=>''],...(DIL_ENABLED?[['dil','lisan','Dil',()=>vDil()]]:[]),['ayarlar','sliders','Ayarlar',vAyarlar]];
+const TABS=[['bugun','sun','Bugün',vBugun],['takip','cal','Takip',vTakip],['kitaplar','ilim','Kütüphane',()=>''],...(DIL_ENABLED?[['dil','lisan','Dil',()=>vDil()]]:[]),['ayarlar','sliders','Ayarlar',vAyarlar]];
 let tab='bugun';
 function dropScreen(){ // ekran süresi özelliği kaldırıldı: eski kayıtları ve gelen adresi temizle
   const q=new URLSearchParams(location.search); if(q.has('ekran')){ q.delete('ekran'); q.delete('k'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); }
