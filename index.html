@@ -646,6 +646,18 @@ button.chainline{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
 .rnow-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,120px));gap:12px;margin-top:12px}
 .rnow-b{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .rnow-b .bkcov.md{width:100%;height:auto;aspect-ratio:2/3}.rnow-b b{font-size:var(--t-meta);line-height:1.25}.rnow-b small{font-size:var(--t-tiny);color:var(--mist)}
+#subnav:empty{display:none}
+#subnav .subin{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:520px;margin:0 auto;padding:8px 10px 2px}
+.sisub{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--lapis3);background:transparent;color:var(--mist);font:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}
+.sisub.on{background:var(--saffron);border-color:var(--saffron);color:var(--lapis)}
+.sidesub{display:none}
+@media (min-width:1000px){
+  #subnav{display:none}
+  .sidesub{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px 26px;padding-left:12px;border-left:1px solid var(--lapis3)}
+  .sidesub .sisub{text-align:left;border:0;border-radius:10px;padding:8px 12px;font-size:var(--t-body)}
+  .sidesub .sisub:hover{background:var(--lapis2);color:var(--white)}
+  .sidesub .sisub.on{background:none;color:var(--saffron)}
+}
 /* ---- tutarlılık: tek kutu ve yazı ölçüsü ---- */
 .panel,.hcard,.fold,.chainbox,.weekbar,.scard2,.stat,.hedit,.trow{border-radius:var(--r-lg);padding:var(--pad)}
 .fold{padding:0}.fold summary{padding:var(--pad)}.fold .sgrid,.ybox{padding:0 var(--pad) var(--pad)}
@@ -743,7 +755,7 @@ body{background-image:none!important;background:radial-gradient(1200px 380px at 
 </style>
 </head>
 <body>
-<nav id="side"><div class="brand"><svg viewBox="0 0 24 24" class="ico" style="color:var(--saffron);width:26px;height:26px"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.4A7 7 0 0 1 15.5 3.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Sefer</div><div class="in" id="nav"></div><div class="side-foot" id="sidefoot"></div></nav>
+<nav id="side"><div class="brand"><svg viewBox="0 0 24 24" class="ico" style="color:var(--saffron);width:26px;height:26px"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.4A7 7 0 0 1 15.5 3.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Sefer</div><div id="subnav"></div><div class="in" id="nav"></div><div class="side-foot" id="sidefoot"></div></nav>
 <div id="siWrap" hidden></div>
 <div class="wrap">
   <header id="hdr"></header>
@@ -1384,7 +1396,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='80';
+const CFG=window.SEFER_CONFIG||{}, VER='81';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2306,13 +2318,18 @@ function siShow(on){
   const w=$('siWrap'); if(!w) return;
   document.querySelector('.wrap').hidden=on; w.hidden=!on;
   if(!on) return;
-  if(!w.firstChild){ const f=document.createElement('iframe'); f.title='Satır İzi'; f.allow='clipboard-write; camera; screen-wake-lock'; f.src=SI_URL+'?embed=sefer#/'+(siPending||''); siPending=''; w.appendChild(f); }
+  if(!w.firstChild){ const f=document.createElement('iframe'); f.title='Satır İzi'; f.allow='clipboard-write; camera; screen-wake-lock'; f.src=SI_URL+'?embed=sefer&nav=sefer#/'+(siPending||''); siPending=''; w.appendChild(f); }
   siSize();
 }
-let siPending='';
+let siPending='', siKey='home';
+/* Satır İzi bölümleri Sefer'in menüsünde: telefonda alt menünün üstünde, bilgisayarda Kitaplar'ın altında */
+const SI_SECS=[['home','','Özet'],['books','kitaplar','Kitaplarım'],['scan','tara','Tara'],['highlights','alintilar','Alıntılar'],['settings','ayarlar','Ayarlar']];
+const siSubBtns = () => SI_SECS.map(([k,h,l])=>`<button class="sisub ${siKey===k?'on':''}" data-act="sisec" data-id="${h}" data-k="${k}" aria-current="${siKey===k?'page':'false'}">${l}</button>`).join('');
+function siMark(k){ siKey=k; document.querySelectorAll('.sisub').forEach(b=>{ const on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); }); }
+window.addEventListener('message',e=>{ if(e.origin===location.origin&&e.data&&e.data.type==='si-nav') siMark(e.data.key); });
 function siOpen(h){ // h: Satır İzi içindeki yol, örn. "kitap/ID" veya "tara?kitap=ID"
   const f=$('siWrap')&&$('siWrap').querySelector('iframe');
-  if(f){ try{ f.contentWindow.location.hash='#/'+h; }catch(e){ f.src=SI_URL+'?embed=sefer#/'+h; } } else siPending=h;
+  if(f){ try{ f.contentWindow.location.hash='#/'+h; }catch(e){ f.src=SI_URL+'?embed=sefer&nav=sefer#/'+h; } } else siPending=h;
   go('kitaplar');
 }
 function siSize(){ const w=$('siWrap'); if(!w||w.hidden) return; const desk=innerWidth>=1000, nav=$('side');
@@ -2380,7 +2397,8 @@ function readHash(){ const h=location.hash.slice(1); tab=TABS.some(t=>t[0]===h)?
 function render(){
   $('hdr').innerHTML=vHeader();
   $('view').innerHTML=TABS.find(t=>t[0]===tab)[3]();
-  $('nav').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" data-act="tab" data-id="${t[0]}" aria-current="${t[0]===tab?'page':'false'}"><span class="nico">${ico(t[1])}</span>${t[2]}</button>`).join('');
+  $('nav').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" data-act="tab" data-id="${t[0]}" aria-current="${t[0]===tab?'page':'false'}"><span class="nico">${ico(t[1])}</span>${t[2]}</button>${t[0]==='kitaplar'&&tab==='kitaplar'?`<div class="sidesub">${siSubBtns()}</div>`:''}`).join('');
+  $('subnav').innerHTML=tab==='kitaplar'?`<div class="subin">${siSubBtns()}</div>`:'';
   siShow(tab==='kitaplar'); const sf=$('sidefoot'); if(sf) sf.innerHTML=sideStats();
 }
 function go(id){ if(tab==='kitaplar'&&id!=='kitaplar') setTimeout(siAutoAdd,300); tab=id; try{ history.replaceState(null,'','#'+id); }catch(e){} render(); window.scrollTo(0,0); }
@@ -2401,6 +2419,7 @@ const ACT={
   pgadd:n=>{ const i=$('pgn'); if(!i) return; i.value=Math.max(0,Math.round(+i.value||0))+(+n); vib(8); },
   pgstep:d=>{ const i=$('pgn'); i.value=Math.max(0,Math.round(+i.value||0)+(+d)); },
   sinext:v=>{ const [pid,bid]=v.split('|'); siStartNext(pid,bid); },
+  sisec:h=>{ const b=document.querySelector(`.sisub[data-id="${h}"]`); if(b) siMark(b.dataset.k); siOpen(h); },
   bkpick:v=>{ const [pid,id]=v.split('|'); bkSel[pid]=id; openBooks(pid); },
   rdr:v=>{ rdRange=+v; render(); },
   pg:d=>{ const i=$('pgn'); i.value=Math.max(1,Math.round(+i.value||1)+(+d)); },
