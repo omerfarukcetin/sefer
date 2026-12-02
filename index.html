@@ -933,6 +933,27 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .wm-r>i{width:14px;height:14px;border-radius:5px;justify-self:center;background:color-mix(in srgb,var(--lapis3) 60%,transparent)}
 .wm-r>i.d{background:var(--leaf)}.wm-r>i.m{background:color-mix(in srgb,var(--coral) 35%,transparent)}.wm-r>i.e{background:color-mix(in srgb,var(--sky) 40%,transparent)}
 .wm-r>i.o{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lapis3) 80%,transparent);transform:scale(.6)}.wm-r>i.t{box-shadow:inset 0 0 0 2px var(--saffron);background:transparent}.wm-r>i.u{opacity:.35}
+/* ---- v2: bildirim balonu ---- */
+#toast{top:auto!important;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px)!important;opacity:0;background:color-mix(in srgb,var(--lapis) 70%,#000)!important;color:var(--white)!important;padding:10px 12px 10px 10px!important;border-radius:16px!important;font-size:var(--t-body)!important;font-weight:600!important;display:flex;align-items:center;gap:10px;text-align:left!important;box-shadow:0 10px 30px rgba(0,0,0,.35);width:max-content;max-width:min(92vw,460px);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s!important;border:1px solid color-mix(in srgb,var(--white) 8%,transparent)}
+#toast.show{transform:translate(-50%,0)!important;opacity:1}
+:root[data-theme=light] #toast{background:#16233d!important;color:#f5f1e8!important}
+.tic{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sky) 25%,transparent);color:var(--sky)}.tic .ico{width:15px;height:15px;stroke-width:2.4}
+.tic.o{background:color-mix(in srgb,var(--leaf) 25%,transparent);color:var(--leaf)}.tic.w{background:color-mix(in srgb,var(--saffron) 25%,transparent);color:var(--saffron)}
+.ttx{flex:1;min-width:0;line-height:1.35}
+.tact{flex:none;padding:7px 12px;border-radius:10px;background:var(--saffron);color:var(--ink);font-weight:800;font-size:var(--t-meta)}
+@media (min-width:1000px){#toast{bottom:28px;left:calc(50% + 116px)}}
+/* ---- v2: rapor, haftalık özet, hesap ---- */
+.cnav{width:36px!important;height:36px!important;border-radius:50%!important;font-size:18px!important;background:var(--lapis3)!important;border:0!important;color:var(--white)}
+.cnav:disabled{opacity:.3}
+#raptxt{background:var(--lapis)!important;border:0!important;border-radius:16px!important;padding:14px!important;resize:vertical}
+.btn.wa{border-radius:14px}
+.cel-stats div{border:0!important;background:var(--lapis)!important;border-radius:14px!important;padding:12px 10px!important;text-align:left}
+.cel-stats b{color:var(--white)!important;font-size:24px!important}
+.wkb{background:var(--lapis)!important;border-radius:10px!important}.wkb i{background:var(--sky)!important;border-radius:10px 10px 0 0!important}
+.log{border-bottom:1px solid color-mix(in srgb,var(--white) 7%,transparent)!important;padding:10px 0!important;font-size:var(--t-body)!important}.log b{font-variant-numeric:tabular-nums}
+.sheet .between .btn.ghost{border-radius:12px}
+#cloudmsg{color:var(--mist)}
+body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -947,7 +968,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 
 <script src="js/dil.js"></script>
 <script>
-const IC = {xmark:'<path d="M6 6l12 12M18 6L6 18"/>',quran:'<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/><path d="M15 9.2l1.2.6 1.2-.6"/>',hatimi:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><path d="M9 12.5l2 2 4-4"/>',lamp:'<path d="M4 19h16"/><path d="M6 19V9.5a6 6 0 0 1 12 0V19"/><path d="M12 3.5V2"/><path d="M10 19v-4a2 2 0 0 1 4 0v4"/>',bookc:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7h6"/>',run:'<circle cx="14.5" cy="4.5" r="1.8"/><path d="M9 21l2.5-5.5L14 17v4"/><path d="M6.5 12.5L9 9l4 .5 2.5 3 3 .5"/><path d="M11.5 15.5L13 9.5"/>',talk:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>',tesbih:'<circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 19v3"/>',send:'<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',drop:'<path d="M12 3.5c3 3.6 6 7.1 6 10.4a6 6 0 0 1-12 0c0-3.3 3-6.8 6-10.4z"/>',eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',sound:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+const IC = {info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',xmark:'<path d="M6 6l12 12M18 6L6 18"/>',quran:'<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/><path d="M15 9.2l1.2.6 1.2-.6"/>',hatimi:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><path d="M9 12.5l2 2 4-4"/>',lamp:'<path d="M4 19h16"/><path d="M6 19V9.5a6 6 0 0 1 12 0V19"/><path d="M12 3.5V2"/><path d="M10 19v-4a2 2 0 0 1 4 0v4"/>',bookc:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7h6"/>',run:'<circle cx="14.5" cy="4.5" r="1.8"/><path d="M9 21l2.5-5.5L14 17v4"/><path d="M6.5 12.5L9 9l4 .5 2.5 3 3 .5"/><path d="M11.5 15.5L13 9.5"/>',talk:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>',tesbih:'<circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 19v3"/>',send:'<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',drop:'<path d="M12 3.5c3 3.6 6 7.1 6 10.4a6 6 0 0 1-12 0c0-3.3 3-6.8 6-10.4z"/>',eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',sound:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
   huzur:'<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.4A7 7 0 0 1 15.5 3.5z"/><path d="M18 7.5l.6 1.3 1.4.2-1 1 .2 1.4-1.2-.7-1.2.7.2-1.4-1-1 1.4-.2z"/>',
   ilim:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
   guc:'<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
@@ -1189,7 +1210,10 @@ function vib(p){ if(S.ui.vib===false) return; try{ navigator.vibrate&&navigator.
 
 /* ================= EFEKT / PENCERE ================= */
 let toastT;
-function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+let toastAct=null;
+function toast(m,act){ const t=$('toast'); toastAct=act||null; const ok=/tamam|eklendi|kaydedildi|işaretlendi|silindi|düzeltildi|geri alındı|bitti|tebrik/i.test(m), warn=/yaz\.|gir\.|olmalı|çok fazla|yok\.|eşitlen|hata|bağlan/i.test(m);
+  t.className=''; t.innerHTML=`<span class="tic ${warn?'w':ok?'o':''}">${ico(warn?'info':ok?'check':'info')}</span><span class="ttx"></span>${act?`<button class="tact" data-act="toastact">${act.label}</button>`:''}`; t.querySelector('.ttx').textContent=m;
+  void t.offsetWidth; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>{ t.classList.remove('show'); toastAct=null; },act?5000:(m.length>70?4200:2800)); }
 function modal(h){ $('sheet').innerHTML=`<button class="shx" data-act="close" aria-label="Kapat">${ico('xmark')}</button>`+h; $('modal').classList.add('open'); }
 let afterClose=null;
 function closeModal(){ $('modal').classList.remove('open'); if(afterClose){ const f=afterClose; afterClose=null; f(); } }
@@ -1541,6 +1565,8 @@ function emptyCard(){ return `<div class="emptyc"><span class="adring e">${ico('
   <button class="btn" style="margin-top:14px" data-act="add">${ico('plus')} İlk görevini ekle</button>
   <div class="chips" style="justify-content:center;margin-top:12px">${TPL_L.slice(0,3).map(([k,l])=>`<button class="chip" data-act="tpladd" data-id="${k}">${ico('plus')} ${l}</button>`).join('')}</div></div>`; }
 
+/* ---------- geri alınabilir işlemler ---------- */
+function withUndo(msg,fn){ const snap=JSON.stringify(S); fn(); toast(msg,{label:'Geri al',fn:()=>{ S=JSON.parse(snap); save(); render(); toast('Geri alındı.'); }}); }
 /* ---------- zamanlayıcı ---------- */
 let TM=null, tmInt=null, actx=null;
 const mmss = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
@@ -1623,7 +1649,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='87';
+const CFG=window.SEFER_CONFIG||{}, VER='88';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1796,10 +1822,10 @@ function weekSummary(ws){
   let full=0, ex=0, pages=0, notes=[]; const last=[we,dk()].sort()[0];
   for(let k=ws;k<=we;k=addDays(k,1)){ const st=dayState(k); if(st==='full') full++; if(st==='ex'||excused(k)) ex++; if(noteOf(k)) notes.push(k); }
   const rows=S.tasks.map(t=>{
-    if(isWeekly(t)){ const n=weekDone(t,ws), g=+t.perWeek||3; return `<div class="log"><span>${esc(t.name)} <span class="muted">(haftada ${g})</span></span><b style="color:${n>=g?'var(--turq)':'var(--coral)'}">${n} / ${g}</b></div>`; }
+    if(isWeekly(t)){ const n=weekDone(t,ws), g=+t.perWeek||3; return `<div class="log"><span>${esc(t.name)} <span class="muted">(haftada ${g})</span></span><b style="color:${n>=g?'var(--leaf)':'var(--coral)'}">${n} / ${g}</b></div>`; }
     let s=0,d=0,p=0; for(let k=ws;k<=last;k=addDays(k,1)){ if(scheduled(t,k)&&!excused(k)){ s++; if(isDone(t,k)) d++; } if(isPageTask(t)) p+=pagesOn(t,k); }
     if(t.parent) return ''; pages+=p; if(!s && !p) return '';
-    return `<div class="log"><span>${esc(t.name)}${p?` <span class="muted">(${p} sayfa)</span>`:''}</span><b style="color:${d===s?'var(--turq)':'var(--coral)'}">${d} / ${s}</b></div>`; }).join('');
+    return `<div class="log"><span>${esc(t.name)}${p?` <span class="muted">(${p} sayfa)</span>`:''}</span><b style="color:${d===s?'var(--leaf)':'var(--coral)'}">${d} / ${s}</b></div>`; }).join('');
   const prev=addDays(ws,-7), next=addDays(ws,7);
   return `<h3>Haftalık özet</h3><p class="muted" style="margin-top:2px">${lbl}</p>
     <div class="cel-stats"><div><b>${full}</b><small>tam gün</small></div><div><b>${pages}</b><small>sayfa okundu</small></div><div><b>${ex}</b><small>mazeret</small></div></div>
@@ -2681,6 +2707,7 @@ const ACT={
     save(); render(); editTask(id); toast(n?`${n} vakte daha eklendi.`:'Bu görev zaten bütün vakitlerde var.'); },
   cpct:v=>{ S.chainPct=+v; save(); render(); },
   nmzv:v=>{ const c=nmz(), l=c.list.includes(v)?c.list.filter(x=>x!==v):[...c.list,v]; S.nmz={...c,list:NAMAZ.map(x=>x[0]).filter(x=>l.includes(x))}; save(); render(); },
+  toastact:()=>{ const a=toastAct; toastAct=null; $('toast').classList.remove('show'); if(a) a.fn(); },
   tpladd:k=>addTpl(k),
   kzopen:()=>openKaza(), kzset:()=>openKazaSet(),
   kzp:id=>kzMark(id,1), kzm:id=>kzMark(id,-1),
@@ -2718,7 +2745,7 @@ const ACT={
   wsum:ws=>modal(weekSummary(ws)),
   yr:d=>{ yearV=(yearV||+dk().slice(0,4))+(+d); yfoldOpen=true; render(); },
   cityset:()=>{ const v=($('cityid').value||'').replace(/\D/g,''); if(!v) return toast('Şehir kodunu yaz.'); S.cityId=v; save(); loadVakit(true); },
-  hundo:id=>{ const r=rec(); if(r.done) delete r.done[id]; if(r.prog) delete r.prog[id]; if(r.sure) delete r.sure[id]; save(); closeModal(); render(); toast('Bugünkü kayıt silindi.'); },
+  hundo:id=>{ closeModal(); withUndo('Bugünkü kayıt silindi.',()=>{ const r=rec(); if(r.done) delete r.done[id]; if(r.prog) delete r.prog[id]; if(r.sure) delete r.sure[id]; save(); render(); }); },
   bpgMode:v=>{ pgMode=v; const b=document.querySelector('#sheet [data-act=mbsave]'); if(b) openBooks(b.dataset.id); },
   bkrestore:pid=>{ const P=S.tasks.find(x=>x.id===pid); if(!P||!(P.hist||[]).length) return; const hh=P.hist[P.hist.length-1];
     const reuse=hh.id&&!S.tasks.some(x=>x.id===hh.id), id=reuse?hh.id:addKid(pid);
@@ -2751,7 +2778,7 @@ const ACT={
   mv:v=>{ const [id,d]=v.split(':'), i=S.tasks.findIndex(t=>t.id===id), j=i+(+d); if(i<0||j<0||j>=S.tasks.length) return; [S.tasks[i],S.tasks[j]]=[S.tasks[j],S.tasks[i]]; save(); render(); editTask(id); },
   tday:v=>{ const [id,j]=v.split(':'), t=S.tasks.find(x=>x.id===id); if(!t) return; const d=new Set(t.days||ALL); d.has(+j)?d.delete(+j):d.add(+j);
     if(!d.size) return toast('En az bir gün seçili olmalı.'); t.days=[...d].sort(); save(); render(); editTask(id); },
-  del:id=>{ const b=$('delb'); if(b&&!b.dataset.arm){ b.dataset.arm=1; b.textContent='Emin misin? Tekrar bas'; return; } S.tasks=S.tasks.filter(t=>t.id!==id); save(); closeModal(); render(); toast('Görev silindi.'); },
+  del:id=>{ const b=$('delb'); if(b&&!b.dataset.arm){ b.dataset.arm=1; b.textContent='Emin misin? Tekrar bas'; return; } const nm=(S.tasks.find(t=>t.id===id)||{}).name||'Görev'; closeModal(); withUndo(`${nm} silindi.`,()=>{ S.tasks=S.tasks.filter(t=>t.id!==id); save(); render(); }); },
   install:async()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch(e){} deferredPrompt=null; render(); },
   ics:()=>{
     if(/claude/.test(location.hostname)) return toast('Hatırlatıcıyı GitHub adresindeki Sefer\'den ekleyebilirsin.');
