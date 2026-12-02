@@ -954,6 +954,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .sheet .between .btn.ghost{border-radius:12px}
 #cloudmsg{color:var(--mist)}
 body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area-inset-top))}
+/* ---- sürükle ve kaydır ---- */
+.tcard{position:relative}
+.tcard>.task{position:relative;z-index:1;background:var(--lapis2)!important;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tcard>.task.dragging{z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.35);border-radius:16px!important;background:var(--lapis3)!important;transition:none}
+.tcard>.task:not(.dragging):not(.swiping){transition:transform .18s ease,background .25s}
+.swbg{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:center;padding:0 18px;font-weight:800;font-size:var(--t-meta);color:var(--mist);background:var(--lapis3)}
+.swbg span{display:inline-flex;align-items:center;gap:6px}.swbg .ico{width:16px;height:16px}
+.swbg.r{justify-content:flex-start}.swbg.l{justify-content:flex-end}
+.swbg.r.go{background:var(--leaf);color:var(--lapis)}.swbg.l.go{background:color-mix(in srgb,var(--mist) 45%,var(--lapis3));color:var(--white)}
+.skipl{display:flex;align-items:center;gap:8px;margin:12px 4px 0;font-size:var(--t-meta);color:var(--mist)}.skipl .ico{width:14px;height:14px;flex:none}.skipl span{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1065,7 +1075,7 @@ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const $ = id => document.getElementById(id);
 const col = t => COL[t.icon]||COL.star;
 function rec(k=dk()){ if(!S.days[k]) S.days[k]={done:{}}; if(!S.days[k].done) S.days[k].done={}; return S.days[k]; }
-const scheduled = (t,k) => !t.parent && t.freq!=='week' && (!t.since || k>=t.since) && (t.days||ALL).includes(wd(k));
+const scheduled = (t,k) => !t.parent && t.freq!=='week' && (!t.since || k>=t.since) && (t.days||ALL).includes(wd(k)) && !((S.days[k]||{}).skip||{})[t.id];
 const isDone = (t,k) => !!(S.days[k]&&S.days[k].done&&S.days[k].done[t.id]);
 const excused = k => !!(S.days[k]&&S.days[k].excused);
 function firstKey(){ const ks=Object.keys(S.days).sort(); return ks[0]||dk(); }
@@ -1567,6 +1577,48 @@ function emptyCard(){ return `<div class="emptyc"><span class="adring e">${ico('
 
 /* ---------- geri alınabilir işlemler ---------- */
 function withUndo(msg,fn){ const snap=JSON.stringify(S); fn(); toast(msg,{label:'Geri al',fn:()=>{ S=JSON.parse(snap); save(); render(); toast('Geri alındı.'); }}); }
+/* ================= Bugün: basılı tutup sürükleyerek sıralama, kaydırarak tamamla / atla ================= */
+let gx=null, eatClick=false;
+const skipOf = k => (S.days[k]||{}).skip || {};
+function rowFrom(e){ const r=e.target.closest('.tcard>.task[data-act="toggle"]'); return r&&r.closest('#view .v-bugun')?r:null; }
+function gEnd(){ if(!gx) return; clearTimeout(gx.lp); document.removeEventListener('touchmove',gBlock,{passive:false}); gx=null; }
+function gBlock(e){ if(gx&&(gx.mode==='drag'||gx.mode==='swipe')) e.preventDefault(); }
+document.addEventListener('pointerdown',e=>{
+  const row=rowFrom(e); if(!row||e.button>0||e.target.closest('[data-act]:not(.task)')) return;
+  gx={row,id:row.dataset.id,x0:e.clientX,y0:e.clientY,mode:null,pid:e.pointerId};
+  document.addEventListener('touchmove',gBlock,{passive:false});
+  gx.lp=setTimeout(()=>{ if(!gx||gx.mode) return; gx.mode='drag'; vib(15); row.classList.add('dragging'); gx.card=row.parentElement; gx.rows=[...gx.card.querySelectorAll(':scope>.task[data-act="toggle"]')]; gx.startTop=row.getBoundingClientRect().top; },380);
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+  if(!gx||e.pointerId!==gx.pid) return; const dx=e.clientX-gx.x0, dy=e.clientY-gx.y0;
+  if(!gx.mode){ if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3&&!gx.row.classList.contains('done')){ clearTimeout(gx.lp); gx.mode='swipe'; gx.row.classList.add('swiping');
+        gx.bg=document.createElement('div'); gx.bg.className='swbg'; gx.row.parentElement.insertBefore(gx.bg,gx.row); gx.bg.style.top=gx.row.offsetTop+'px'; gx.bg.style.height=gx.row.offsetHeight+'px'; }
+      else if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){ clearTimeout(gx.lp); gEnd(); return; } }
+  if(gx&&gx.mode==='swipe'){ const x=Math.max(-140,Math.min(140,dx)); gx.dx=x; gx.row.style.transform=`translateX(${x}px)`;
+    gx.bg.className='swbg '+(x>0?'r':'l')+(Math.abs(x)>90?' go':''); gx.bg.innerHTML=x>0?`<span>${ico('check')} Tamamla</span>`:`<span>Bugün atla ${ico('xmark')}</span>`; }
+  if(gx&&gx.mode==='drag'){ gx.row.style.transform=`translateY(${dy}px)`; const mid=gx.row.getBoundingClientRect().top+gx.row.offsetHeight/2;
+    gx.rows.forEach(r=>{ if(r===gx.row) return; const b=r.getBoundingClientRect(), i=gx.rows.indexOf(r), me=gx.rows.indexOf(gx.row);
+      const shift = i>me && mid>b.top+b.height/2 ? -gx.row.offsetHeight : i<me && mid<b.top+b.height/2 ? gx.row.offsetHeight : 0; r.style.transform=shift?`translateY(${shift}px)`:''; }); }
+});
+document.addEventListener('pointerup',e=>{
+  if(!gx||e.pointerId!==gx.pid) return gEnd(); const g=gx;
+  if(g.mode==='swipe'){ eatClick=true; setTimeout(()=>eatClick=false,350); const x=g.dx||0; g.row.style.transition='transform .2s'; g.row.style.transform='';
+    setTimeout(()=>{ g.bg&&g.bg.remove(); g.row.classList.remove('swiping'); g.row.style.transition=''; },200);
+    if(x>90){ vib(12); const t=S.tasks.find(t=>t.id===g.id); if(t&&t.type==='timer'&&!isDone(t,dk())) animateDone(g.id,()=>completeTask(g.id)); else toggleTask(g.id); }
+    else if(x<-90){ vib(12); const t=S.tasks.find(t=>t.id===g.id); withUndo(`${t?t.name:'Görev'} bugün atlandı. Zincire sayılmaz.`,()=>{ const r=rec(); r.skip=r.skip||{}; r.skip[g.id]=1; save(); render(); }); }
+  }
+  if(g.mode==='drag'){ eatClick=true; setTimeout(()=>eatClick=false,350); const me=g.rows.indexOf(g.row); let to=me;
+    g.rows.forEach((r,i)=>{ const m=new DOMMatrix(getComputedStyle(r).transform); if(i>me&&m.m42<0) to=Math.max(to,i); if(i<me&&m.m42>0) to=Math.min(to,i); });
+    g.rows.forEach(r=>r.style.transform=''); g.row.classList.remove('dragging');
+    if(to!==me){ const target=g.rows[to].dataset.id, ids=S.tasks.map(t=>t.id), from=ids.indexOf(g.id); const [mv]=S.tasks.splice(from,1); let ti=S.tasks.findIndex(t=>t.id===target); if(to>me) ti++; S.tasks.splice(ti,0,mv); save(); render(); toast('Sıralama kaydedildi.'); } }
+  gEnd();
+});
+document.addEventListener('pointercancel',()=>{ if(gx){ gx.row.style.transform=''; gx.row.classList.remove('dragging','swiping'); gx.bg&&gx.bg.remove(); (gx.rows||[]).forEach(r=>r.style.transform=''); } gEnd(); });
+document.addEventListener('click',e=>{ if(eatClick){ e.stopPropagation(); e.preventDefault(); eatClick=false; } },true);
+document.addEventListener('contextmenu',e=>{ if(rowFrom(e)) e.preventDefault(); });
+function skippedLine(k){ const ids=Object.keys(skipOf(k)).filter(id=>S.tasks.some(t=>t.id===id)); if(!ids.length) return '';
+  return `<div class="skipl">${ico('xmark')}<span>Bugün atlanan: ${ids.map(id=>esc(S.tasks.find(t=>t.id===id).name)).join(', ')}</span><button class="linkb" data-act="unskip">Geri getir</button></div>`; }
+
 /* ---------- zamanlayıcı ---------- */
 let TM=null, tmInt=null, actx=null;
 const mmss = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
@@ -1649,7 +1701,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='89';
+const CFG=window.SEFER_CONFIG||{}, VER='90';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2387,7 +2439,7 @@ function vBugun(){
     ${W.length?`<div class="group"><div class="ghead"><h3>Bu hafta</h3><small>${W.filter(t=>weekMet(t,wkStart(k))).length} / ${W.length} hedef tamam</small></div>${W.map(t=>taskRow(t)).join('')}</div>`:''}
     ${doneItems.length?`<details class="group donegrp" ${doneOpen?'open':''} ontoggle="doneOpen=this.open"><summary>${ico('check')} ${doneItems.length} görev tamamlandı</summary><div class="tcard">${doneItems.map(rowOf).join('')}</div></details>`:''}
     ${quickDone.length?`<div class="group g-sa"><div class="tcard">${quickDone.map(it=>taskRow(it.t)).join('')}</div></div>`:''}
-    ${zkHtml(k)}
+    ${skippedLine(k)}${zkHtml(k)}
     ${noteOf(k)?`<button class="notecard" data-act="note" data-id="${k}"><span class="lab">Günün notu</span><span class="nt">${esc(noteOf(k))}</span></button>`:`<button class="linkb noteadd" data-act="note" data-id="${k}">${ico('plus')} Günün notu</button>`}
     </div><aside class="a-side">${seriCard(true)}${readingNow()}${readChart()}${S.tasks.filter(t=>t.type==='hatim'&&t.quran).map(t=>hatimCard(t,true)).join('')}</aside></div>`;
 }
@@ -2708,6 +2760,7 @@ const ACT={
   cpct:v=>{ S.chainPct=+v; save(); render(); },
   nmzv:v=>{ const c=nmz(), l=c.list.includes(v)?c.list.filter(x=>x!==v):[...c.list,v]; S.nmz={...c,list:NAMAZ.map(x=>x[0]).filter(x=>l.includes(x))}; save(); render(); },
   toastact:()=>{ const a=toastAct; toastAct=null; $('toast').classList.remove('show'); if(a) a.fn(); },
+  unskip:()=>{ const r=rec(); delete r.skip; save(); render(); toast('Atlanan görevler geri geldi.'); },
   tpladd:k=>addTpl(k),
   kzopen:()=>openKaza(), kzset:()=>openKazaSet(),
   kzp:id=>kzMark(id,1), kzm:id=>kzMark(id,-1),
