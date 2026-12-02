@@ -827,7 +827,7 @@ function stampDays(){
     const prev=daySnap[k]?JSON.parse(daySnap[k]):{}, pd=prev.done||{}, cd=d.done=d.done||{};
     for(const id of Object.keys(pd)) if(!cd[id]){ (d.del=d.del||{})[id]=now; }
     for(const [id,e] of Object.entries(cd)){ const {s:_a,...x}=e, {s:_b,...y}=pd[id]||{}; if(!pd[id]||JSON.stringify(x)!==JSON.stringify(y)) e.s=now; }
-    const pp=prev.prog||{}, cp=d.prog||{}; for(const id of Object.keys(pp)) if(cp[id]==null&&!cd[id]){ (d.del=d.del||{})[id]=now; }
+    const pp=prev.prog||{}, cp=d.prog||{}; for(const id of Object.keys(pp)){ if(cp[id]==null&&!cd[id]){ (d.del=d.del||{})[id]=now; } else if(cp[id]!=null&&cp[id]<pp[id]){ (d.del=d.del||{})[id]=now-1; } } // azaltılan değer de iz bırakır: diğer cihazın eski büyük değeri geri gelmesin
     d.u=now; daySnap[k]=dayJson(d);
   }
 }
@@ -1384,7 +1384,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='79';
+const CFG=window.SEFER_CONFIG||{}, VER='80';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1402,8 +1402,9 @@ function mergeDays(older,newer){
       done[id]=e; }
     const prog={};
     for(const id of new Set([...Object.keys(a.prog||{}),...Object.keys(b.prog||{})])){
-      const pa=(a.prog||{})[id], pb=(b.prog||{})[id], n=Math.max(pa||0,pb||0), src=Math.max(pa!=null?(+a.u||0):0, pb!=null?(+b.u||0):0);
-      if(del[id] && del[id]>=src) continue; prog[id]=n; }
+      const pa=(a.prog||{})[id], pb=(b.prog||{})[id];
+      const okA=pa!=null&&(!del[id]||(+a.u||0)>=del[id]), okB=pb!=null&&(!del[id]||(+b.u||0)>=del[id]); // düzeltmeden önceki değerler sayılmaz
+      if(!okA&&!okB) continue; prog[id]=Math.max(okA?pa:0,okB?pb:0); }
     out[k]={...a,...b,done,prog,del,excused:b.u?!!b.excused:!!(a.excused||b.excused),note:b.u?(b.note||''):(b.note||a.note||''),nmz:{...(a.nmz||{}),...(b.nmz||{})},kz:b.u?b.kz:(b.kz||a.kz),u:Math.max(+a.u||0,+b.u||0)||undefined};
   }
   return out;
@@ -1912,7 +1913,7 @@ function openBooks(pid){
   if(!c) return modal(`<h3>${esc(P.name)}</h3><p class="muted" style="margin-top:10px">Henüz kitap yok. Okuduğun kitabı ekle; birden fazla kitap ekleyebilirsin.</p>
     <button class="btn turq" style="width:100%;margin-top:12px" data-act="mbadd" data-id="${esc(pid)}">${ico('plus')} Kitap ekle</button>${histHtml}`);
   const h=hProg(c), x=pagesOn(c,dk()), base=pgMode==='count'?0:h.cur;
-  modal(`<h3>${esc(P.name)}</h3><p class="muted" style="margin-top:2px">Bugün ${n}${g?' / '+g:''} sayfa okudun.${g&&L.length>1?' Hangi kitaptan okuduğun fark etmez, toplam hedefe sayılır.':''}</p>
+  modal(`<h3>${esc(P.name)}</h3><p class="muted" style="margin-top:2px">Bugün ${n}${g?' / '+g:''} sayfa okudun.${n?` <button class="linkb" data-act="day" data-id="${dk()}">Düzelt</button>`:''}${g&&L.length>1?' Hangi kitaptan okuduğun fark etmez, toplam hedefe sayılır.':''}</p>
     ${L.length>1?`<label style="margin-top:12px"><span class="lab">Kitap</span><select id="bk_pick" data-pid="${esc(pid)}">${L.map(b=>`<option value="${esc(b.id)}" ${b.id===c.id?'selected':''}>${esc(b.proj)}</option>`).join('')}</select></label>`:`<p style="margin-top:12px;font-weight:700;font-size:var(--t-item)">${esc(c.proj)}</p>`}
     <div class="bkhead">${c.siBook?coverImg(c.siBook,'md'):''}<div style="flex:1;min-width:0"><div class="bkpos"><span>Kaldığın yer: <b>${h.cur}. sayfa</b> / ${h.total}</span>${x?`<span>bugün ${x} sayfa</span>`:''}</div>
     <span class="mbar"><i style="width:${h.pct}%;background:${col(P)}"></i></span></div></div>
