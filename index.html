@@ -802,6 +802,42 @@ body{background-image:none!important;background:radial-gradient(1200px 380px at 
   nav button.on{color:var(--white)}nav button.on .nico{background:color-mix(in srgb,var(--saffron) 16%,transparent);color:var(--saffron)}
   nav#side{border-top:1px solid color-mix(in srgb,var(--white) 6%,transparent)}
 }
+/* ---- v2: Takip ve Ayarlar ---- */
+.phead{border-bottom:0!important;padding-bottom:0!important;margin:14px 0 6px!important}
+.phead h1{font-size:var(--t-page)}.phead p{font-weight:500;font-size:var(--t-meta)}
+.panel,.fold,.stat,.hcard,.chainbox,.weekbar,.scard2,.trow,.hedit{border:0!important;border-radius:20px!important}
+.panel,.fold,.hcard{background:var(--lapis2)}
+.panel h3{font-size:var(--t-item)!important;font-weight:700!important}
+.rc-t div,.htiles div,.calsum>div,.sr-side>div{border:0!important;background:color-mix(in srgb,var(--lapis3) 55%,transparent);border-radius:12px}
+.rc-t div,.htiles div{padding:9px 11px}
+.seg{border:0!important;background:var(--lapis)!important;border-radius:14px}
+.panel .seg,.fold .seg,.sheet .seg{background:color-mix(in srgb,var(--lapis) 70%,transparent)!important}
+.chip{border:0!important;background:var(--lapis3)!important;color:var(--white)!important}.chip .ico{color:var(--saffron)}
+.chip.on{background:color-mix(in srgb,var(--saffron) 20%,var(--lapis2))!important;box-shadow:inset 0 0 0 1.5px var(--saffron)}
+.switch{border-bottom:1px solid color-mix(in srgb,var(--white) 7%,transparent)!important}.switch:last-child{border-bottom:0!important}
+.switch input:checked{background:var(--saffron)}
+input,select,textarea{border-color:transparent!important;background:color-mix(in srgb,var(--lapis) 80%,transparent)}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--saffron) 60%,transparent);outline-offset:0}
+.btn.turq{background:var(--saffron);color:var(--ink)}
+.tag{background:none!important;color:var(--mist)!important;padding:0!important}
+.tlist.tcard{display:block;gap:0}
+.tlist.tcard>.trow2{border:0!important;border-radius:0!important;background:transparent!important;position:relative;padding:12px 14px}
+.tlist.tcard>.trow2+.trow2:before{content:"";position:absolute;top:0;left:62px;right:0;height:1px;background:color-mix(in srgb,var(--white) 7%,transparent)}
+.tlist.tcard .medal{border:0!important;background:var(--lapis3)!important;color:var(--gc,var(--c))!important}
+.tlist.tcard .tx b{font-size:var(--t-item);font-weight:700}.tlist.tcard .tx small{color:var(--mist)}
+.cd{border:0!important;background:color-mix(in srgb,var(--lapis3) 45%,transparent)}
+.cd.part{background:color-mix(in srgb,var(--saffron) 22%,var(--lapis2))}
+.cd.full,.cal .cd.full{background:var(--saffron);color:var(--ink)}
+.cd.ex{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--sky) 30%,transparent) 0 5px,transparent 5px 10px)}
+.calleg i.full{background:var(--saffron)!important}.calleg i.part{background:color-mix(in srgb,var(--saffron) 30%,var(--lapis))!important}.calleg i.ex{border:0!important;background:color-mix(in srgb,var(--sky) 40%,transparent)!important}
+.calsum b{color:var(--white)}
+.morehead{font-size:var(--t-item)!important;font-weight:700!important;color:var(--mist)}
+.fold summary,.foldbtn span{font-size:var(--t-item)!important;font-weight:700!important}
+.fold{margin-top:8px!important}
+.sr-badge{background:color-mix(in srgb,var(--saffron) 16%,transparent)}
+.linkb{color:var(--saffron)}
+.hmed{border:0!important;background:var(--lapis3)!important;color:var(--c)!important}
+.hsec>h3{font-size:var(--t-item)!important;font-weight:700!important;color:var(--mist);margin:22px 2px 8px!important}
 </style>
 </head>
 <body>
@@ -1477,7 +1513,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='82';
+const CFG=window.SEFER_CONFIG||{}, VER='83';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1953,8 +1989,8 @@ function readLog(t){
 }
 function hatimCard(t,compact){
   const h=hProg(t), n=(t.hist||[]).length;
-  return `<div class="hcard"><div class="between"><span class="hname"><span class="medal sm" style="--c:${col(t)}">${ico(t.icon)}</span><span><b>${esc(t.name)}</b><small>${esc(t.proj||'')}</small></span></span></div>
-    <div class="hrow2">${ring(h.pct,col(t))}<div class="htiles"><div><small>${t.quran?'Kaldığın sayfa':'Kaldığın yer'}</small><b>${h.cur}<span> / ${h.total}</span></b></div>${h.juz?`<div><small>Cüz</small><b>${h.juz}<span> / 30</span></b></div>`:`<div><small>Kalan</small><b>${h.left}<span> sayfa</span></b></div>`}</div></div>
+  return `<div class="hcard"><div class="between"><span class="hname"><span class="medal sm hmed" style="--c:${t.quran?'var(--saffron)':'var(--sky)'}">${ico(icoFor(t))}</span><span><b>${esc(t.name)}</b><small>${esc(t.proj||'')}</small></span></span></div>
+    <div class="hrow2">${ring(h.pct,t.quran?'var(--saffron)':'var(--sky)')}<div class="htiles"><div><small>${t.quran?'Kaldığın sayfa':'Kaldığın yer'}</small><b>${h.cur}<span> / ${h.total}</span></b></div>${h.juz?`<div><small>Cüz</small><b>${h.juz}<span> / 30</span></b></div>`:`<div><small>Kalan</small><b>${h.left}<span> sayfa</span></b></div>`}</div></div>
     <p class="heta">${planText(t)||etaText(h)}</p>${planText(t)&&h.pace?`<p class="muted" style="font-size:var(--t-meta);margin-top:4px">${etaText(h).replace(/<\/?b>/g,'')}</p>`:''}
     ${compact?'':`<p class="muted" style="font-size:var(--t-meta);margin-top:6px">${h.left>0&&!planOf(t)?`30 günde bitirmek için günde ${Math.ceil(h.left/30)} sayfa okuman yeterli.`:''}${n?` Tamamlanan: ${n} ${t.quran?'hatim':'kitap'}.`:''}</p>${readLog(t)}`}</div>`;
 }
@@ -2341,8 +2377,8 @@ function vAyarlar(){
   if(setTab==='gorevler'){
     body=`<div class="panel first"><h3>Zincir kuralı</h3><p class="muted" style="font-size:var(--t-body);line-height:1.45">O gün planlı görevlerinin en az bu kadarını yaparsan zincire halka eklenir.</p>
       <div style="margin-top:10px">${seg(String(chainPct()),[['50','%50'],['75','%75'],['90','%90'],['100','Hepsi']],'cpct')}</div></div>
-      <div class="tlist" style="margin-top:14px">${S.tasks.filter(t=>!t.parent).map(t=>`<button class="trow2" data-act="edit" data-id="${esc(t.id)}"><span class="medal sm" style="--c:${col(t)}">${ico(t.icon)}</span>
-      <span class="tx"><b>${esc(t.name)}${t.dini?'<span class="tag">İbadet</span>':''}</b><small>${esc(taskSummary(t))}</small></span><span class="chev">›</span></button>`).join('')}</div>
+      <div class="ghead" style="margin-top:20px"><h3>Görevlerin</h3><small>${S.tasks.filter(t=>!t.parent).length} görev</small></div><div class="tlist tcard">${S.tasks.filter(t=>!t.parent).map(t=>`<button class="trow2 g-${t.cat==='saglik'?'sa':t.dini?'ib':'ge'}" data-act="edit" data-id="${esc(t.id)}"><span class="medal sm" style="--c:${col(t)}">${ico(icoFor(t))}</span>
+      <span class="tx"><b>${esc(t.name)}</b><small>${t.cat==='saglik'?'Sağlık · ':t.dini?'İbadet · ':''}${esc(taskSummary(t))}</small></span><span class="chev">›</span></button>`).join('')}</div>
       <button class="btn" style="width:100%;margin-top:12px" data-act="add">${ico('plus')} Görev ekle</button>
       <div class="panel"><h3>Kaza takibi</h3><p class="muted" style="font-size:var(--t-body);margin-bottom:8px">${kz()?(()=>{const st=kzStats();return `${fmtN(st.nLeft)} namaz${st.O.tot?`, ${fmtN(st.O.left)} oruç`:''} kaldı.`;})():'Kaza namazı ve orucu borcunu gir, kıldıkça işaretle. Zincire sayılmaz.'}</p>
         <button class="btn" data-act="${kz()?'kzset':'kzopen'}">${kz()?'Borcu düzenle':'Kaza takibini başlat'}</button></div>
