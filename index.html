@@ -695,7 +695,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .sk{color:transparent!important;background:linear-gradient(90deg,var(--lapis3) 25%,color-mix(in srgb,var(--lapis3) 50%,var(--mist)) 50%,var(--lapis3) 75%);background-size:200% 100%;border-radius:6px;animation:skel 1.2s linear infinite}
 @keyframes skel{to{background-position:-200% 0}}
 #siWrap.loading{background:var(--lapis)}
-#siWrap.loading::before{content:"";position:absolute;inset:24px 20px auto 20px;height:420px;border-radius:20px;background:linear-gradient(var(--lapis2),var(--lapis2)) 0 0/100% 76px no-repeat,linear-gradient(var(--lapis2),var(--lapis2)) 0 96px/48% 64px no-repeat,linear-gradient(var(--lapis2),var(--lapis2)) 100% 96px/48% 64px no-repeat,linear-gradient(var(--lapis2),var(--lapis2)) 0 184px/100% 72px no-repeat,linear-gradient(var(--lapis2),var(--lapis2)) 0 272px/100% 72px no-repeat;animation:skp 1.2s ease-in-out infinite alternate;z-index:1}
+#siWrap.loading iframe{opacity:0}
+#siWrap iframe{transition:opacity .2s}
+.siskel{position:absolute;inset:0;z-index:2;max-width:520px;margin:0 auto;padding:18px 16px;display:flex;flex-direction:column;background:var(--lapis);transition:opacity .25s}
+.siskel.out{opacity:0}
+.siskel i,.siskel b,.siskel .sk-row span{display:block;border-radius:10px;background:color-mix(in srgb,var(--white) 8%,var(--lapis2));animation:skp 1.2s ease-in-out infinite alternate}
+.siskel .sk-row{display:flex;justify-content:space-between;align-items:center}.siskel .sk-row span{width:96px;height:32px;border-radius:12px}
+.siskel .sk-now{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;margin-top:12px;padding:12px;border-radius:18px;border:1px solid var(--lapis3)}
+.siskel .sk-now b{height:124px;border-radius:6px 10px 10px 6px}
+.siskel .sk-shelf{display:flex;gap:12px;margin-top:12px}.siskel .sk-shelf b{flex:none;width:96px;height:142px;border-radius:6px 10px 10px 6px}
 #siWrap.loading iframe{opacity:0}#siWrap iframe{transition:opacity .2s}
 @keyframes skp{to{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.rarc,#view.tabin,.alldone,.sk,#siWrap.loading::before,.chainp.bump b{animation:none!important;transition:none!important}}
@@ -1509,7 +1517,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='103';
+const CFG=window.SEFER_CONFIG||{}, VER='104';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2450,7 +2458,13 @@ let SI=null, siTimer=null, siLast={}, siQ={key:'',q:null,rnd:false};
 async function siBridge(){ if(SI===false) return null; if(SI) return SI;
   try{ SI=await import(SI_URL+'js/bridge.js'); }catch(e){ SI=false; return null; } return SI; }
 async function siCall(fn,...a){ const b=await siBridge(); if(!b) return null; try{ return await b[fn](...a); }catch(e){ return null; } }
-function siEnsure(){ const w=$('siWrap'); if(!w||w.firstChild) return;  const f=document.createElement('iframe'); f.title='Satır İzi'; f.allow='clipboard-write; camera; screen-wake-lock'; f.src=SI_URL+'?embed=sefer&nav=sefer#/'+(siPending||'kitaplar'); siPending=''; w.classList.add('loading'); f.addEventListener('load',()=>setTimeout(()=>w.classList.remove('loading'),150)); w.appendChild(f); }
+function siEnsure(){ const w=$('siWrap'); if(!w||w.firstChild) return;  const f=document.createElement('iframe'); f.title='Satır İzi'; f.allow='clipboard-write; camera; screen-wake-lock'; f.src=SI_URL+'?embed=sefer&nav=sefer#/'+(siPending||'kitaplar'); siPending=''; w.classList.add('loading'); w.insertAdjacentHTML('afterbegin',siSkel()); siReadyT=setTimeout(siReady,8000); f.addEventListener('load',()=>{ clearTimeout(siReadyT); siReadyT=setTimeout(siReady,2500); }); w.appendChild(f); }
+/* Kütüphane yüklenirken iskelet: Satır İzi ilk ekranı çizince (si-ready) kalkar */
+let siReadyT=0;
+function siSkel(){ const ln=(w,h=12,m=0)=>`<i style="width:${w};height:${h}px;margin-top:${m}px"></i>`;
+  const now=()=>`<div class="sk-now"><b></b><div>${ln('70%',14)}${ln('45%',11,8)}${ln('100%',6,18)}${ln('40%',11,8)}</div></div>`;
+  return `<div class="siskel" aria-hidden="true"><div class="sk-row">${ln('44%',24)}<span></span></div>${ln('100%',44,16)}${ln('78%',36,12)}${ln('30%',14,22)}${now()}${now()}${ln('36%',14,22)}<div class="sk-shelf">${'<b></b>'.repeat(4)}</div></div>`; }
+function siReady(){ clearTimeout(siReadyT); const w=$('siWrap'); if(!w) return; w.classList.remove('loading'); const k=w.querySelector('.siskel'); if(k){ k.classList.add('out'); setTimeout(()=>k.remove(),250); } }
 /* Kütüphane anında açılsın: Sefer açıldıktan birkaç saniye sonra, boşta iken Satır İzi arka planda hazırlanır */
 setTimeout(()=>{ const go2=()=>{ if(document.visibilityState==='visible') siEnsure(); }; 'requestIdleCallback' in window?requestIdleCallback(go2,{timeout:4000}):go2(); },3500);
 function siShow(on){
@@ -2465,7 +2479,7 @@ let siPending='', siKey='books';
 const SI_SECS=[['books','kitaplar','Kitaplarım'],['scan','tara','Tara'],['highlights','alintilar','Alıntılar'],['settings','ayarlar','Ayarlar']];
 const siSubBtns = () => SI_SECS.map(([k,h,l])=>`<button class="sisub ${siKey===k?'on':''}" data-act="sisec" data-id="${h}" data-k="${k}" aria-current="${siKey===k?'page':'false'}">${l}</button>`).join('');
 function siMark(k){ siKey=k; document.querySelectorAll('.sisub').forEach(b=>{ const on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); }); }
-window.addEventListener('message',e=>{ if(e.origin===location.origin&&e.data&&e.data.type==='si-nav') siMark(e.data.key); });
+window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data) return; if(e.data.type==='si-nav') siMark(e.data.key); if(e.data.type==='si-ready') siReady(); });
 function siOpen(h){ // h: Satır İzi içindeki yol, örn. "kitap/ID" veya "tara?kitap=ID"
   const f=$('siWrap')&&$('siWrap').querySelector('iframe');
   if(f){ try{ f.contentWindow.location.hash='#/'+h; }catch(e){ f.src=SI_URL+'?embed=sefer&nav=sefer#/'+h; } } else siPending=h;
