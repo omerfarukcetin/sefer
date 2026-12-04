@@ -1278,7 +1278,8 @@ function sideStats(){ const k=dk(), T=todays(), d=T.filter(t=>isDone(t,k)).lengt
 async function siAutoAdd(){
   const P=S.tasks.find(t=>t.type==='books'); if(!P) return; const books=await siCall('listBooks'); if(!books||!books.length) return;
   S.siSeen=S.siSeen||{}; const first=!S.siSeenInit;
-  const cand=books.filter(b=>b.status==='okunuyor'&&!b.linked&&!S.siSeen[b.id]&&!S.tasks.some(t=>t.siBook===b.id));
+  const nm=x=>String(x||'').toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-zçğıöşü0-9]/g,'');
+  const cand=books.filter(b=>b.status==='okunuyor'&&!b.linked&&!S.siSeen[b.id]&&!S.tasks.some(t=>t.siBook===b.id||(hasBook(t)&&nm(t.proj)&&nm(t.proj)===nm(b.title))));
   if(first){ S.siSeenInit=true; if(cand.length>3){ cand.forEach(b=>S.siSeen[b.id]=1); save(false); return; } }
   if(!cand.length){ if(first) save(false); return; }
   const added=[], noPg=[];
@@ -1517,7 +1518,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='104';
+const CFG=window.SEFER_CONFIG||{}, VER='105';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2028,16 +2029,19 @@ function recomputeParents(){
 /* Aynı kitap iki kitap görevinde olmasın: dini kitap görevindeki kalır, diğer görevdeki kaldırılır */
 const isDiniBooks = P => !!P && (P.dini || /dini/i.test(P.name||''));
 function dedupeKids(){
+  // Kitaplar: çok kitaplı görevlerin kitapları + tek kitaplık görevler (ör. "Dini kitap oku" tek kitapla takip ediliyorsa)
   const norm=x=>String(x||'').toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-zçğıöşü0-9]/g,'');
+  const solo=t=>!t.parent&&t.type!=='books'&&t.id!=='hatim'&&!t.quran&&hasBook(t)&&norm(t.proj);
+  const owner=c=>c.parent||c.id, ownerTask=c=>S.tasks.find(x=>x.id===owner(c));
+  const dini=c=>isDiniBooks(ownerTask(c));
   const by=new Map(), add=(key,c)=>(by.get(key)||by.set(key,[]).get(key)).push(c);
-  for(const c of S.tasks.filter(t=>t.parent&&hasBook(t))){ if(c.siBook) add('si:'+c.siBook,c); if(norm(c.proj)) add('n:'+norm(c.proj),c); }
+  for(const c of S.tasks.filter(t=>(t.parent&&hasBook(t))||solo(t))){ if(c.siBook) add('si:'+c.siBook,c); if(norm(c.proj)) add('n:'+norm(c.proj),c); }
   const drop=new Set();
   for(const all of by.values()){
     const list=all.filter(c=>!drop.has(c.id));
-    if(new Set(list.map(c=>c.parent)).size<2) continue;
-    const pOf=c=>S.tasks.find(x=>x.id===c.parent);
-    const keepC=list.find(c=>isDiniBooks(pOf(c))) || list[0];
-    for(const c of list) if(c.parent!==keepC.parent){
+    if(new Set(list.map(owner)).size<2) continue;
+    const keepC=list.find(c=>dini(c)&&!c.parent) || list.find(dini) || list.find(c=>!c.parent) || list[0];
+    for(const c of list) if(owner(c)!==owner(keepC) && c.parent){             // yalnızca çok kitaplı görevdeki kopya kalkar
       const a=hProg(keepC).cur, b=hProg(c).cur; if(b>a) keepC.start=Math.min((+keepC.start||0)+(b-a),(+keepC.total||1)-1);
       if(!keepC.siBook&&c.siBook) keepC.siBook=c.siBook;
       drop.add(c.id);
