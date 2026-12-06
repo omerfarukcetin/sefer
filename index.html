@@ -502,6 +502,10 @@ nav button.on:before{content:"";position:absolute;top:0;width:28px;height:3px;bo
 .sisub .ico{width:17px;height:17px;flex:none}
 .sisub-add{color:var(--saffron)}
 .sisub-add .ico{width:20px;height:20px;stroke-width:2.4}
+.qt-list{display:grid;gap:14px;margin-top:12px;max-height:52vh;overflow:auto}
+.qt-g{display:grid;gap:2px}
+.qt-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--lapis3);font-size:var(--t-body)}
+.qt-row span{flex:1}
 #subnav .sisub,.sidesub .sisub{flex-direction:row}
 #subnav .sisub span{overflow:hidden;text-overflow:ellipsis}
 .sidesub{display:none}
@@ -1540,7 +1544,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='111';
+const CFG=window.SEFER_CONFIG||{}, VER='112';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2465,7 +2469,8 @@ function vAyarlar(){
       <h3 style="margin-top:20px">Yazı boyutu</h3>${seg(String(u.font),[['0.8','Çok küçük'],['0.9','Küçük'],['1','Normal'],['1.12','Büyük'],['1.25','Çok büyük']],'uiFont')}
       <h3 style="margin-top:20px">Bugün listesi</h3>${seg(u.dense!==false?'1':'0',[['1','Kompakt'],['0','Geniş']],'uiDense')}
       <h3 style="margin-top:20px">Gün ne zaman bitsin?</h3>${seg(String(u.dayEnd!=null?u.dayEnd:3),[['0','00.00'],['2','02.00'],['3','03.00'],['4','04.00']],'uiDayEnd')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bu saatten önce yaptıkların bir önceki güne sayılır. Gece geç saatte yaptığın tesbihat ya da okuma dünün kaydına geçer.</p>
-      <h3 style="margin-top:20px">Günün satırı</h3>${seg(u.quote===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiQuote')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında Satır İzi'nden gelen alıntı.</p></div>
+      <h3 style="margin-top:20px">Günün satırı</h3>${seg(u.quote===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiQuote')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında Satır İzi'nden gelen alıntı.</p>
+      ${u.quote===false?'':`<button class="btn ghost" style="margin-top:8px" data-act="siqtopics">${ico('ilim')} Konular: ${(u.quoteTopics||[]).length?esc((u.quoteTopics||[]).slice(0,2).join(', '))+((u.quoteTopics||[]).length>2?` +${u.quoteTopics.length-2}`:''):'Tümü'}</button>`}</div>
       <div class="panel"><h3>Ses ve titreşim</h3>
       <label class="switch"><span><b>Titreşim</b><small>Görev tamamlarken ve zikir çekerken</small></span><input type="checkbox" data-f="uiVib" ${u.vib!==false?'checked':''}></label>
       <label class="switch"><span><b>Zamanlayıcı sesi</b><small>Süre dolduğunda kısa bir zil</small></span><input type="checkbox" data-f="uiSound" ${u.sound!==false?'checked':''}></label></div>`;
@@ -2566,11 +2571,19 @@ function siQuoteHtml(){ const q=siQ.q; if(!q||!siQ.key.startsWith(dk())) return 
     ${q.reason?`<p class="siqr">${esc(q.reason)}</p>`:''}
     <button class="siqb" data-act="siopen" data-id="${q.id?'alinti/'+esc(q.id):'kitap/'+esc(q.bookId)}"><blockquote>“${esc(q.text)}”</blockquote><small>${esc(q.author)}${q.author&&q.title?', ':''}${esc(q.title)}${q.page?', s. '+esc(q.page):''}</small></button></div>`; }
 function siQPaint(){ const el=$('siq'); if(el) el.innerHTML=siQuoteHtml(); }
-async function siLoadQuote(){ const key=siQKey(); if(siQ.key===key) return; const q=await siCall('quoteOfDay',key); siQ={key,q,rnd:false}; siQPaint(); }
+async function siLoadQuote(){ const key=siQKey(); if(siQ.key===key) return; const q=await siCall('quoteOfDay',key,S.ui.quoteTopics||[]); siQ={key,q,rnd:false}; siQPaint(); }
 async function siNextQuote(){ const old=siQ.q&&siQ.q.text; let q=null;
-  for(let i=0;i<6;i++){ q=await siCall('quoteOfDay',siQ.key+'|'+Math.random()); if(!q||q.text!==old) break; }
+  for(let i=0;i<6;i++){ q=await siCall('quoteOfDay',siQ.key+'|'+Math.random(),S.ui.quoteTopics||[]); if(!q||q.text!==old) break; }
   if(!q) return; if(q.text===old) return toast('Arşivinde şimdilik başka satır yok.'); siQ={...siQ,q,rnd:true}; siQPaint(); }
 setInterval(()=>{ if(document.visibilityState==='visible') siLoadQuote(); },60000);
+/* Günün satırı hangi konulardan gelsin (boş: tüm arşiv) */
+async function siTopicsSheet(){
+  const L=await siCall('topicList')||[]; const cur=new Set(S.ui.quoteTopics||[]);
+  if(!L.length) return toast('Satır İzi’nde henüz konusu olan alıntı yok.');
+  modal(`<h3>Günün satırı konuları</h3><p class="muted" style="margin-top:2px;font-size:var(--t-body)">Seçtiğin konulardan gelir. Hiçbirini seçmezsen tüm arşivden gelir.</p>
+    <div class="qt-list">${L.map(g=>`<div class="qt-g"><span class="lab">${esc(g.c)}</span>${g.t.map(t=>`<label class="qt-row"><input type="checkbox" data-qt="${esc(t.name)}" ${cur.has(t.name)?'checked':''}><span>${esc(t.name)}</span><small class="muted">${t.n}</small></label>`).join('')}</div>`).join('')}</div>
+    <div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost" data-act="siqtall">Tümünü kaldır</button><button class="btn" data-act="siqtsave">${ico('check')} Kaydet</button></div>`);
+}
 async function siInit(){ if(!(await siCall('available'))) return; await siInbox(); siLoadQuote(); siPush(); }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ siInbox(); siLoadQuote(); siAutoAdd(); } });
 setTimeout(siAutoAdd,2500);
@@ -2715,6 +2728,9 @@ const ACT={
   uiFont:v=>{ S.ui.font=+v; save(); applyUI(); render(); },
   uiDayEnd:v=>{ S.ui.dayEnd=+v; save(); render(); toast(v==='0'?'Gün gece yarısı bitiyor.':`Gün gece ${v==='2'?'02':v==='3'?'03':'04'}.00'te bitiyor.`); },
   uiQuote:v=>{ S.ui.quote=v==='1'; save(); render(); },
+  siqtopics:()=>siTopicsSheet(),
+  siqtsave:()=>{ S.ui.quoteTopics=[...document.querySelectorAll('#sheet input[data-qt]:checked')].map(x=>x.dataset.qt); save(); closeModal(); siQ.key=''; siLoadQuote(); render(); toast(S.ui.quoteTopics.length?'Günün satırı seçtiğin konulardan gelecek.':'Günün satırı tüm arşivden gelecek.'); },
+  siqtall:()=>{ document.querySelectorAll('#sheet input[data-qt]').forEach(x=>x.checked=false); },
   uiDense:v=>{ S.ui.dense=v==='1'; save(); applyUI(); render(); },
   edit:id=>editTask(id),
   add:()=>{ const id='t'+Date.now(); S.tasks.push({id,name:'Yeni görev',hint:'',icon:'star',type:'check',goal:0,dini:false,days:[...ALL],remind:'',since:dk()}); save(); render(); editTask(id); },
