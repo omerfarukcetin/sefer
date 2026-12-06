@@ -494,7 +494,7 @@ nav button.on:before{content:"";position:absolute;top:0;width:28px;height:3px;bo
 .rnow-b{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .rnow-b .bkcov.md{width:100%;height:auto;aspect-ratio:2/3}.rnow-b b{font-size:var(--t-meta);line-height:1.25}.rnow-b small{font-size:var(--t-tiny);color:var(--mist)}
 #subnav:empty{display:none}
-#subnav .subin{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:calc(100% - 24px);max-width:496px;margin:8px auto 4px;padding:3px;border-radius:14px;background:var(--lapis2);border:1px solid var(--lapis3);box-sizing:border-box}
+#subnav .subin{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:calc(100% - 24px);max-width:496px;margin:8px auto 4px;padding:3px;border-radius:14px;background:var(--lapis2);border:1px solid var(--lapis3);box-sizing:border-box}
 .sisub{min-width:0;padding:8px 4px;border:0;border-radius:11px;background:transparent;color:var(--mist);font:inherit;font-size:13px;font-weight:700;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .15s,color .15s}
 .sisub:hover{color:var(--white)}
 .sisub.on{background:var(--saffron);color:var(--lapis);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -1533,7 +1533,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='109';
+const CFG=window.SEFER_CONFIG||{}, VER='110';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2501,7 +2501,7 @@ function siShow(on){
 }
 let siPending='', siKey='books';
 /* Satır İzi bölümleri Sefer'in menüsünde: telefonda alt menünün üstünde, bilgisayarda Kitaplar'ın altında */
-const SI_SECS=[['books','kitaplar','Kitaplarım'],['scan','tara','Tara'],['highlights','alintilar','Alıntılar'],['settings','ayarlar','Ayarlar']];
+const SI_SECS=[['books','kitaplar','Kitaplarım'],['highlights','alintilar','Alıntılar'],['settings','ayarlar','Ayarlar']]; // Tara: Satır İzi'ndeki + Ekle düğmesinde
 const siSubBtns = () => SI_SECS.map(([k,h,l])=>`<button class="sisub ${siKey===k?'on':''}" data-act="sisec" data-id="${h}" data-k="${k}" aria-current="${siKey===k?'page':'false'}">${l}</button>`).join('');
 function siMark(k){ siKey=k; document.querySelectorAll('.sisub').forEach(b=>{ const on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); }); }
 window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data) return; if(e.data.type==='si-nav') siMark(e.data.key); if(e.data.type==='si-ready') siReady(); });
