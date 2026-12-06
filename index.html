@@ -837,6 +837,35 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .sr-foot{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:var(--t-tiny);color:var(--mist);font-weight:600}.sr-foot span:first-child{flex:1 1 100%}.sr-foot .ico{width:13px;height:13px;vertical-align:-2px;color:var(--saffron)}.sr-foot b{color:var(--white)}
 .seri.side .sr-bar{margin-top:8px;height:5px}.seri.side .sr-bar i{background:var(--saffron)}
 @media (min-width:1000px){.v-bugun>.a-side{margin-top:16px}}
+
+/* ---- Sefer Yolu ---- */
+.yolcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;margin-top:12px}
+.yol-ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--saffron);background:color-mix(in srgb,var(--saffron) 16%,transparent)}
+.yol-ic .ico{width:24px;height:24px}.yol-ic.big{width:64px;height:64px;border-radius:20px;margin:0 auto 10px}.yol-ic.big .ico{width:32px;height:32px}
+.yol-tx{flex:1;min-width:0;display:grid;gap:3px}.yol-tx small{color:var(--mist);font-size:var(--t-meta)}.yol-tx b{font-size:var(--t-item)}
+.yol-go{color:var(--mist);font-size:1.4rem}
+.yol-head{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.yol-head div{padding:12px;border-radius:14px;background:var(--lapis2);border:1px solid var(--lapis3)}
+.yol-head b{display:block;font-size:var(--t-sec)}.yol-head small{color:var(--mist);font-size:var(--t-meta)}
+.yol-road{list-style:none;margin:6px 0 16px;padding:0;position:relative}
+.yol-road::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--lapis3)}
+.ys{display:flex;gap:14px;align-items:center;padding:7px 0;position:relative}
+.ys-dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--lapis);border:2px solid var(--lapis3);z-index:1;color:var(--lapis)}
+.ys-dot .ico{width:15px;height:15px}
+.ys b{display:block;font-size:var(--t-body);color:var(--mist);font-weight:700}.ys small{color:var(--mist);font-size:var(--t-meta)}
+.ys.done .ys-dot{background:var(--saffron);border-color:var(--saffron)}.ys.done b{color:var(--white)}
+.ys.here .ys-dot{border-color:var(--saffron);box-shadow:0 0 0 4px color-mix(in srgb,var(--saffron) 22%,transparent)}.ys.here b{color:var(--white)}.ys.here small{color:var(--saffron);font-weight:700}
+.yol-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.yol-tot div{padding:10px;border-radius:12px;background:var(--lapis2);border:1px solid var(--lapis3)}
+.yol-tot b{display:block;font-size:var(--t-item)}.yol-tot small{color:var(--mist);font-size:var(--t-tiny)}
+.yol-cel{text-align:center;padding:10px 0}.yol-cel h3{margin:4px 0}
+/* ---- Haftalık muhasebe ---- */
+.mverd{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--saffron) 10%,var(--lapis2));border:1px solid var(--lapis3)}
+.mverd p{margin:0;font-size:var(--t-body);line-height:1.5}.mverd p+p{margin-top:6px}
+.mcats{display:grid;gap:8px;margin:0 0 12px}.mrow{display:grid;grid-template-columns:70px 1fr 44px;gap:10px;align-items:center;font-size:var(--t-meta)}.mrow .mbar{margin:0}.mrow b{text-align:right}
+.mfacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.mfacts div{padding:10px 12px;border-radius:12px;background:var(--lapis2);border:1px solid var(--lapis3);min-width:0}
+.mfacts small{display:block;color:var(--mist);font-size:var(--t-tiny)}.mfacts b{display:block;font-size:var(--t-body);overflow-wrap:anywhere}
+.mform{display:grid;gap:10px;margin:4px 0 12px}.mform label{display:grid;gap:4px}.mform textarea,.mform input{width:100%;box-sizing:border-box}
+.focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
+.focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
 </style>
 </head>
 <body>
@@ -851,7 +880,7 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 
 <script src="js/dil.js"></script>
 <script>
-const IC = {info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',xmark:'<path d="M6 6l12 12M18 6L6 18"/>',quran:'<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/><path d="M15 9.2l1.2.6 1.2-.6"/>',hatimi:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><path d="M9 12.5l2 2 4-4"/>',lamp:'<path d="M4 19h16"/><path d="M6 19V9.5a6 6 0 0 1 12 0V19"/><path d="M12 3.5V2"/><path d="M10 19v-4a2 2 0 0 1 4 0v4"/>',bookc:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7h6"/>',run:'<circle cx="14.5" cy="4.5" r="1.8"/><path d="M9 21l2.5-5.5L14 17v4"/><path d="M6.5 12.5L9 9l4 .5 2.5 3 3 .5"/><path d="M11.5 15.5L13 9.5"/>',talk:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>',tesbih:'<circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 19v3"/>',send:'<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',drop:'<path d="M12 3.5c3 3.6 6 7.1 6 10.4a6 6 0 0 1-12 0c0-3.3 3-6.8 6-10.4z"/>',eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',sound:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+const IC = {compass:'<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',xmark:'<path d="M6 6l12 12M18 6L6 18"/>',quran:'<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/><path d="M15 9.2l1.2.6 1.2-.6"/>',hatimi:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><path d="M9 12.5l2 2 4-4"/>',lamp:'<path d="M4 19h16"/><path d="M6 19V9.5a6 6 0 0 1 12 0V19"/><path d="M12 3.5V2"/><path d="M10 19v-4a2 2 0 0 1 4 0v4"/>',bookc:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7h6"/>',run:'<circle cx="14.5" cy="4.5" r="1.8"/><path d="M9 21l2.5-5.5L14 17v4"/><path d="M6.5 12.5L9 9l4 .5 2.5 3 3 .5"/><path d="M11.5 15.5L13 9.5"/>',talk:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>',tesbih:'<circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 19v3"/>',send:'<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',drop:'<path d="M12 3.5c3 3.6 6 7.1 6 10.4a6 6 0 0 1-12 0c0-3.3 3-6.8 6-10.4z"/>',eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',sound:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
   huzur:'<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.4A7 7 0 0 1 15.5 3.5z"/><path d="M18 7.5l.6 1.3 1.4.2-1 1 .2 1.4-1.2-.7-1.2.7.2-1.4-1-1 1.4-.2z"/>',
   ilim:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
   guc:'<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
@@ -1253,7 +1282,7 @@ const CH_MS=[3,7,14,21,30,40,60,90,120,180,365,500,730,1000];
 function seriCard(side){
   const ch=chainNow(), best=chainBest(), ws=wkStart(dk()), next=CH_MS.find(m=>m>ch)||Math.ceil((ch+1)/100)*100, prevM=[0,...CH_MS].filter(m=>m<=ch).pop()||0;
   const todayOk=['full','ex'].includes(dayState(dk())), m=dk().slice(0,7), monthFull=Object.keys(S.days).filter(k=>k.startsWith(m)&&k<=dk()&&dayState(k)==='full').length;
-  const msg = todayOk ? 'Bugünün halkası eklendi, yarın görüşürüz.' : ch ? 'Bugünkü görevlerini tamamla, zincir uzasın.' : 'Bugünkü görevlerini tamamla, yeni bir zincir başlasın.';
+  const yd=yolDays(); const msg = todayOk ? 'Bugünün halkası eklendi, yarın görüşürüz.' : ch ? 'Bugünkü görevlerini tamamla, zincir uzasın.' : yd>=3 ? `Yeniden başlamak için güzel bir gün. ${yd} başarılı günün duruyor, seferin devam ediyor.` : 'Bugünkü görevlerini tamamla, yeni bir zincir başlasın.';
   const dots=[0,1,2,3,4,5,6].map(i=>{ const k=addDays(ws,i), s=k>dk()?'fut':dayState(k), cls=s==='full'?'f':s==='ex'?'e':s==='fut'?'u':k===dk()?'t':'b';
     const pk=addDays(ws,i-1), ps=i&&pk<=dk()?dayState(pk):'', ln=(cls==='f'||cls==='e')&&(ps==='full'||ps==='ex');
     return `<div class="sr-d ${cls} ${ln?'ln':''}"><span>${cls==='f'||cls==='e'?ico('check'):''}</span><small>${WD[i]}</small></div>`; }).join('');
@@ -1571,7 +1600,8 @@ function mergeDays(older,newer){
 }
 function mergeState(local,remote){
   const lAt=+local.updatedAt||0, rAt=+remote.updatedAt||0, newer=rAt>=lAt?remote:local, older=newer===remote?local:remote;
-  return merge({...newer, days:mergeDays(older.days,newer.days), ...mergeTasks(older,newer), updatedAt:Math.max(lAt,rAt)});
+  const byU=(a,b)=>{ const o={...(a||{})}; for(const [k,v] of Object.entries(b||{})) if(!o[k]||(+(v&&v.u)||0)>=(+(o[k]&&o[k].u)||0)) o[k]=v; return o; };
+  return merge({...newer, days:mergeDays(older.days,newer.days), ...mergeTasks(older,newer), yol:byU(older.yol,newer.yol), muh:byU(older.muh,newer.muh), yolSeen:Math.max(+older.yolSeen||0,+newer.yolSeen||0)||undefined, updatedAt:Math.max(lAt,rAt)});
 }
 /* görevler tek tek birleşir: her görevin son değişme zamanı (u) ve silinenlerin izi (tdel) */
 function mergeTasks(older,newer){
@@ -1724,14 +1754,21 @@ function weekSummary(ws){
     let s=0,d=0,p=0; for(let k=ws;k<=last;k=addDays(k,1)){ if(scheduled(t,k)&&!excused(k)){ s++; if(isDone(t,k)) d++; } if(isPageTask(t)) p+=pagesOn(t,k); }
     if(t.parent) return ''; pages+=p; if(!s && !p) return '';
     return `<div class="log"><span>${esc(t.name)}${p?` <span class="muted">(${p} sayfa)</span>`:''}</span><b style="color:${d===s?'var(--leaf)':'var(--coral)'}">${d} / ${s}</b></div>`; }).join('');
-  const prev=addDays(ws,-7), next=addDays(ws,7);
-  return `<h3>Haftalık özet</h3><p class="muted" style="margin-top:2px">${lbl}</p>
-    <div class="cel-stats"><div><b>${full}</b><small>tam gün</small></div><div><b>${pages}</b><small>sayfa okundu</small></div><div><b>${ex}</b><small>mazeret</small></div></div>
+  const prev=addDays(ws,-7), next=addDays(ws,7), W=weekStats(ws), P=ws>wkStart(firstKey())?weekStats(prev):null, M=muhOf(ws), V=weekVerdict(W,P);
+  const cr=(lab,v)=>v==null?'':`<div class="mrow"><span>${lab}</span><span class="mbar"><i style="width:${v}%;background:${v>=75?'var(--leaf)':v>=50?'var(--saffron)':'var(--coral)'}"></i></span><b>%${v}</b></div>`;
+  return `<h3>Haftalık muhasebe</h3><p class="muted" style="margin-top:2px">${lbl}</p>
+    <div class="cel-stats"><div><b>${W.pct==null?'–':'%'+W.pct}</b><small>görev${P&&P.pct!=null&&W.pct!=null?` <span style="color:${W.pct>=P.pct?'var(--leaf)':'var(--coral)'}">${W.pct>=P.pct?'▲':'▼'}${Math.abs(W.pct-P.pct)}</span>`:''}</small></div><div><b>${full}</b><small>tam gün</small></div><div><b>${pages}</b><small>sayfa okundu</small></div></div>
+    <div class="mverd">${V.map(x=>`<p>${x}</p>`).join('')}</div>
+    <div class="mcats">${cr('İbadet',W.cats.ibadet)}${cr('Gelişim',W.cats.gelisim)}${cr('Sağlık',W.cats.saglik)}</div>
+    <div class="mfacts">${W.best?`<div><small>En istikrarlı</small><b>${esc(W.best.t.name)}</b></div>`:''}${W.worst&&W.worst!==W.best?`<div><small>En çok aksayan</small><b>${esc(W.worst.t.name)}</b></div>`:''}${W.bestDay?`<div><small>En verimli gün</small><b>${kDate(W.bestDay.k).toLocaleDateString('tr-TR',{weekday:'long'})}</b></div>`:''}${W.mins?`<div><small>Çalışma süresi</small><b>${durLong(W.mins)}</b></div>`:''}<div><small>Zincir</small><b>${W.chain} gün</b></div><div><small>Sefer Yolu</small><b>+${W.yol} gün</b></div>${ex?`<div><small>Mazeret</small><b>${ex} gün</b></div>`:''}${W.books.length?`<div><small>Biten kitap</small><b>${W.books.map(esc).join(', ')}</b></div>`:''}</div>
+    <div class="mform"><label><span class="lab">Bu haftadan aklımda kalan <span class="muted">(isteğe bağlı)</span></span><textarea id="m_note" rows="2" placeholder="İyi giden, aksayan, öğrendiğim, şükrettiğim…">${esc(M.note||'')}</textarea></label>
+      <label><span class="lab">Gelecek haftanın odağı</span><input id="m_focus" maxlength="80" value="${esc(M.focus||'')}" placeholder="Ör. İngilizceyi akşam yerine sabah yapmak"></label>
+      <button class="btn" data-act="muhsave" data-id="${ws}">${M.at?'Güncelle':'Kaydet'}</button>${M.at?`<small class="muted">Kaydedildi: ${fmtDate(M.at.slice(0,10))}</small>`:''}</div>
     ${pages?`<h4 class="sub">Günlük okuma</h4><div class="wkpg">${[0,1,2,3,4,5,6].map(i=>{ const k=addDays(ws,i), n=k>dk()?null:dayPages(k), mx=Math.max(1,...[0,1,2,3,4,5,6].map(j=>dayPages(addDays(ws,j))));
       return `<div class="wkd"><span class="wkb"><i style="height:${n?Math.max(6,n/mx*100):0}%"></i></span><b>${n==null?'':n}</b><small>${WD[(kDate(k).getDay()+6)%7]}</small></div>`; }).join('')}</div>
       <p class="muted" style="font-size:var(--t-meta);margin:4px 0 8px">Haftada toplam ${pages} sayfa, günde ortalama ${fmt1(pages/Math.max(1,Math.round((new Date(last)-new Date(ws))/864e5)+1))} sayfa.</p>`:''}
     ${rows}
-    ${notes.length?`<h4 class="sub">Notların</h4>${notes.map(k=>`<div class="nprev"><b>${kDate(k).toLocaleDateString('tr-TR',{weekday:'long'})}</b><p>${esc(noteOf(k))}</p></div>`).join('')}`:''}
+    ${notes.length?`<h4 class="sub">Günlük notların</h4>${notes.map(k=>`<div class="nprev"><b>${kDate(k).toLocaleDateString('tr-TR',{weekday:'long'})}</b><p>${esc(noteOf(k))}</p></div>`).join('')}`:''}
     <div class="between" style="margin-top:14px"><button class="btn ghost" data-act="wsum" data-id="${prev}" ${prev<wkStart(firstKey())?'disabled':''}>‹ Önceki hafta</button>
       <button class="btn ghost" data-act="wsum" data-id="${next}" ${next>wkStart(dk())?'disabled':''}>Sonraki hafta ›</button></div>`;
 }
@@ -1741,6 +1778,86 @@ function maybeWeekSummary(){
   S.sumSeen=cur; save(false); setTimeout(()=>modal(weekSummary(prev)),400);
 }
 
+/* ================= SEFER YOLU: zincirden bağımsız birikim =================
+   Zincir kesintisiz düzeni, Sefer Yolu baştan beri biriken başarılı günleri sayar; zincir kırılınca sıfırlanmaz.
+   Geçmiş bir günün başarısı bir kez kaydedilir (S.yol[k]={ok,u}); o günün kaydı sonradan düzeltilirse (u değişir)
+   yeniden hesaplanır. Görev ayarlarının sonradan değişmesi eski günleri bozmaz. */
+const YOL_MS=[[1,'İlk Adım'],[7,'Yola Çıkış'],[14,'Düzen'],[21,'Alışkanlık'],[40,'İstikrar'],[60,'Sebat'],[90,'Kararlılık'],[180,'Yarım Yıllık Sefer'],[365,'Büyük Sefer'],[500,'Uzun Yol'],[730,'İki Yıllık Yolculuk'],[1000,'Bin Adım']];
+function yolSync(){
+  S.yol=S.yol||{}; const today=dk(); let ch=false;
+  for(const [k,r] of Object.entries(S.days)){ if(k>=today||!/^\d{4}-\d\d-\d\d$/.test(k)) continue; const u=+(r&&r.u)||0, e=S.yol[k];
+    if(e&&e.u===u) continue; const ok=dayState(k)==='full'?1:0; if(!e||e.ok!==ok||e.u!==u){ S.yol[k]={ok,u}; ch=true; } }
+  return ch;
+}
+const yolOk = k => k===dk() ? dayState(k)==='full' : !!(S.yol&&S.yol[k]&&S.yol[k].ok);
+function yolDays(){ let n=Object.entries(S.yol||{}).filter(([k,e])=>k<dk()&&e.ok).length; if(dayState(dk())==='full') n++; return n; }
+function yolStage(n){ let cur=null, next=YOL_MS[0]; for(const m of YOL_MS){ if(n>=m[0]) cur=m; else { next=m; break; } } if(cur&&cur===YOL_MS[YOL_MS.length-1]) next=null; return {cur,next}; }
+/* Kilometre taşlarına ulaşılan tarihler: başarılı günler sırayla sayılır */
+function yolDates(){ const ks=Object.keys(S.yol||{}).filter(k=>k<dk()&&S.yol[k].ok).sort(); if(dayState(dk())==='full') ks.push(dk()); const out={}; YOL_MS.forEach(([n])=>{ if(ks[n-1]) out[n]=ks[n-1]; }); return out; }
+function yolTotals(){
+  let tasks=0, mins=0, pages=0; const tmr=new Map(S.tasks.filter(t=>t.type==='timer').map(t=>[t.id,+t.goal||0]));
+  for(const [k,r] of Object.entries(S.days)){ if(k>dk()||!r) continue; const d=r.done||{}; tasks+=Object.keys(d).length;
+    for(const [id,e] of Object.entries(d)) if(tmr.has(id)) mins+=(+(e&&e.n)||tmr.get(id)); pages+=dayPages(k); }
+  const books=S.tasks.filter(t=>!t.quran).reduce((a,t)=>a+(t.hist||[]).filter(x=>x&&x.end).length,0);
+  const muh=Object.values(S.muh||{}).filter(m=>m&&(m.focus||m.note)).length;
+  return {tasks,mins,pages,books,muh};
+}
+const durLong = m => m>=60 ? `${Math.floor(m/60)} sa${m%60?' '+m%60+' dk':''}` : `${m} dk`;
+function yolCard(){
+  const n=yolDays(), {cur,next}=yolStage(n), prev=cur?cur[0]:0, p=next?Math.min(100,(n-prev)/Math.max(1,next[0]-prev)*100):100;
+  return `<button class="panel yolcard" data-act="yol"><span class="yol-ic">${ico('compass')}</span><span class="yol-tx"><small>Sefer Yolu</small><b>${n} başarılı gün${cur?` · ${cur[1]}`:''}</b>
+    <span class="mbar"><i style="width:${p.toFixed(0)}%;background:var(--saffron)"></i></span><small>${next?`${next[1]} taşına ${next[0]-n} gün`:'Bütün kilometre taşlarına ulaştın'}</small></span><span class="yol-go">›</span></button>`;
+}
+function openYol(){
+  const n=yolDays(), {cur,next}=yolStage(n), D=yolDates(), T=yolTotals(), start=firstKey();
+  const steps=YOL_MS.map(([m,name])=>{ const done=n>=m, here=next&&next[0]===m;
+    return `<li class="ys ${done?'done':here?'here':''}"><span class="ys-dot">${done?ico('check'):''}</span><div><b>${name}</b><small>${m} başarılı gün${done&&D[m]?` · ${fmtDate(D[m])}`:here?` · ${m-n} gün kaldı`:''}</small></div></li>`; }).join('');
+  modal(`<h3>Sefer Yolu</h3><p class="muted" style="margin-top:2px">${fmtDate(start)} tarihinden beri. Zincir kırılsa da biriktirdiğin günler kalır.</p>
+    <div class="yol-head"><div><b>${n}</b><small>başarılı gün</small></div><div><b>${cur?cur[1]:'Başlangıç'}</b><small>bulunduğun aşama</small></div></div>
+    <ol class="yol-road">${steps}</ol>
+    <h4 class="sub">Yolculuk boyunca birikenler</h4>
+    <div class="yol-tot"><div><b>${T.tasks}</b><small>tamamlanan görev</small></div><div><b>${T.pages}</b><small>okunan sayfa</small></div><div><b>${T.books}</b><small>biten kitap</small></div>
+      <div><b>${durLong(T.mins)}</b><small>çalışma süresi</small></div><div><b>${T.muh}</b><small>haftalık muhasebe</small></div><div><b>${chainBest()}</b><small>en uzun zincir</small></div></div>`);
+}
+/* Yeni kilometre taşı: bir kez, sade bir kutlama */
+function yolCheck(){
+  const n=yolDays(), {cur}=yolStage(n); if(!cur) return;
+  if(S.yolSeen===undefined){ S.yolSeen=cur[0]; save(false); return; }
+  if(cur[0]>S.yolSeen){ S.yolSeen=cur[0]; save(false);
+    setTimeout(()=>modal(`<div class="yol-cel"><span class="yol-ic big">${ico('compass')}</span><h3>${cur[1]}</h3><p class="muted">${cur[0]} başarılı güne ulaştın. Her gün bir adım, her adım bir birikim.</p>
+      <button class="btn" data-act="yol">Sefer Yolu'nu gör</button></div>`),500); }
+}
+
+/* ================= HAFTALIK MUHASEBE: özet + kısa değerlendirme + gelecek haftanın odağı ================= */
+function weekStats(ws){
+  const we=addDays(ws,6), last=[we,dk()].sort()[0], cat=t=>t.dini?'ibadet':t.cat==='saglik'?'saglik':'gelisim';
+  const C={ibadet:[0,0],saglik:[0,0],gelisim:[0,0]}, per=[], byDay=[];
+  let s=0,d=0,mins=0,pages=0,yol=0;
+  const tmr=new Map(S.tasks.filter(t=>t.type==='timer').map(t=>[t.id,+t.goal||0]));
+  for(let k=ws;k<=last;k=addDays(k,1)){ let ds=0,dd=0; const r=S.days[k]||{};
+    if(yolOk(k)) yol++; pages+=dayPages(k);
+    for(const [id,e] of Object.entries(r.done||{})) if(tmr.has(id)) mins+=(+(e&&e.n)||tmr.get(id));
+    S.tasks.filter(t=>!t.parent&&!isWeekly(t)&&inChain(t)).forEach(t=>{ if(scheduled(t,k)&&!excused(k)){ ds++; s++; C[cat(t)][0]++; if(isDone(t,k)){ dd++; d++; C[cat(t)][1]++; } } });
+    byDay.push({k,p:ds?dd/ds:null,dd}); }
+  S.tasks.filter(t=>!t.parent&&!isWeekly(t)).forEach(t=>{ let a=0,b=0; for(let k=ws;k<=last;k=addDays(k,1)) if(scheduled(t,k)&&!excused(k)){ a++; if(isDone(t,k)) b++; } if(a>=3) per.push({t,p:Math.round(b/a*100),a,b}); });
+  const books=[]; S.tasks.filter(t=>!t.quran).forEach(t=>(t.hist||[]).forEach(x=>{ if(x&&x.end>=ws&&x.end<=we) books.push(x.name||'Kitap'); }));
+  const pct=s?Math.round(d/s*100):null, cats=Object.fromEntries(Object.entries(C).map(([k,[a,b]])=>[k,a?Math.round(b/a*100):null]));
+  const bd=byDay.filter(x=>x.p!=null).sort((a,b)=>b.p-a.p||b.dd-a.dd)[0];
+  return {ws,we,last,pct,cats,per,best:per.slice().sort((a,b)=>b.p-a.p)[0],worst:per.slice().sort((a,b)=>a.p-b.p)[0],bestDay:bd,mins,pages,books,yol,chain:chainFrom([we,addDays(dk(),-1)].sort()[0])};
+}
+/* Kurallara dayalı kısa değerlendirme: yeterli veri yoksa kesin konuşmaz */
+function weekVerdict(W,P){
+  const out=[];
+  if(W.pct==null) return ['Bu hafta planlı görev yoktu.'];
+  if(P&&P.pct!=null){ const df=W.pct-P.pct; out.push(Math.abs(df)<5?`Düzenin geçen haftayla aynı seviyede (%${W.pct}).`:df>0?`Görev düzenin geçen haftaya göre ${df} puan arttı (%${P.pct} → %${W.pct}).`:`Görev düzenin geçen haftaya göre ${-df} puan geriledi (%${P.pct} → %${W.pct}).`); }
+  else out.push(`Bu hafta görevlerinin %${W.pct}'ini tamamladın.`);
+  if(P&&P.pages&&W.pages){ const r=Math.round((W.pages-P.pages)/P.pages*100); if(Math.abs(r)>=15) out.push(`Okuman geçen haftaya göre %${Math.abs(r)} ${r>0?'arttı':'azaldı'} (${W.pages} sayfa).`); }
+  if(W.worst&&W.worst.p<=50&&W.worst!==W.best) out.push(`<b>${esc(W.worst.t.name)}</b> bu hafta aksadı (${W.worst.b}/${W.worst.a}). Gelecek hafta daha uygun bir saate almayı deneyebilirsin.`);
+  else if(W.best&&W.best.p===100) out.push(`<b>${esc(W.best.t.name)}</b> görevinde hiç aksamadın.`);
+  return out;
+}
+const muhOf = ws => (S.muh&&S.muh[ws])||{};
+const focusNow = () => { const m=muhOf(addDays(wkStart(dk()),-7)); return m.focus||''; };
 /* ================= NAMAZ VAKİTLERİ ================= */
 const VAKIT=[['imsak','İmsak','Fajr'],['sabah','Sabah','Sabah'],['gunes','Güneş','Sunrise'],['ogle','Öğle','Dhuhr'],['ikindi','İkindi','Asr'],['aksam','Akşam','Maghrib'],['yatsi','Yatsı','Isha']];
 let VK={}; try{ VK=JSON.parse(localStorage.getItem('sefer-vakit'))||{}; }catch(e){ VK={}; }
@@ -2300,7 +2417,7 @@ function vBugun(){
   const ex=excuseBox(), left2=excuseLeft(), barP=need?Math.min(100,n/need*100):100;
   const exToday=excused(k);
   return `<div class="cols v-bugun"><div class="a-hero">
-    ${S.tasks.some(t=>!t.parent)?todayCard():''}${nmzCard(vnow)}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
+    ${S.tasks.some(t=>!t.parent)?todayCard():''}${focusNow()?`<button class="focuscard" data-act="wsum" data-id="${addDays(wkStart(dk()),-7)}"><small>Bu haftanın odağı</small><b>${esc(focusNow())}</b></button>`:''}${nmzCard(vnow)}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
     ${gV}${gD}${gG}${gS}
     ${!gV&&!gD&&!gG&&!gS&&T.length&&T.every(t=>isDone(t,k))?allDoneCard():''}${!S.tasks.filter(t=>!t.parent).length?emptyCard():''}
     ${W.length?`<div class="group"><div class="ghead"><h3>Bu hafta</h3><small>${W.filter(t=>weekMet(t,wkStart(k))).length} / ${W.length} hedef tamam</small></div>${W.map(t=>taskRow(t)).join('')}</div>`:''}
@@ -2354,14 +2471,14 @@ function vTakip(){
       <div class="d7">${dots7(t)}</div>${t.type==='pages'||t.type==='hatim'?readLog(t):''}</div>`; }).join('');
   const ch=chainNow(), best=chainBest();
   return `<header class="phead"><h1>İstatistik</h1><p>Görevlerinin ${chainPct()===100?'hepsini':'en az %'+chainPct()+({50:"'sini",75:"'ini",90:"'ını"}[chainPct()]||"'ini")} yaptığın her gün zincire bir halka eklenir.</p></header>
-    <div class="tk-grid"><div class="tk-top">${seriCard()}
+    <div class="tk-grid"><div class="tk-top">${seriCard()}${yolCard()}
     ${vCal()}</div><div class="tk-r">
     ${readChart()}
  ${S.tasks.some(t=>t.type==='hatim'||(t.type==='pages'&&hasBook(t)))?`<div class="hsec"><h3>Hatim ve kitaplar</h3><div class="hgrid">${S.tasks.filter(t=>(t.type==='hatim'&&!(t.parent&&!hasBook(t)))||(t.type==='pages'&&hasBook(t))).map(t=>t.quran||hasBook(t)?hatimCard(t):`<button class="hcard hempty" data-act="bedit" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><span>Okuduğun kitabı, sayfa sayısını ve bitirme hedefini gir.</span></button>`).join('')}</div></div>`:''}
     <button class="panel rapbtn" data-act="rapor"><b>Dua grubu raporu</b><span>Son raporundan bugüne kadar okudukların, gruba göndermeye hazır.</span></button>
     <h3 class="morehead">Daha fazla</h3>
     <details class="fold" id="ifold"><summary><span>İçgörüler</span><small>Düzenin, en iyi günlerin</small></summary><div class="ybox">${insightsHtml()}</div></details>
-    <button class="fold foldbtn" data-act="wsum" data-id="${addDays(wkStart(dk()),-7)}"><span>Geçen haftanın özeti</span><small>${trDate(addDays(wkStart(dk()),-7))} haftası</small></button>
+    <button class="fold foldbtn" data-act="wsum" data-id="${addDays(wkStart(dk()),-7)}"><span>Haftalık muhasebe</span><small>${trDate(addDays(wkStart(dk()),-7))} haftası</small></button>
     <details class="fold" ${yfoldOpen?'open':''} id="yfold"><summary><span>Yıllık görünüm</span><small>${yearV||dk().slice(0,4)}</small></summary><div class="ybox">${vYear()}</div></details>
     <details class="fold" ${foldOpen?'open':''} id="fold"><summary><span>Görev görev seriler</span><small>${S.tasks.length} görev</small></summary><div class="sgrid">${cards}</div></details></div></div>`;
 }
@@ -2599,6 +2716,8 @@ function kildimFromUrl(){ const m=location.search.match(/[?&]kildim=([a-z]+)_(\d
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{ const d=e.data||{}; if(d.type==='rapor') openRapor(); if(d.type==='act') notifAct(d.a,d.id,d.k); if(d.type==='kildim'){ if(d.k==='test') toast('Deneme: Kıldım düğmesi çalışıyor.'); else markPrayed(d.id,d.k,true); } });
 function readHash(){ const h=location.hash.slice(1); tab=TABS.some(t=>t[0]===h)?h:'bugun'; }
 function render(){
+  if(yolSync()) save(false);
+  if(!$('modal').classList.contains('open')) yolCheck();
   $('hdr').innerHTML=vHeader();
   $('view').innerHTML=TABS.find(t=>t[0]===tab)[3]();
   $('nav').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" data-act="tab" data-id="${t[0]}" aria-current="${t[0]===tab?'page':'false'}"><span class="nico">${ico(t[1])}</span>${t[2]}</button>${t[0]==='kitaplar'&&tab==='kitaplar'?`<div class="sidesub">${siSubBtns()}</div>`:''}`).join('');
@@ -2699,6 +2818,9 @@ const ACT={
   areset:async()=>{ const em=($('aem')||{}).value; if(!em) return toast('Önce e-posta adresini yaz.'); const {error}=await sb.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.href.split('#')[0]}); toast(error?'Gönderilemedi: '+error.message:'Şifre yenileme bağlantısı e-postana gönderildi.'); },
   tfreq:v=>{ const [id,fq]=v.split(':'), t=S.tasks.find(x=>x.id===id); if(!t) return; t.freq=fq==='week'?'week':'days'; if(t.freq==='week'&&!t.perWeek) t.perWeek=3; save(); render(); editTask(id); },
   wsum:ws=>modal(weekSummary(ws)),
+  muhsave:ws=>{ S.muh=S.muh||{}; const note=($('m_note').value||'').trim().slice(0,1000), focus=($('m_focus').value||'').trim().slice(0,80);
+    S.muh[ws]={note,focus,at:new Date().toISOString(),u:Date.now()}; save(); toast(focus?'Muhasebe kaydedildi. Odağın bu hafta Bugün ekranında.':'Muhasebe kaydedildi.'); modal(weekSummary(ws)); },
+  yol:()=>openYol(),
   yr:d=>{ yearV=(yearV||+dk().slice(0,4))+(+d); yfoldOpen=true; render(); },
   cityset:()=>{ const v=($('cityid').value||'').replace(/\D/g,''); if(!v) return toast('Şehir kodunu yaz.'); S.cityId=v; save(); loadVakit(true); },
   hundo:id=>{ closeModal(); withUndo('Bugünkü kayıt silindi.',()=>{ const r=rec(); if(r.done) delete r.done[id]; if(r.prog) delete r.prog[id]; if(r.sure) delete r.sure[id]; save(); render(); }); },
@@ -2834,7 +2956,7 @@ function addHatim(){ if(!S.tasks.some(t=>t.type==='hatim') && !S.hatimAdded){ S.
   S.tasks.splice(i>=0?i+1:0,0,{id:'hatim',name:'Hatim',hint:'',icon:'huzur',type:'hatim',goal:0,dini:true,days:[...ALL],remind:'',since:dk(),total:604,start:0,proj:'1. hatim',projStart:dk(),hist:[],quran:true}); } }
 if(S.city&&!S.cityId){ const m={istanbul:'16741','i̇stanbul':'16741',ankara:'16709',izmir:'16742','i̇zmir':'16742',bursa:'16724',kayseri:'16748'}[S.city.trim().toLocaleLowerCase('tr')]; if(m) S.cityId=m; }
 if(!S.cityId && !S.cityAuto){ S.cityId='62737'; S.cityAuto=true; }
-addHatim(); convKitap(); addCuma(); convMulti(); dedupeKids();
+addHatim(); convKitap(); addCuma(); convMulti(); dedupeKids(); yolSync();
 // Açılıştaki otomatik eklemeler 'yeni değişiklik' sayılmasın: yoksa başka cihazda silinmiş görevler geri gelir
 (S.tasks||[]).forEach(t=>{ if(!t.u) taskSnap[t.id]=taskJson(t); });
 readHash(); dilOff(); kildimFromUrl(); actFromUrl(); dropScreen(); raporFromUrl(); tmRestore(); applyUI(); save(false); render(); maybeWeekSummary(); loadCities(); loadVakit();
