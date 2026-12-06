@@ -1532,7 +1532,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='107';
+const CFG=window.SEFER_CONFIG||{}, VER='108';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2086,8 +2086,9 @@ let bkSel={};
 const pgChips = () => `<div class="pgchips">${[5,10,20,50].map(n=>`<button class="chip" data-act="pgadd" data-id="${n}">+${n}</button>`).join('')}</div>`;
 function openBooks(pid){
   const P=S.tasks.find(x=>x.id===pid); if(!P) return; tidyKids(); const L=liveKids(P), n=kidPages(P,dk()), g=+P.goal||0;
-  const histHtml=(P.hist||[]).length?`<p class="muted" style="font-size:var(--t-meta);margin-top:14px">Biten kitaplar: ${(P.hist||[]).slice(-5).reverse().map(x=>esc(x.name)).join(', ')}</p>
-      <button class="linkb" style="font-size:var(--t-meta);margin-top:6px" data-act="bkrestore" data-id="${esc(pid)}">“${esc(P.hist[P.hist.length-1].name)}” yanlışlıkla bitti mi? Geri al</button>`:'';
+  // Biten kitaplar listesi gösterilmez (Satır İzi'nde ve istatistikte var); yalnızca son 3 günde biten için geri alma
+  const lastH=(P.hist||[]).slice(-1)[0], recent=lastH&&lastH.end&&lastH.end>=addDays(dk(),-3);
+  const histHtml=recent?`<button class="linkb" style="font-size:var(--t-meta);margin-top:14px" data-act="bkrestore" data-id="${esc(pid)}">“${esc(lastH.name)}” yanlışlıkla bitti mi? Geri al</button>`:'';
   const c=L.find(x=>x.id===bkSel[pid])||L[0];
   if(!c) return modal(`<h3>${esc(P.name)}</h3><p class="muted" style="margin-top:10px">Henüz kitap yok. Okuduğun kitabı ekle; birden fazla kitap ekleyebilirsin.</p>
     <button class="btn turq" style="width:100%;margin-top:12px" data-act="mbadd" data-id="${esc(pid)}">${ico('plus')} Kitap ekle</button>${histHtml}`);
