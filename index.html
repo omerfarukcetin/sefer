@@ -610,7 +610,8 @@ body{background-image:none!important;background:radial-gradient(1200px 380px at 
 .tday{display:flex;align-items:center;gap:14px;margin-top:16px;background:var(--lapis2);border-radius:20px;padding:14px 16px}
 .tday.glow{animation:tglow 1.4s ease}@keyframes tglow{30%{box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf) 45%,transparent)}}
 .rsvg text{fill:var(--white);font-weight:800;font-size:12px;font-family:inherit}
-.tdx{flex:1;min-width:0}.tdx b{display:block;font-size:var(--t-sec);font-weight:700}.tdx small{display:block;color:var(--mist);font-size:var(--t-meta);margin-top:2px}
+.tdx{flex:1;min-width:0}
+.tdx b{display:block;font-size:var(--t-sec);font-weight:700}.tdx small{display:block;color:var(--mist);font-size:var(--t-meta);margin-top:2px}
 .tdv{text-align:right;flex:none;padding:4px 0 4px 8px}.tdv small{display:block;color:var(--mist);font-size:var(--t-tiny)}.tdv b{display:block;font-size:var(--t-item);font-variant-numeric:tabular-nums}
 .nmzc{margin-top:10px;background:var(--lapis2);border-radius:20px;padding:14px 10px 12px}
 .nmzh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 6px 10px}.nmzh b{font-size:var(--t-item);font-weight:700}.nmzh small{color:var(--mist);font-size:var(--t-meta);text-align:right}
@@ -1359,7 +1360,7 @@ function todayCard(){
   const T=todays(), k=dk(), d=T.filter(t=>isDone(t,k)).length, TC=T.filter(inChain), dc=TC.filter(t=>isDone(t,k)).length, need=chainNeed(TC.length), linked=TC.length&&dc>=need, vn=vakitNext();
   const title = !T.length ? 'Bugün dinlenme günü' : `${d} / ${T.length} görev tamam`;
   const sub = !T.length ? 'Planlı görev yok, zincirin bozulmaz.' : linked ? 'Bugünün halkası eklendi.' : `Zincir için ${need-dc} görev daha`;
-  return `<div class="tday ${linked&&wasLinked===false?'glow':''}">${arcSvg(T.length?d/T.length:0,48,5,linked?'var(--leaf)':'var(--saffron)',`${d}/${T.length}`,'today')}
+  return `<div class="tday ${linked&&wasLinked===false?'glow':''}">${arcSvg(T.length?d/T.length:0,48,5,linked?'var(--leaf)':'var(--saffron)',T.length?`%${Math.round(d/T.length*100)}`:'–','today')}
     <div class="tdx"><b>${title}</b><small>${sub}</small></div>
     ${vn?`<button class="tdv" data-act="vtoggle" aria-expanded="${vOpen}"><small>${vn.nl}</small><b>${vn.dur}</b></button>`:''}</div>${vOpen?vakitStrip():''}`;
 }
@@ -1532,7 +1533,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='108';
+const CFG=window.SEFER_CONFIG||{}, VER='109';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
