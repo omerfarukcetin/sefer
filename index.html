@@ -1518,7 +1518,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='105';
+const CFG=window.SEFER_CONFIG||{}, VER='106';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1576,7 +1576,8 @@ const stableStr = o => JSON.stringify(o,(k,v)=> v&&typeof v==='object'&&!Array.i
 const coreOf = o => { const {updatedAt,owner,appVer,...r}=o||{}; return stableStr(r); };
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 let retryT=null;
-const tmo = (p,ms=15000) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('Bağlantı zaman aşımına uğradı')),ms))]);
+let tmoRetry=0; // zaman aşımında bir kez kendiliğinden yeniden dener (sınırsız değil)
+const tmo = (p,ms=30000) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('Bağlantı zaman aşımına uğradı')),ms))]);
 async function pushCloud(){
   if(!cloudOn()) return; if(saving){ pendingSave=true; return; }
   saving=true; setCloud('Kaydediliyor…'); let err=null, busy=false; clearTimeout(retryT);
@@ -1608,15 +1609,17 @@ async function pushCloud(){
   }catch(e){ err=e; }
   saving=false;
   if(busy&&!err){ setCloud('Kaydediliyor…'); retryT=setTimeout(pushCloud,3000+Math.random()*4000); return; } // diğer cihaz yazıyor: hata göstermeden kısa süre sonra yeniden dene
+  if(err&&/zaman aşımı|fetch|network|Failed/i.test(err.message||'')&&tmoRetry<1){ tmoRetry++; setCloud('Bağlantı yavaş, yeniden deneniyor…'); retryT=setTimeout(pushCloud,8000); if(pendingSave){ pendingSave=false; } return; }
+  if(!err) tmoRetry=0;
   setCloud(err ? cloudErr(err) : 'Eşitlendi'); if(err) syncLog('err',(err.message||String(err)).slice(0,160)+' ('+new Date().toLocaleTimeString('tr-TR')+')'); else { syncLog('push',Date.now()); syncLog('err',''); }
   if(pendingSave){ pendingSave=false; pushCloud(); }
 }
-function cloudErr(e){ const m=(e&&e.message)||String(e||''); if(/sefer_state|relation|schema cache|not find/i.test(m)) return 'Supabase\'de Sefer tablosu yok. Kurulum adımını uygula.'; if(/fetch|network|Failed/i.test(m)) return 'Buluta ulaşılamadı. Veriler bu cihazda duruyor.'; return 'Eşitlenemedi: '+m; }
+function cloudErr(e){ const m=(e&&e.message)||String(e||''); if(/zaman aşımı/i.test(m)) return 'Bağlantı yavaş; değişiklikler bu cihazda duruyor, birazdan yeniden gönderilecek.'; if(/sefer_state|relation|schema cache|not find/i.test(m)) return 'Supabase\'de Sefer tablosu yok. Kurulum adımını uygula.'; if(/fetch|network|Failed/i.test(m)) return 'Buluta ulaşılamadı. Veriler bu cihazda duruyor.'; return 'Eşitlenemedi: '+m; }
 async function pullCloud(){
   if(!cloudOn()||saving) return; lastPull=Date.now(); let data=null, error=null;
   try{ const r=await tmo(sb.from('sefer_state').select('data,updated_at').eq('user_id',sbUser.id).maybeSingle()); data=r.data; error=r.error; }catch(e){ error=e; }
   if(error){ setCloud(cloudErr(error)); syncLog('err',(error.message||String(error)).slice(0,160)); if(tab==='ayarlar') render(); return; }
-  syncLog('pull',Date.now());
+  syncLog('pull',Date.now()); syncLog('err',''); tmoRetry=0; // bağlantı çalışıyor: eski hata artık geçerli değil
   if(data&&newerApp(data.data)&&updReady()){ setCloud('Sefer güncelleniyor…'); return; }
   if(S.owner && S.owner!==sbUser.id){ S = data&&data.data ? merge(data.data) : defaults(); }
   else if(data&&data.data){ S=mergeState(S,{...data.data,updatedAt:+data.updated_at||+data.data.updatedAt||0}); if(coreOf(S)!==coreOf(data.data)) scheduleSave(); }
@@ -1637,7 +1640,7 @@ function accountHtml(){
   if(!sb) return `<div class="panel first"><h3>Eşitleme</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Eşitleme bu sayfada kullanılamıyor. GitHub adresindeki Sefer'de Emanet hesabınla giriş yapabilirsin.</p></div>`;
   if(sbUser) return `<div class="panel first"><h3>Eşitleme</h3><p style="font-size:var(--t-item);margin-top:4px">Giriş yapıldı: <b>${esc(sbUser.email||'')}</b></p>
       <p class="muted" style="font-size:var(--t-body);margin-top:6px" id="cloudmsg">${esc(cloudMsg||'Eşitleniyor…')}</p>
-      ${(()=>{ const si=syncInfo(), t=x=>x?new Date(x).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'hiç'; return `<p class="muted" style="font-size:var(--t-meta);margin-top:4px">Son yükleme: ${t(si.push)} · Son çekme: ${t(si.pull)}${si.err?`<br><span style="color:var(--coral)">Son hata: ${esc(si.err)}</span>`:''}</p>`; })()}
+      ${(()=>{ const si=syncInfo(), t=x=>x?new Date(x).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'hiç'; return `<p class="muted" style="font-size:var(--t-meta);margin-top:4px">Bu cihazdan son gönderim: ${t(si.push)} · Buluttan son alım: ${t(si.pull)}${si.err?`<br><span style="color:var(--coral)">Son hata: ${esc(si.err)}</span>`:''}</p>`; })()}
       <p class="muted" style="font-size:var(--t-meta);margin-top:8px;line-height:1.45">Bu hesapla giriş yaptığın her cihazda görevlerin, geçmişin ve notların aynı olur. İnternet yokken de çalışır, bağlantı gelince eşitlenir.</p>
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-act="cpull">Şimdi eşitle</button><button class="btn ghost" data-act="cout">Çıkış yap</button></div><p class="muted" style="font-size:var(--t-tiny);margin-top:10px">Sürüm ${VER}</p></div>`;
   return `<div class="panel first"><h3>Eşitleme</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Emanet'teki hesabınla giriş yap; verilerin tüm cihazlarında aynı olsun.</p>
