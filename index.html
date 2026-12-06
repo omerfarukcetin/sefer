@@ -1277,6 +1277,7 @@ function sideStats(){ const k=dk(), T=todays(), d=T.filter(t=>isDone(t,k)).lengt
 /* "Okunuyor" yapılan kitap Kitap oku görevine kendiliğinden eklenir */
 async function siAutoAdd(){
   const P=S.tasks.find(t=>t.type==='books'); if(!P) return; const books=await siCall('listBooks'); if(!books||!books.length) return;
+  siAutoFinish(books);
   S.siSeen=S.siSeen||{}; const first=!S.siSeenInit;
   const nm=x=>String(x||'').toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-zçğıöşü0-9]/g,'');
   const cand=books.filter(b=>b.status==='okunuyor'&&!b.linked&&!S.siSeen[b.id]&&!S.tasks.some(t=>t.siBook===b.id||(hasBook(t)&&nm(t.proj)&&nm(t.proj)===nm(b.title))));
@@ -1289,6 +1290,19 @@ async function siAutoAdd(){
   save(); render();
   if(added.length) toast(`${added.join(', ')} ${P.name} görevine eklendi.`);
   else if(noPg.length) toast(`${noPg[0]} için Satır İzi’nde toplam sayfa sayısı yok. Sayfa sayısını yazarsan ${P.name} görevine eklenir.`);
+}
+/* Satır İzi'nde "Tamamlandı" ya da "Yarım bırakıldı" yapılan kitap görevden çıkar (bitenler geçmişe yazılır) */
+function siAutoFinish(books){
+  const by=new Map(books.map(b=>[b.id,b])), fin=[], left=[];
+  for(const t of S.tasks.filter(x=>x.siBook&&hasBook(x)&&!x.quran)){
+    const b=by.get(t.siBook); if(!b||!['tamamlandi','yarim'].includes(b.status)) continue;
+    if(b.status==='tamamlandi'){ (t.hist=t.hist||[]).push({name:t.proj||'',start:t.projStart||'',end:b.endDate||dk(),pages:+t.total||0,id:t.id,st:+t.start||0,due:t.due||'',siBook:t.siBook}); fin.push(t.proj); }
+    else { left.push(t.proj); siCall('unlink',t.siBook); }
+    delete siLast[t.siBook]; delete t.siBook; Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''});
+  }
+  if(!fin.length&&!left.length) return;
+  tidyKids(); save(); render();
+  toast([fin.length?`${fin.join(', ')} Satır İzi’nde tamamlandı; görevden çıkarıldı.`:'', left.length?`${left.join(', ')} yarım bırakıldı; görevden çıkarıldı.`:''].filter(Boolean).join(' '));
 }
 /* Kitap bitince Okuyacaklarım listesinden sıradakini öner */
 let siNextList=[];
@@ -1518,7 +1532,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='106';
+const CFG=window.SEFER_CONFIG||{}, VER='107';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2127,7 +2141,9 @@ function openBook(id){
       <div id="bk_day" ${t.due||!(+t.goal)?'hidden':''}><label><span class="lab">Günde kaç sayfa?</span><input id="bk_g" type="number" inputmode="numeric" min="1" value="${esc(+t.goal||'')}"></label></div>
       <p class="heta" id="bk_info"></p>
       <button class="btn turq" data-act="bsave" data-id="${esc(id)}">Kaydet</button>
+      ${!t.quran&&hasBook(t)?`<button class="btn ghost" data-act="bfinish" data-id="${esc(id)}">${ico('check')} Kitabı bitirdim</button>`:''}
       ${t.type==='pages'&&hasBook(t)?`<button class="btn ghost" data-act="bdel" data-id="${esc(id)}">Kitabı kaldır, sadece sayfa say</button>`:''}
+      ${!t.parent&&t.type!=='pages'&&!t.quran&&hasBook(t)?`<button class="btn ghost" data-act="bdel" data-id="${esc(id)}">Kitabı görevden kaldır</button>`:''}
       ${t.parent&&hasBook(t)?`<button class="btn ghost" data-act="kiddel" data-id="${esc(id)}">Bu kitabı listeden çıkar</button>`:''}</div>`);
   ['bk_t','bk_c','bk_d','bk_g'].forEach(i=>{ const el=$(i); if(el) el.addEventListener('input',bookInfo); }); bookInfo();
   if(!t.quran) siPicker(t);
@@ -2604,6 +2620,8 @@ const ACT={
   mbadd:id=>{ const cid=addKid(id); save(false); openBook(cid); },
   siqnext:()=>siNextQuote(), bsave:id=>saveBook(id),
   siopen:h=>{ closeModal(); siOpen(h); },
+  bfinish:id=>{ const t=S.tasks.find(x=>x.id===id); if(!t||!hasBook(t)) return; if(!confirmTwice('bfin'+id)) return toast(`${t.proj||'Kitap'} bitti olarak işaretlensin mi? Onaylamak için tekrar dokun.`);
+    const pid=t.parent; const fin=finishBook(t); if(pid) tidyKids(); save(); closeModal(); render(); toast(`${fin} bitti olarak kaydedildi${pid?' ve listeden çıktı':''}.`); },
   bdel:id=>{ const t=S.tasks.find(x=>x.id===id); if(t.siBook){ siCall('unlink',t.siBook); delete t.siBook; } Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''}); save(); closeModal(); render(); toast('Kitap kaldırıldı. Günlük sayfa hedefin aynen duruyor.'); },
   bkmode:v=>{ const due=v==='due'; $('bk_due').hidden=!due; $('bk_day').hidden=due; document.querySelectorAll('#sheet [data-act="bkmode"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); bookInfo(); },
   pon:()=>enablePush(), poff:()=>disablePush(),
