@@ -866,6 +866,7 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .mform{display:grid;gap:10px;margin:4px 0 12px}.mform label{display:grid;gap:4px}.mform textarea,.mform input{width:100%;box-sizing:border-box}
 .focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
 .focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
+.hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
 </style>
 </head>
 <body>
@@ -2141,7 +2142,7 @@ function readLog(t){
 }
 function hatimCard(t,compact){
   const h=hProg(t), n=(t.hist||[]).length;
-  return `<div class="hcard"><div class="between"><span class="hname"><span class="medal sm hmed" style="--c:${t.quran?'var(--saffron)':'var(--sky)'}">${ico(icoFor(t))}</span><span><b>${esc(t.name)}</b><small>${esc(t.proj||'')}</small></span></span></div>
+  return `<div class="hcard"><div class="between"><span class="hname"><span class="medal sm hmed" style="--c:${t.quran?'var(--saffron)':'var(--sky)'}">${ico(icoFor(t))}</span><span><b>${esc(t.name)}</b><small>${esc(t.proj||'')}</small>${t.projStart&&t.projStart<=dk()?`<small class="hsince">${daysBetween0(t.projStart,dk())+1}. gün · başlangıç ${kDate(t.projStart).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</small>`:''}</span></span></div>
     <div class="hrow2">${ring(h.pct,t.quran?'var(--saffron)':'var(--sky)')}<div class="htiles"><div><small>${t.quran?'Kaldığın sayfa':'Kaldığın yer'}</small><b>${h.cur}<span> / ${h.total}</span></b></div>${h.juz?`<div><small>Cüz</small><b>${h.juz}<span> / 30</span></b></div>`:`<div><small>Kalan</small><b>${h.left}<span> sayfa</span></b></div>`}</div></div>
     <p class="heta">${planText(t)||etaText(h)}</p>${planText(t)&&h.pace?`<p class="muted" style="font-size:var(--t-meta);margin-top:4px">${etaText(h).replace(/<\/?b>/g,'')}</p>`:''}
     ${compact?'':`<p class="muted" style="font-size:var(--t-meta);margin-top:6px">${h.left>0&&!planOf(t)?`30 günde bitirmek için günde ${Math.ceil(h.left/30)} sayfa okuman yeterli.`:''}${n?` Tamamlanan: ${n} ${t.quran?'hatim':'kitap'}.`:''}</p>${readLog(t)}`}</div>`;
@@ -2467,7 +2468,7 @@ function vTakip(){
     let extra=''; if(t.type==='hatim'){ const h=hProg(t); extra=`<span>Sayfa ${h.cur}/${h.total}</span>`; } if(t.type==='pages'){ const m=dk().slice(0,7); let p=0; Object.entries(S.days).forEach(([k,r2])=>{ if(k.startsWith(m)&&r2.done&&r2.done[t.id]) p+=r2.done[t.id].n||0; }); extra=`<span>${p} sayfa bu ay</span>`; }
     return `<div class="scard2"><div class="sh"><span class="medal sm" style="--c:${col(t)}">${ico(t.icon)}</span><b>${esc(t.name)}</b></div>
       <div class="snum"><b>${st}</b><small>${wk?'hafta seri':'gün seri'}</small></div>
-      <div class="smeta">${wk?`<span>Bu hafta ${weekDone(t,wkStart(dk()))} / ${+t.perWeek||3}</span><span>En uzun ${b} hafta</span>`:`<span>En uzun ${b} gün</span><span>Son 30 gün %${r.p}</span>`}${extra}</div>
+      <div class="smeta">${t.since&&t.since<=dk()?`<span>${daysBetween0(t.since,dk())+1} gündür</span>`:''}${wk?`<span>Bu hafta ${weekDone(t,wkStart(dk()))} / ${+t.perWeek||3}</span><span>En uzun ${b} hafta</span>`:`<span>En uzun ${b} gün</span><span>Son 30 gün %${r.p}</span>`}${extra}</div>
       <div class="d7">${dots7(t)}</div>${t.type==='pages'||t.type==='hatim'?readLog(t):''}</div>`; }).join('');
   const ch=chainNow(), best=chainBest();
   return `<header class="phead"><h1>İstatistik</h1><p>Görevlerinin ${chainPct()===100?'hepsini':'en az %'+chainPct()+({50:"'sini",75:"'ini",90:"'ını"}[chainPct()]||"'ini")} yaptığın her gün zincire bir halka eklenir.</p></header>
