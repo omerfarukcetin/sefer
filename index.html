@@ -867,6 +867,16 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
 .focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
 .hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
+.hgroup{border-radius:18px;background:var(--lapis2);border:1px solid var(--lapis3);padding:14px 16px}
+.hg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.hg-chev{color:var(--mist);font-size:1.4rem;transition:transform .15s}.hgroup.open .hg-chev{transform:rotate(90deg)}
+.hg-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 10px}.hg-stats div{padding:8px 10px;border-radius:12px;background:var(--lapis);border:1px solid var(--lapis3);min-width:0}
+.hg-stats b{display:block;font-size:var(--t-item)}.hg-stats b span{font-size:var(--t-meta);color:var(--mist);font-weight:600}.hg-stats small{color:var(--mist);font-size:var(--t-tiny)}
+.hg-books{display:grid;gap:8px}.hg-mini{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}.hg-mini .mbar{grid-column:1/3;margin:0;order:3}
+.hg-t{font-size:var(--t-body);font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hg-mini small{color:var(--mist);font-size:var(--t-meta);text-align:right;white-space:nowrap}
+.hg-cards{display:none}.hgroup.open .hg-cards{display:grid;gap:12px;margin-top:14px}.hgroup.open .hg-books{display:none}
+.hg-cards .hcard{background:var(--lapis)}
+@media (max-width:420px){.hg-stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -2147,6 +2157,21 @@ function hatimCard(t,compact){
     <p class="heta">${planText(t)||etaText(h)}</p>${planText(t)&&h.pace?`<p class="muted" style="font-size:var(--t-meta);margin-top:4px">${etaText(h).replace(/<\/?b>/g,'')}</p>`:''}
     ${compact?'':`<p class="muted" style="font-size:var(--t-meta);margin-top:6px">${h.left>0&&!planOf(t)?`30 günde bitirmek için günde ${Math.ceil(h.left/30)} sayfa okuman yeterli.`:''}${n?` Tamamlanan: ${n} ${t.quran?'hatim':'kitap'}.`:''}</p>${readLog(t)}`}</div>`;
 }
+/* Çok kitaplı görev (Kitap oku): tek kart; dokununca kitaplar açılır */
+let bgOpen={};
+function booksGroup(P){
+  const kids=S.tasks.filter(t=>t.parent===P.id&&hasBook(t)); if(!kids.length) return '';
+  let w=0, m=0, days=0; const ws=wkStart(dk()), mm=dk().slice(0,7);
+  for(const [k] of Object.entries(S.days)){ if(k>dk()) continue; const n=kids.reduce((a,c)=>a+pagesOn(c,k),0); if(n){ if(k>=ws) w+=n; if(k.startsWith(mm)) m+=n; } }
+  const d30=[...Array(30)].map((_,i)=>addDays(dk(),-i)).filter(k=>kids.some(c=>pagesOn(c,k))).length;
+  const fin=(P.hist||[]).length, since=P.since&&P.since<=dk()?daysBetween0(P.since,dk())+1:null;
+  const avg=kids.length?Math.round(kids.reduce((a,c)=>a+hProg(c).pct,0)/kids.length):0;
+  return `<div class="hgroup ${bgOpen[P.id]?'open':''}"><button type="button" class="hg-head" aria-expanded="${!!bgOpen[P.id]}" onclick="const g=this.parentNode; g.classList.toggle('open'); bgOpen['${esc(P.id)}']=g.classList.contains('open'); this.setAttribute('aria-expanded',bgOpen['${esc(P.id)}'])">
+    <span class="hname"><span class="medal sm hmed" style="--c:var(--sky)">${ico(icoFor(P))}</span><span><b>${esc(P.name)}</b><small>${kids.length} kitap okunuyor${since?` · ${since} gündür`:''}</small></span></span><span class="hg-chev">›</span></button>
+    <div class="hg-stats"><div><b>${w}</b><small>bu hafta sayfa</small></div><div><b>${m}</b><small>bu ay sayfa</small></div><div><b>${d30}<span>/30</span></b><small>okuduğun gün</small></div><div><b>${fin}</b><small>biten kitap</small></div></div>
+    <div class="hg-books">${kids.map(c=>{ const h=hProg(c); return `<div class="hg-mini"><span class="hg-t">${esc(c.proj||'Kitap')}</span><span class="mbar"><i style="width:${h.pct}%;background:var(--sky)"></i></span><small>%${h.pct} · ${h.cur}/${h.total}</small></div>`; }).join('')}</div>
+    <div class="hg-cards">${kids.map(c=>hatimCard(c)).join('')}</div></div>`;
+}
 /* ---------- kitap hedefi: bitiş tarihi ve günlük sayfa birbirine bağlı ---------- */
 const hasBook = t => +t.total>0;
 const isPageTask = t => !t.parent && ['pages','hatim','books'].includes(t.type);
@@ -2475,7 +2500,7 @@ function vTakip(){
     <div class="tk-grid"><div class="tk-top">${seriCard()}${yolCard()}
     ${vCal()}</div><div class="tk-r">
     ${readChart()}
- ${S.tasks.some(t=>t.type==='hatim'||(t.type==='pages'&&hasBook(t)))?`<div class="hsec"><h3>Hatim ve kitaplar</h3><div class="hgrid">${S.tasks.filter(t=>(t.type==='hatim'&&!(t.parent&&!hasBook(t)))||(t.type==='pages'&&hasBook(t))).map(t=>t.quran||hasBook(t)?hatimCard(t):`<button class="hcard hempty" data-act="bedit" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><span>Okuduğun kitabı, sayfa sayısını ve bitirme hedefini gir.</span></button>`).join('')}</div></div>`:''}
+ ${S.tasks.some(t=>t.type==='hatim'||(t.type==='pages'&&hasBook(t)))?`<div class="hsec"><h3>Hatim ve kitaplar</h3><div class="hgrid">${S.tasks.filter(t=>!t.parent&&(t.type==='hatim'||t.type==='books'||(t.type==='pages'&&hasBook(t)))).map(t=>t.type==='books'?booksGroup(t):t.quran||hasBook(t)?hatimCard(t):`<button class="hcard hempty" data-act="bedit" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><span>Okuduğun kitabı, sayfa sayısını ve bitirme hedefini gir.</span></button>`).join('')}</div></div>`:''}
     <button class="panel rapbtn" data-act="rapor"><b>Dua grubu raporu</b><span>Son raporundan bugüne kadar okudukların, gruba göndermeye hazır.</span></button>
     <h3 class="morehead">Daha fazla</h3>
     <details class="fold" id="ifold"><summary><span>İçgörüler</span><small>Düzenin, en iyi günlerin</small></summary><div class="ybox">${insightsHtml()}</div></details>
