@@ -923,6 +923,33 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .ajlrows{display:grid;gap:8px;margin:12px 0}.ajlrow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center}.ajlrow.rm input{text-decoration:line-through;opacity:.5}
 .ajcol{width:28px;height:28px;border-radius:50%;border:2px solid var(--lapis3);cursor:pointer}
 #sheet .lab{display:block;margin:14px 0 6px}
+
+/* ---- Ajanda: masaüstü ---- */
+.ajboard{display:none}.ajund{display:none}.ajund.open{display:block}
+@media (min-width:1000px){
+  body.t-ajanda .wrap{max-width:1180px;margin-left:calc(232px + max(0px, (100vw - 232px - 1180px) / 2))}
+  .ajtop{display:grid;grid-template-columns:340px 1fr;gap:12px;align-items:center;margin-bottom:6px}
+  .ajtop .ajseg,.ajtop .ajadd{margin:0}
+  .ajcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+  .ajc2{position:sticky;top:12px}
+  .ajc2 .ajund{display:block}.ajc2 .ajfold{pointer-events:none}.ajc2 .ajfold span:last-child{visibility:hidden}
+  .ajwknav{display:flex;gap:8px;justify-content:flex-start}.ajwknav .wkstrip{display:none}
+  .ajweeklist{display:none}
+  .ajboard{display:grid;grid-template-columns:repeat(7,minmax(136px,1fr));gap:8px;margin-top:10px;align-items:start;overflow-x:auto;padding-bottom:6px}
+  .ajcol-d{min-height:320px;padding:8px;border-radius:16px;background:color-mix(in srgb,var(--lapis2) 55%,transparent);border:1px solid var(--lapis3)}
+  .ajcol-d.today{border-color:var(--saffron);box-shadow:inset 0 3px 0 var(--saffron)}.ajcol-d.past{opacity:.75}
+  .ajcol-h{display:flex;justify-content:space-between;align-items:flex-start;margin:2px 2px 10px}
+  .ajcol-h small{display:block;color:var(--mist);font-size:var(--t-tiny);text-transform:capitalize}.ajcol-h b{font-size:var(--t-body)}
+  .ajcol-add{width:28px;height:28px;border-radius:9px;border:1px dashed var(--lapis3);background:none;color:var(--saffron);font-size:18px;font-weight:800;line-height:1;cursor:pointer}
+  .ajcol-add:hover{border-style:solid;border-color:var(--saffron)}
+  .ajcol-d .ajit{padding:8px 9px;gap:8px;margin-bottom:6px;background:var(--lapis2)}.ajcol-d .ajck{width:20px;height:20px;border-radius:6px}
+  .ajcol-d .ajit{position:relative}.ajcol-d .ajt{font-size:var(--t-meta);overflow-wrap:break-word;word-break:normal;hyphens:auto}.ajcol-d .ajstar{position:absolute;top:6px;right:7px;font-size:12px}.ajcol-d .ajb{padding-right:8px}
+  .ajcol-empty{color:var(--mist);opacity:.5;text-align:center;padding:14px 0;font-size:var(--t-meta)}
+  .ajlwrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+  .ajlside{position:sticky;top:12px}.ajlside .ajlists{grid-template-columns:1fr}
+  .ajlmain>.ajg:first-child{margin-top:4px}
+  .ajit:hover{border-color:color-mix(in srgb,var(--saffron) 45%,var(--lapis3))}
+}
 </style>
 </head>
 <body>
@@ -1630,7 +1657,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='114';
+const CFG=window.SEFER_CONFIG||{}, VER='115';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1966,28 +1993,29 @@ function vAjanda(){
     const late=A.filter(x=>!x.done&&x.date&&x.date<t).sort(ajSort), today=A.filter(x=>x.date===t&&(!x.done||x.doneAt.slice(0,10)===t)).sort(ajSort), und=A.filter(x=>!x.date&&!x.done).sort(ajSort);
     const doneToday=A.filter(x=>x.done&&x.doneAt.slice(0,10)===t&&x.date!==t);
     sub=`${kDate(t).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})} · ${c.today} iş${c.late?`, ${c.late} gecikmiş`:''}`;
-    body=`${late.length?`<div class="ajg late"><h3>Gecikmiş</h3><small>${late.length}</small></div>${late.map(x=>ajRow(x)).join('')}`:''}
+    body=`<div class="ajcols"><div class="ajc1">${late.length?`<div class="ajg late"><h3>Gecikmiş</h3><small>${late.length}</small></div>${late.map(x=>ajRow(x)).join('')}`:''}
       <div class="ajg"><h3>Bugün</h3><small>${today.filter(x=>x.done).length} / ${today.length}</small></div>
       ${today.length?today.map(x=>ajRow(x)).join(''):`<div class="ajempty">Bugün için iş yok. Yukarıdan ekleyebilirsin.</div>`}
-      ${doneToday.length?doneToday.map(x=>ajRow(x,{when:true})).join(''):''}
+      ${doneToday.length?doneToday.map(x=>ajRow(x,{when:true})).join(''):''}</div><div class="ajc2">
       ${(()=>{ const up=A.filter(x=>!x.done&&x.date>t&&x.date<=addDays(t,7)).sort(ajSort); return up.length?`<div class="ajg"><h3>Yaklaşan</h3><small>7 gün</small></div>${up.slice(0,8).map(x=>ajRow(x,{when:true})).join('')}${up.length>8?`<button class="ajmorelink" data-act="ajview" data-id="hafta">${up.length-8} iş daha · Haftaya bak</button>`:''}`:''; })()}
-      ${und.length?`<button class="ajfold" data-act="ajund"><span>Tarihsiz işler</span><span>${und.length} ${ajShowUndated?'▾':'›'}</span></button>${ajShowUndated?und.map(x=>ajRow(x)).join(''):''}`:''}`;
+      ${und.length?`<button class="ajfold" data-act="ajund"><span>Tarihsiz işler</span><span>${und.length} ${ajShowUndated?'▾':'›'}</span></button><div class="ajund ${ajShowUndated?'open':''}">${und.map(x=>ajRow(x)).join('')}</div>`:''}</div></div>`;
   } else if(ajView==='hafta'){
     const ws=ajWk||wkStart(t), days=[0,1,2,3,4,5,6].map(i=>addDays(ws,i)), we=days[6];
     const inW=A.filter(x=>x.date>=ws&&x.date<=we);
     sub=`${kDate(ws).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} – ${kDate(we).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} · ${inW.filter(x=>!x.done).length} açık iş`;
     body=`<div class="ajwknav"><button class="btn ghost cnav" data-act="ajwk" data-id="${addDays(ws,-7)}" aria-label="Önceki hafta">‹</button><div class="wkstrip">${days.map(k=>{ const n=inW.filter(x=>x.date===k&&!x.done).length; return `<button class="${k===t?'on':''}" data-act="ajday" data-id="${k}"><small>${WD[(kDate(k).getDay()+6)%7]}</small><b>${+k.slice(8)}</b><i>${'<s></s>'.repeat(Math.min(n,3))}</i></button>`; }).join('')}</div><button class="btn ghost cnav" data-act="ajwk" data-id="${addDays(ws,7)}" aria-label="Sonraki hafta">›</button></div>
-      ${days.map(k=>{ const L=inW.filter(x=>x.date===k).sort(ajSort); return `<div class="ajg" id="ajd-${k}"><h3>${k===t?'Bugün':kDate(k).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</h3><small>${L.length?L.filter(x=>!x.done).length+' açık':''}</small></div>${L.length?L.map(x=>ajRow(x)).join(''):`<div class="ajempty">Boş gün</div>`}`; }).join('')}`;
+      <div class="ajboard">${days.map(k=>{ const L=inW.filter(x=>x.date===k).sort(ajSort); return `<div class="ajcol-d ${k===t?'today':''} ${k<t?'past':''}"><div class="ajcol-h"><span><small>${kDate(k).toLocaleDateString('tr-TR',{weekday:'long'})}</small><b>${kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}</b></span><button class="ajcol-add" data-act="ajnewd" data-id="${k}" aria-label="Bu güne iş ekle">+</button></div>${L.map(x=>ajRow(x)).join('')||'<div class="ajcol-empty">—</div>'}</div>`; }).join('')}</div>
+      <div class="ajweeklist">${days.map(k=>{ const L=inW.filter(x=>x.date===k).sort(ajSort); return `<div class="ajg" id="ajd-${k}"><h3>${k===t?'Bugün':kDate(k).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</h3><small>${L.length?L.filter(x=>!x.done).length+' açık':''}</small></div>${L.length?L.map(x=>ajRow(x)).join(''):`<div class="ajempty">Boş gün</div>`}`; }).join('')}</div>`;
   } else {
     const L=aj().lists, open=A.filter(x=>!x.done);
     sub=`${L.length} liste · ${open.length} açık iş`;
     const cards=`<div class="ajlists">${L.map(l=>{ const o=open.filter(x=>x.list===l.id), lt=o.filter(x=>x.date&&x.date<t).length; return `<button class="${ajListF===l.id?'on':''}" data-act="ajlf" data-id="${l.id}"><i class="dot" style="background:${l.c}"></i><b>${esc(l.name)}</b><small>${o.length} açık${lt?` · ${lt} gecikmiş`:''}</small></button>`; }).join('')}<button data-act="ajlists" class="ajlnew"><b>+ Liste</b><small>ekle / düzenle</small></button></div>`;
     const sel=ajListF?ajList(ajListF):null, items=A.filter(x=>ajListF?x.list===ajListF:!x.list), op=items.filter(x=>!x.done).sort(ajSort), dn=items.filter(x=>x.done).sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt)));
-    body=cards+`<div class="ajg"><h3>${sel?`<i class="dot" style="background:${sel.c}"></i>${esc(sel.name)}`:'Listesiz işler'}</h3><small>${op.length} açık</small></div>
+    body=`<div class="ajlwrap"><div class="ajlside">${cards}</div><div class="ajlmain">`+`<div class="ajg"><h3>${sel?`<i class="dot" style="background:${sel.c}"></i>${esc(sel.name)}`:'Listesiz işler'}</h3><small>${op.length} açık</small></div>
       ${op.length?op.map(x=>ajRow(x,{when:true})).join(''):`<div class="ajempty">Açık iş yok.</div>`}
-      ${dn.length?`<button class="ajfold" data-act="ajdone"><span>Tamamlananlar</span><span>${dn.length} ${ajShowDone?'▾':'›'}</span></button>${ajShowDone?dn.slice(0,50).map(x=>ajRow(x,{when:true})).join(''):''}`:''}`;
+      ${dn.length?`<button class="ajfold" data-act="ajdone"><span>Tamamlananlar</span><span>${dn.length} ${ajShowDone?'▾':'›'}</span></button>${ajShowDone?dn.slice(0,50).map(x=>ajRow(x,{when:true})).join(''):''}`:''}</div></div>`;
   }
-  return `<header class="phead"><h1>Ajanda</h1><p>${sub}</p></header>${seg}${add}${ajView==='gun'?`<p class="ajhint">Örn. <b>yarın 14:00 veli toplantısı #okul !</b> yazınca tarih, saat, liste ve önem kendiliğinden ayrılır.</p>`:''}${body}`;
+  return `<header class="phead"><h1>Ajanda</h1><p>${sub}</p></header><div class="ajtop">${seg}${add}</div>${ajView==='gun'?`<p class="ajhint">Örn. <b>yarın 14:00 veli toplantısı #okul !</b> yazınca tarih, saat, liste ve önem kendiliğinden ayrılır.</p>`:''}${body}`;
 }
 /* Bugün ekranında küçük kart */
 function ajCard(){
@@ -1995,8 +2023,8 @@ function ajCard(){
   const c=ajCounts();
   return `<div class="wcard"><button class="wh" data-act="tab" data-id="ajanda"><b>İşler</b><small>${c.today} bugün${c.late?` · ${c.late} gecikmiş`:''} ›</small></button>${A.slice(0,3).map(x=>ajRow(x)).join('')}${A.length>3?`<button class="ajmorelink" data-act="tab" data-id="ajanda">${A.length-3} iş daha</button>`:''}</div>`;
 }
-function ajEdit(id){
-  const x=id?aj().items[id]:{title:'',date:dk(),time:'',list:'',star:false,note:'',subs:[],rep:'',remind:''};
+function ajEdit(id,day){
+  const x=id?aj().items[id]:{title:'',date:day||dk(),time:'',list:'',star:false,note:'',subs:[],rep:'',remind:''};
   const t=dk(), chip=(v,l,on,act)=>`<button type="button" class="ajchip ${on?'on':''}" data-act="${act}" data-id="${v}">${l}</button>`;
   const wkEnd=addDays(wkStart(t),4)>t?addDays(wkStart(t),4):addDays(wkStart(t),6);
   window.__aj={id, date:x.date||'', list:x.list||'', star:!!x.star, rep:x.rep||'', remind:x.remind||'', subs:(x.subs||[]).map(s=>({...s}))};
@@ -2905,6 +2933,7 @@ function render(){
   if(yolSync()) save(false);
   if(!$('modal').classList.contains('open')) yolCheck();
   $('hdr').innerHTML=vHeader();
+  document.body.classList.toggle('t-ajanda',tab==='ajanda');
   $('view').innerHTML=TABS.find(t=>t[0]===tab)[3]();
   $('nav').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" data-act="tab" data-id="${t[0]}" aria-current="${t[0]===tab?'page':'false'}"><span class="nico">${ico(t[1])}</span>${t[2]}</button>${t[0]==='kitaplar'&&tab==='kitaplar'?`<div class="sidesub">${siSubBtns()}</div>`:''}`).join('');
   $('subnav').innerHTML=tab==='kitaplar'?`<div class="subin">${siSubBtns()}</div>`:'';
@@ -2929,6 +2958,7 @@ const ACT={
     const x=ajAdd(o); save(); render(); setTimeout(()=>$('ajq')?.focus(),30);
     toast(`Eklendi${x.date?` · ${ajWhen(x)}`:''}${x.time?' '+x.time:''}${ajList(x.list)?' · '+ajList(x.list).name:''}${x.star?' · önemli':''}`); },
   ajnew:()=>ajEdit(null),
+  ajnewd:d=>ajEdit(null,d),
   ajed:id=>ajEdit(id),
   ajck:id=>{ const x=aj().items[id]; if(!x) return; x.done=!x.done; x.doneAt=x.done?new Date().toISOString():''; ajTouch(x); if(x.done) ajNext(x); vib(10); save(); render(); if(x.done) toast(`Tamamlandı: ${x.title}`,{label:'Geri al',fn:()=>{ x.done=false; x.doneAt=''; ajTouch(x); save(); render(); }}); },
   ajsd:v=>{ window.__aj.date=v; window.__ajDraw(); },
