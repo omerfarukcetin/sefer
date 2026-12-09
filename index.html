@@ -858,7 +858,7 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .ys.here .ys-dot{border-color:var(--saffron);box-shadow:0 0 0 4px color-mix(in srgb,var(--saffron) 22%,transparent)}.ys.here b{color:var(--white)}.ys.here small{color:var(--saffron);font-weight:700}
 .yol-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.yol-tot div{padding:10px;border-radius:12px;background:var(--lapis2);border:1px solid var(--lapis3)}
 .yol-tot b{display:block;font-size:var(--t-item)}.yol-tot small{color:var(--mist);font-size:var(--t-tiny)}
-.yol-cel{text-align:center;padding:10px 0}.yol-cel h3{margin:4px 0}
+.yol-cel{text-align:center;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center}.yol-cel .yol-ic{margin-bottom:14px}.yol-cel h3{margin:0 0 8px;font-size:var(--t-h2,22px);line-height:1.2}.yol-cel p{margin:0 auto;max-width:30ch;line-height:1.55;font-size:var(--t-body)}.yol-cel .btn{margin-top:22px;min-width:180px}
 /* ---- Haftalık muhasebe ---- */
 .mverd{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--saffron) 10%,var(--lapis2));border:1px solid var(--lapis3)}
 .mverd p{margin:0;font-size:var(--t-body);line-height:1.5}.mverd p+p{margin-top:6px}
@@ -1699,7 +1699,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='120';
+const CFG=window.SEFER_CONFIG||{}, VER='121';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2030,7 +2030,7 @@ function ajRow(x,{when=false,inBoard=false}={}){
 /* Hafta tamam: bu haftanın tarihli işlerinin hepsi bitince bir kez kutla (en az 3 iş) */
 function ajWeekCheck(){ const ws=wkStart(dk()), we=addDays(ws,6), L=ajAll().filter(x=>x.date&&x.date>=ws&&x.date<=we);
   if(L.length<3||L.some(x=>!x.done)) return false; const key='sefer-ajwk-'+ws; try{ if(localStorage.getItem(key)) return false; localStorage.setItem(key,'1'); }catch(e){ return false; }
-  vib([12,60,12]); setTimeout(()=>modal(`<div class="yol-cel ajcel"><span class="yol-ic big">${ico('check')}</span><h3>Hafta tamam</h3><p class="muted">Bu haftanın ${L.length} işinin hepsini bitirdin. Elinden çıkan her iş, gelecek haftaya ayrılmış bir boşluk.</p><button class="btn" data-act="close">Devam</button></div>`),450); return true; }
+  vib([12,60,12]); setTimeout(()=>modal(`<div class="yol-cel ajcel"><span class="yol-ic big">${ico('check')}</span><h3>Hafta tamam</h3><p class="muted">Bu haftanın ${L.length} işini de bitirdin. Yeni haftaya hafif başlıyorsun.</p><button class="btn" data-act="close">Devam</button></div>`),450); return true; }
 /* Ajanda: telefonda kaydır (sağa tamamla, sola yarına ertele), masaüstünde haftalık panoda sürükle-bırak */
 let ax=null;
 function axEnd(){ if(!ax) return; document.removeEventListener('touchmove',axBlock,{passive:false}); ax.bg&&ax.bg.remove(); ax=null; }
