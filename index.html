@@ -1355,7 +1355,7 @@ function nmzInfo(){
 function daySummary(k){
   const r=S.days[k]||{}, parts=[], L=[['sabah','Sabah'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı']];
   const nm=`<div class="vbtns dsum-n">${L.map(([id,lb])=>{ const d=prayed(k,id); return `<button class="vb ${d?'on':''}" data-act="dnmz" data-id="${k}|${id}" aria-pressed="${d}">${d?ico('check'):''}<span>${lb}</span></button>`; }).join('')}</div>`;
-  S.tasks.filter(isQuranRead).forEach(t=>{ const su=suresOn(t,k); if(su.length) parts.push(['Okunan sureler',su.map(x=>`${esc(x.s)}${x.n>1?' ×'+x.n:''}`).join(', ')]); });
+  S.tasks.filter(isQuranRead).forEach(t=>{ const su=suresOn(t,k), pn=pagesOn(t,k); if(su.length||pn) parts.push([su.length?'Okunan sureler':"Kur'an",[su.map(x=>`${esc(x.s)}${x.n>1?' ×'+x.n:''}`).join(', '), pn?`${pn} sayfa`:''].filter(Boolean).join(', ')]); });
   const zk=[]; S.tasks.filter(t=>t.type==='count'&&!t.quick).forEach(t=>{ const e=(r.done||{})[t.id], n=e?+e.n||0:((r.prog||{})[t.id]||0); if(n) zk.push(`${esc(t.name)} ${fmtN(n)}`); });
   Object.entries(r.zk||{}).forEach(([n,c])=>zk.push(`${esc(n)} ${fmtN(c)}`)); if(zk.length) parts.push(['Zikirler',zk.join(', ')]);
   const pg=[]; S.tasks.filter(isPageTask).forEach(t=>{ const n=pagesOn(t,k); if(n) pg.push(`${esc(t.name)} ${n}`); }); const tp=dayPages(k); if(tp) parts.push([`Okuma: toplam ${tp} sayfa`,pg.join(', ')]);
@@ -1650,8 +1650,10 @@ function beep(){ try{ if(!actx||S.ui.sound===false) return; [0,.35,.7].forEach(d
 function recentSures(t){ const c=new Map(); for(let i=0;i<120;i++){ suresOn(t,addDays(dk(),-i)).forEach(x=>{ const o=c.get(x.s)||{n:0,last:i}; o.n+=1; c.set(x.s,o); }); }
   return [...c.entries()].sort((a,b)=>b[1].n-a[1].n||a[1].last-b[1].last).slice(0,8).map(x=>x[0]); }
 function openSure(id){
-  const t=S.tasks.find(x=>x.id===id), r=rec(), list=suresOn(t,dk()), rec6=recentSures(t), last=rec6[0]||'Yâsîn';
-  modal(`<h3>${esc(t.name)}</h3><p class="muted" style="margin-top:2px">Bugün hangi sureyi okudun?</p>
+  const t=S.tasks.find(x=>x.id===id), r=rec(), list=suresOn(t,dk()), rec6=recentSures(t), last=rec6[0]||'Yâsîn', pg=pagesOn(t,dk()), goal=effGoal(t);
+  modal(`<h3>${esc(t.name)}</h3><p class="muted" style="margin-top:2px">Sure ya da sayfa olarak girebilirsin, ikisini birlikte de.</p>
+    <span class="lab" style="margin-top:12px">Kaç sayfa okudun?${pg?` · bugün ${pg} sayfa`:''}</span>
+    <div class="sureadd" style="grid-template-columns:auto 1fr auto auto"><button class="btn ghost" data-act="pg" data-id="-1" aria-label="Azalt">−</button><input id="pgn" type="number" inputmode="numeric" min="1" value="${goal&&pg<goal?goal-pg:1}" aria-label="Sayfa sayısı"><button class="btn ghost" data-act="pg" data-id="1" aria-label="Artır">+</button><button class="btn turq" data-act="pgsave" data-id="${esc(id)}">Ekle</button></div>
     ${rec6.length?`<span class="lab" style="margin-top:12px">En çok okudukların, dokun ve ekle</span><div class="chips">${rec6.map(n=>`<button class="chip" data-act="srquick" data-id="${esc(id)}|${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="surebox" style="${rec6.length?'':'border:0;margin-top:8px;padding-top:0'}"><span class="lab">Listeden seç</span>
       <input id="sr_q" type="search" placeholder="Sure ara: nebe, mülk, 78…" autocomplete="off" style="margin-bottom:8px">
@@ -1697,7 +1699,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='119';
+const CFG=window.SEFER_CONFIG||{}, VER='120';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2258,15 +2260,15 @@ function rapItems(end){
   const [a,b]=rapRange(end), ids=rapIds(), groups=new Map();
   const isTesbihat = n => /tesbihat/i.test(String(n||'').toLocaleLowerCase('tr'));
   S.tasks.filter(t=>ids.includes(t.id)&&t.id!=='tesbih'&&!isTesbihat(t.name)).forEach(t=>{
-    let v=0, days=0; const sures={};
+    let v=0, days=0, qp=0; const sures={};
     for(let k=a;k<=b;k=addDays(k,1)){ const r=S.days[k]||{}, e=(r.done||{})[t.id], pr=(r.prog||{})[t.id]||0;
       if(t.type==='count'){ v+= e?Math.max(+e.n||0,+t.goal||0):pr; }
       else if(t.type==='books'){ v+= k<(t.multiSince||'') ? pagesOn(t,k) : kidPages(t,k); }
-      else if(isQuranRead(t)){ const sl=suresOn(t,k); sl.forEach(x=>{ sures[x.s]=(sures[x.s]||0)+x.n; }); if(e&&!sl.length) days++; }
+      else if(isQuranRead(t)){ const sl=suresOn(t,k), pn=pagesOn(t,k); sl.forEach(x=>{ sures[x.s]=(sures[x.s]||0)+x.n; }); qp+=pn; if(e&&!sl.length&&!pn) days++; }
       else if(t.type==='pages'||t.type==='hatim'){ v+=pagesOn(t,k); if(isQuranRead(t)) suresOn(t,k).forEach(x=>{ sures[x.s]=(sures[x.s]||0)+x.n; }); }
       else if(e) v+=1; }
-    if(isQuranRead(t)) v=days;
-    const key=t.name.trim().toLowerCase()+'|'+(t.type==='hatim'?'pages':t.type), unit=t.type==='books'?'sayfa':isQuranRead(t)?'gün':t.type==='count'?'':(t.type==='pages'||t.type==='hatim')?'sayfa':t.vakit?'vakit':'gün';
+    if(isQuranRead(t)) v=qp||days;
+    const key=t.name.trim().toLowerCase()+'|'+(t.type==='hatim'?'pages':t.type), unit=t.type==='books'?'sayfa':isQuranRead(t)?(qp?'sayfa':'gün'):t.type==='count'?'':(t.type==='pages'||t.type==='hatim')?'sayfa':t.vakit?'vakit':'gün';
     const g=groups.get(key)||{name:t.name.trim(),unit,v:0,extra:''}; g.v+=v;
     if(t.type==='hatim'&&t.quran){ const h=hProg(t); g.extra=`${t.proj||'hatim'}: sayfa ${h.cur} / ${h.total}`; }
     if(t.type==='books'){ const per=kidsOf(t).map(c=>{ let x=0; for(let k=a;k<=b;k=addDays(k,1)) x+=pagesOn(c,k); return x?`${c.proj||'Kitap'} ${x}`:''; }).filter(Boolean); if(per.length>1) g.extra=per.join(', '); }
@@ -2640,7 +2642,7 @@ function taskRow(t,k=dk()){
   const r=S.days[k]||{done:{}}, e=(r.done||{})[t.id], d=!!e, ty=t.type||'check', tool={count:'beads',timer:'timer',pages:'page',hatim:'ilim',books:'ilim',lang:'lisan'}[ty]||'';
   const run=!d&&TM&&TM.id===t.id, prog=r.prog&&r.prog[t.id], st=isWeekly(t)?weekStreak(t):streakOf(t);
   let hint=esc(t.hint), qbar='';
-  if(isQuranRead(t)) hint = d ? (sureTxt(suresOn(t,dk()))||'Okundu') : 'Okuduğun sureyi gir';
+  if(isQuranRead(t)){ const pn=pagesOn(t,dk()); hint = d||pn ? ([sureTxt(suresOn(t,dk())), pn?`${pn} sayfa`:''].filter(Boolean).join(', ')||'Okundu') : 'Okuduğun sureyi ya da sayfayı gir'; }
   else if(d&&ty==='pages'){ hint=`${e.n} sayfa okundu`; }
   else if(run) hint=`${mmss(tmLeft())} ${TM.running?'kaldı':'duraklatıldı'}`;
   else if(ty==='count'&&(t.unit||t.quick)){ const g=+t.goal||0, n=d?Math.max(+e.n||0,prog||0):(prog||0); hint=`${n}${g?' / '+g:''} ${esc(unitOf(t)||'')}${t.hint?', '+esc(t.hint):''}`; if(g) qbar = g<=12 ? `<span class="drops">${Array.from({length:g},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>` : `<span class="mbar"><i style="width:${Math.min(100,n/g*100)}%;background:var(--leaf)"></i></span>`; }
