@@ -616,13 +616,13 @@ body{background-image:none!important;background:radial-gradient(1200px 380px at 
 .hv2 .who span{display:block;font-size:var(--t-meta);color:var(--mist);font-weight:600;margin:0}
 .hv2 .who strong{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:2px}
 .chainp{position:relative;display:flex;align-items:center;gap:6px;padding:8px 13px 8px 11px;border-radius:999px;background:color-mix(in srgb,var(--saffron) 14%,transparent);color:var(--saffron)}
-.chainp .ico{width:17px;height:17px}.chainp b{font-size:16px;font-variant-numeric:tabular-nums}.chainp.risk{box-shadow:inset 0 0 0 1.5px var(--coral)}
+.chainp .ico{width:17px;height:17px}.chainp b{font-size:16px;font-variant-numeric:tabular-nums;color:var(--mist)}.chainp.risk{box-shadow:inset 0 0 0 1.5px var(--coral)}
 .tday{display:flex;align-items:center;gap:14px;margin-top:16px;background:var(--lapis2);border-radius:20px;padding:14px 16px}
 .tday.glow{animation:tglow 1.4s ease}@keyframes tglow{30%{box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf) 45%,transparent)}}
 .rsvg text{fill:var(--white);font-weight:800;font-size:12px;font-family:inherit}
 .tdx{flex:1;min-width:0}
 .tdx b{display:block;font-size:var(--t-sec);font-weight:700}.tdx small{display:block;color:var(--mist);font-size:var(--t-meta);margin-top:2px}
-.tdv{text-align:right;flex:none;padding:4px 0 4px 8px}.tdv small{display:block;color:var(--mist);font-size:var(--t-tiny)}.tdv b{display:block;font-size:var(--t-item);font-variant-numeric:tabular-nums}
+.tdv{text-align:right;flex:none;padding:4px 0 4px 8px}.tdv small{display:block;color:var(--mist);font-size:var(--t-tiny)}.tdv b{display:block;font-size:var(--t-item);font-variant-numeric:tabular-nums;color:var(--mist)}
 .nmzc{margin-top:10px;background:var(--lapis2);border-radius:20px;padding:14px 10px 12px}
 .nmzh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 6px 10px}.nmzh b{font-size:var(--t-item);font-weight:700}.nmzh small{color:var(--mist);font-size:var(--t-meta);text-align:right}
 .nmzv{display:grid;grid-template-columns:repeat(5,1fr)}
@@ -631,7 +631,7 @@ body{background-image:none!important;background:radial-gradient(1200px 380px at 
 .nv i .ico{width:19px;height:19px;stroke-width:2.8}
 .nv.on{color:var(--white)}.nv.on i{background:var(--leaf);border-color:var(--leaf);color:var(--lapis)}
 .nv.now{color:var(--saffron)}.nv.now i{border-color:var(--saffron);box-shadow:0 0 0 4px color-mix(in srgb,var(--saffron) 15%,transparent)}
-.nv em{font-style:normal;font-weight:600;font-size:11px;color:var(--mist);opacity:.75;margin-top:-3px;font-variant-numeric:tabular-nums}
+.nv em{font-style:normal;font-weight:600;font-size:11px;color:var(--mist);opacity:.75;margin-top:-3px;font-variant-numeric:tabular-nums;color:var(--mist)}
 .nv:disabled{opacity:.45}.nv.pop i{animation:vpop .4s ease}
 .ghead h3{font-size:var(--t-item);font-weight:700;color:var(--mist)}.ghead small{opacity:.8}
 .g-ib{--gc:var(--saffron)}.g-ge{--gc:var(--sky)}.g-sa{--gc:var(--leaf)}
@@ -812,7 +812,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .cel-stats div{border:0!important;background:var(--lapis)!important;border-radius:14px!important;padding:12px 10px!important;text-align:left}
 .cel-stats b{color:var(--white)!important;font-size:24px!important}
 .wkb{background:var(--lapis)!important;border-radius:10px!important}.wkb i{background:var(--sky)!important;border-radius:10px 10px 0 0!important}
-.log{border-bottom:1px solid color-mix(in srgb,var(--white) 7%,transparent)!important;padding:10px 0!important;font-size:var(--t-body)!important}.log b{font-variant-numeric:tabular-nums}
+.log{border-bottom:1px solid color-mix(in srgb,var(--white) 7%,transparent)!important;padding:10px 0!important;font-size:var(--t-body)!important}.log b{font-variant-numeric:tabular-nums;color:var(--mist)}
 .sheet .between .btn.ghost{border-radius:12px}
 #cloudmsg{color:var(--mist)}
 body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area-inset-top))}
@@ -828,7 +828,9 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .skipl{display:flex;align-items:center;gap:8px;margin:12px 4px 0;font-size:var(--t-meta);color:var(--mist)}.skipl .ico{width:14px;height:14px;flex:none}.skipl span{flex:1;min-width:0}
 .finbk{display:flex;gap:16px;align-items:center;padding-top:8px}.finbk small{display:block;color:var(--leaf);font-weight:700;font-size:var(--t-meta)}.finbk b{display:block;font-size:var(--t-sec);margin:2px 0}.finbk span{color:var(--mist);font-size:var(--t-meta)}
 .stars{display:flex;gap:6px}.star{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--lapis);color:var(--lapis3);transition:transform .15s,color .15s}
-.star .ico{width:26px;height:26px;fill:currentColor}#sheet .star.on{color:var(--saffron)!important}.star:active{transform:scale(.9)}
+.star .ico{width:26px;height:26px;fill:currentColor}
+.stars.score{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.stars.score .star{width:auto;height:42px;border-radius:10px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:var(--mist)}
+#sheet .stars.score .star.on{color:var(--lapis)!important;background:var(--saffron)}#sheet .star.on{color:var(--saffron)!important}.star:active{transform:scale(.9)}
 .bklinks{gap:12px;flex-wrap:wrap}
 .seri.side{padding:16px}
 .seri.side .sr-badge{width:40px;height:40px;border-radius:12px}.seri.side .sr-badge .ico{width:20px;height:20px}
@@ -1584,7 +1586,7 @@ let rateVal=0;
 function rateBook(pid,c){
   const P=S.tasks.find(x=>x.id===pid), hh=(P&&P.hist||[]).slice(-1)[0]||{}; c={...c,siBook:c.siBook||hh.siBook||''}; const days=hh.start?Math.max(1,Math.round((new Date(hh.end||dk())-new Date(hh.start))/864e5)+1):0; rateVal=0;
   modal(`<div class="finbk">${c.siBook?coverImg(c.siBook,'lg'):`<span class="bkcov lg none">${ico('bookc')}</span>`}<div><small>Kitabı bitirdin, tebrikler</small><b>${esc(c.proj||hh.name||'Kitap')}</b><span>${hh.pages||c.total||''} sayfa${days?` · ${days} günde`:''}</span></div></div>
-    <span class="lab" style="margin-top:16px">Puanın</span><div class="stars" role="radiogroup" aria-label="Puan">${[1,2,3,4,5].map(i=>`<button class="star" data-act="rstar" data-id="${i}" role="radio" aria-checked="false" aria-label="${i} yıldız">${ico('star')}</button>`).join('')}</div>
+    <span class="lab" style="margin-top:16px">Puanın <span id="rv_n" class="muted"></span></span><div class="stars score" role="radiogroup" aria-label="Puan, 10 üzerinden">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button class="star" data-act="rstar" data-id="${i}" role="radio" aria-checked="false" aria-label="${i} / 10">${i}</button>`).join('')}</div>
     <label style="display:block;margin-top:14px"><span class="lab">Kısa notun (isteğe bağlı)</span><textarea id="rv_t" rows="3" placeholder="Bu kitap sana ne kattı? Kime önerirsin?"></textarea></label>
     <button class="btn" style="width:100%;margin-top:14px" data-act="rsave" data-id="${esc(pid)}|${esc(c.siBook||'')}">Kaydet</button>
     <button class="linkb" style="display:block;margin:12px auto 0;font-size:var(--t-meta)" data-act="rskip" data-id="${esc(pid)}">Şimdi değil</button>
@@ -1673,7 +1675,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='116';
+const CFG=window.SEFER_CONFIG||{}, VER='117';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -3053,11 +3055,11 @@ const ACT={
   treset:()=>{ if(!TM) return; TM.left=TM.total; TM.running=false; clearInterval(tmInt); saveTM(); renderTimer(); render(); },
   pgadd:n=>{ const i=$('pgn'); if(!i) return; i.value=Math.max(0,Math.round(+i.value||0))+(+n); vib(8); },
   pgstep:d=>{ const i=$('pgn'); i.value=Math.max(0,Math.round(+i.value||0)+(+d)); },
-  rstar:v=>{ rateVal=+v; document.querySelectorAll('#sheet .star').forEach((b,i)=>{ const on=i<rateVal; b.classList.toggle('on',on); b.setAttribute('aria-checked',String(i+1===rateVal)); }); vib(8); },
+  rstar:v=>{ rateVal=+v; document.querySelectorAll('#sheet .star').forEach((b,i)=>{ const on=i<rateVal; b.classList.toggle('on',on); b.setAttribute('aria-checked',String(i+1===rateVal)); }); const n=$('rv_n'); if(n) n.textContent=rateVal?`· ${rateVal}/10`:''; vib(8); },
   rsave:v=>{ const [pid,bid]=v.split('|'), note=($('rv_t').value||'').trim(), P=S.tasks.find(x=>x.id===pid);
     if(!rateVal&&!note) return toast('Bir puan seç ya da kısa bir not yaz.');
     const hh=P&&(P.hist||[]).slice(-1)[0]; if(hh){ if(rateVal) hh.rating=rateVal; if(note) hh.review=note; save(); }
-    if(bid) siCall('rate',bid,{rating:rateVal,review:note});
+    if(bid) siCall('rate',bid,{rating:rateVal,scale:10,review:note});
     closeModal(); toast('Değerlendirmen kaydedildi.'); setTimeout(()=>siSuggestNext(pid),700); },
   rskip:pid=>{ closeModal(); setTimeout(()=>siSuggestNext(pid),300); },
   sidetail:bid=>{ closeModal(); siOpen('kitap/'+encodeURIComponent(bid)); },
