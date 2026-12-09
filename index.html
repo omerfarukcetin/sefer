@@ -1420,9 +1420,12 @@ function sideStats(){ const k=dk(), T=todays(), d=T.filter(t=>isDone(t,k)).lengt
 /* "Okunuyor" yapılan kitap Kitap oku görevine kendiliğinden eklenir */
 async function siAutoAdd(){
   const P=S.tasks.find(t=>t.type==='books'); if(!P) return; const books=await siCall('listBooks'); if(!books||!books.length) return;
-  siAutoFinish(books);
+  siReconcile(books); siAutoFinish(books);
   S.siSeen=S.siSeen||{}; const first=!S.siSeenInit;
   const nm=x=>String(x||'').toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-zçğıöşü0-9]/g,'');
+  for(const t of S.tasks.filter(x=>hasBook(x)&&!x.quran&&!x.siBook&&nm(x.proj))){ const m=books.filter(b=>['okunuyor','okunacak'].includes(b.status)&&nm(b.title)===nm(t.proj)&&!S.tasks.some(o=>o.siBook===b.id)); if(m.length!==1) continue;
+    const b=m[0], P=t.parent&&S.tasks.find(x=>x.id===t.parent), h=hProg(t); t.siBook=b.id; S.siSeen[b.id]=1;
+    siCall('setProgress',b.id,{readPages:h.cur,totalPages:h.total,finished:false,link:{task:P?P.name:t.name,goal:effGoal(t)||(P?+P.goal||0:0),due:t.due||'',streak:streakOf(P||t)}}); save(false); }
   const cand=books.filter(b=>b.status==='okunuyor'&&!b.linked&&!S.siSeen[b.id]&&!S.tasks.some(t=>t.siBook===b.id||(hasBook(t)&&nm(t.proj)&&nm(t.proj)===nm(b.title))));
   if(first){ S.siSeenInit=true; if(cand.length>3){ cand.forEach(b=>S.siSeen[b.id]=1); save(false); return; } }
   if(!cand.length){ if(first) save(false); return; }
@@ -1433,6 +1436,25 @@ async function siAutoAdd(){
   save(); render();
   if(added.length) toast(`${added.join(', ')} ${P.name} görevine eklendi.`);
   else if(noPg.length) toast(`${noPg[0]} için Satır İzi’nde toplam sayfa sayısı yok. Sayfa sayısını yazarsan ${P.name} görevine eklenir.`);
+}
+/* Sefer'de biten kitap Satır İzi'nde hâlâ "okunuyor"sa (bitiş kaydı ulaşmadıysa ya da kitap Sefer'e elle yazılıp bağlanmadıysa) tamamlandı yapılır.
+   Yalnızca son 60 günde bitenler; kitap bitişten sonra Satır İzi'nde değiştirildiyse (yeniden okuma gibi) dokunulmaz. Her bitiş bir kez ele alınır. */
+function siReconcile(books){
+  const nm=x=>String(x||'').toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-zçğıöşü0-9]/g,'');
+  const by=new Map(books.map(b=>[b.id,b])), active=new Set(S.tasks.filter(t=>t.siBook).map(t=>t.siBook)), since=Date.now()-60*864e5;
+  S.siFinOk=S.siFinOk||{}; let ch=false; const done=[];
+  for(const t of S.tasks) for(const h of (t.hist||[])){
+    if(!h.end||Date.parse(h.end)<since) continue; const k=(h.id||t.id)+'|'+h.end+'|'+nm(h.name); if(S.siFinOk[k]) continue;
+    let b=h.siBook&&by.get(h.siBook);
+    if(!b&&nm(h.name)){ const m=books.filter(x=>nm(x.title)===nm(h.name)); if(m.length===1) b=m[0]; }
+    if(!b) continue; // kütüphanede yok: sonra eklenirse yeniden bakılır
+    S.siFinOk[k]=1; ch=true;
+    if(!['okunuyor','okunacak'].includes(b.status)||active.has(b.id)) continue;
+    if(b.updatedAt&&Date.parse(b.updatedAt)>Date.parse(h.end)+3*864e5) continue;
+    siCall('setProgress',b.id,{readPages:b.totalPages||+h.pages||0,totalPages:b.totalPages||+h.pages||0,finished:true,endDate:h.end,link:null}); done.push(b.title);
+  }
+  if(ch) save(false);
+  if(done.length) toast(`${done.join(', ')} Satır İzi’nde de tamamlandı olarak işaretlendi.`);
 }
 /* Satır İzi'nde "Tamamlandı" ya da "Yarım bırakıldı" yapılan kitap görevden çıkar (bitenler geçmişe yazılır) */
 function siAutoFinish(books){
@@ -1675,7 +1697,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='118';
+const CFG=window.SEFER_CONFIG||{}, VER='119';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
