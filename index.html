@@ -1699,7 +1699,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='122';
+const CFG=window.SEFER_CONFIG||{}, VER='123';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1770,7 +1770,7 @@ async function pushCloud(){
       if(g.error) throw g.error;
       if(g.data&&newerApp(g.data.data)&&updReady()) throw new Error('Sefer güncelleniyor, sayfa yenilenecek');
       const remoteAt = g.data ? (+g.data.updated_at||0) : null;
-      if(g.data&&g.data.data){ const before=JSON.stringify(S.days); S=mergeState(S,{...g.data.data,updatedAt:+g.data.updated_at||+g.data.data.updatedAt||0}); dedupeKids(); S.owner=sbUser.id; persist(); snapDays(); lastPull=Date.now();
+      if(g.data&&g.data.data){ const before=JSON.stringify(S.days); S=mergeState(S,{...g.data.data,updatedAt:+g.data.updated_at||+g.data.data.updatedAt||0}); fixQuranPages(); dedupeKids(); S.owner=sbUser.id; persist(); snapDays(); lastPull=Date.now();
         if(JSON.stringify(S.days)!==before && !(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName)) && !$('modal').classList.contains('open')) render(); }
       // Her yazma buluttaki sürümden büyük olmalı: aynı sürümü okuyan başka cihaz bu yazmanın üstüne yazamaz
       if(g.data&&g.data.data&&coreOf(S)===coreOf(g.data.data)) break; // bulutta zaten aynısı var: yazmaya gerek yok
@@ -3261,7 +3261,7 @@ document.addEventListener('change',e=>{
   else if(f==='repe'){ t.rep={...(t.rep||{}),every:+el.value}; }
   else if(f==='repf'){ if(el.value) t.rep={...(t.rep||{}),from:el.value}; }
   else if(f==='rept'){ if(el.value) t.rep={...(t.rep||{}),to:el.value}; }
-  else if(f==='type'){ t.type=el.value; if(t.type==='count'&&!t.goal) t.goal=33; if(t.type==='timer'&&!t.goal) t.goal=10; if(t.type==='hatim'){ t.total=t.total||604; t.start=t.start||0; t.proj=t.proj||'1. hatim'; t.projStart=t.projStart||dk(); t.hist=t.hist||[]; } save(); render(); return editTask(t.id); }
+  else if(f==='type'){ const was=t.type; t.type=el.value; if(was==='hatim'&&t.type!=='hatim') hatimStash(t); if(t.type==='count'&&!t.goal) t.goal=33; if(t.type==='timer'&&!t.goal) t.goal=10; if(t.type==='hatim'){ if(t.hatimBak){ Object.assign(t,t.hatimBak); delete t.hatimBak; } t.total=t.total||604; t.start=t.start||0; t.proj=t.proj||'1. hatim'; t.projStart=t.projStart||dk(); t.hist=t.hist||[]; } save(); render(); return editTask(t.id); }
   else if(f==='goal'){ t.goal=Math.max(0,+el.value||0); }
   else if(f==='vakit'){ t.vakit=el.value; if(t.vakit){ t.dini=true; if(!t.remind&&!(t.rv&&t.rv.v)) t.rv={v:t.vakit,off:10}; } save(); render(); return editTask(t.id); }
   else if(f==='perWeek'){ t.perWeek=Math.min(7,Math.max(1,Math.round(+el.value||3))); }
@@ -3288,11 +3288,15 @@ function convKitap(){ if(S.kitapConv) return; S.kitapConv=true; const t=S.tasks.
 function addCuma(){ if(S.cumaAdded) return; S.cumaAdded=true;
   if(!S.tasks.some(t=>t.id==='salavat')) S.tasks.push({id:'salavat',name:'Salavat-ı şerife',hint:'Cuma günü',icon:'huzur',type:'count',goal:100,dini:true,days:[4],remind:'',rv:{v:'ogle',off:-90},since:dk()});
   if(!S.tasks.some(t=>t.id==='sadaka')) S.tasks.push({id:'sadaka',name:'Sadaka ver',hint:'Cuma günü',icon:'heart',type:'check',goal:0,dini:true,days:[4],remind:'',rv:{v:'ogle',off:60},since:dk()}); }
+/* Hatimden başka türe geçen görevin hatim bilgileri kenara alınır; yoksa sayfa görevi hâlâ hatim gibi görünür. Geri hatime dönülünce aynen geri gelir. */
+const HATIM_F=['total','start','proj','projStart','hist','due'];
+function hatimStash(t){ const b={}; HATIM_F.forEach(f=>{ if(t[f]!==undefined){ b[f]=t[f]; delete t[f]; } }); if(Object.keys(b).length) t.hatimBak=b; }
+function fixQuranPages(){ S.tasks.forEach(t=>{ if(isQuranRead(t)&&!t.siBook&&(+t.total>0||t.proj)){ hatimStash(t); t.u=Date.now(); } }); }
 function addHatim(){ if(!S.tasks.some(t=>t.type==='hatim') && !S.hatimAdded){ S.hatimAdded=true; const i=S.tasks.findIndex(t=>t.id==='kuran');
   S.tasks.splice(i>=0?i+1:0,0,{id:'hatim',name:'Hatim',hint:'',icon:'huzur',type:'hatim',goal:0,dini:true,days:[...ALL],remind:'',since:dk(),total:604,start:0,proj:'1. hatim',projStart:dk(),hist:[],quran:true}); } }
 if(S.city&&!S.cityId){ const m={istanbul:'16741','i̇stanbul':'16741',ankara:'16709',izmir:'16742','i̇zmir':'16742',bursa:'16724',kayseri:'16748'}[S.city.trim().toLocaleLowerCase('tr')]; if(m) S.cityId=m; }
 if(!S.cityId && !S.cityAuto){ S.cityId='62737'; S.cityAuto=true; }
-addHatim(); convKitap(); addCuma(); convMulti(); dedupeKids(); yolSync();
+addHatim(); convKitap(); addCuma(); convMulti(); fixQuranPages(); dedupeKids(); yolSync();
 // Açılıştaki otomatik eklemeler 'yeni değişiklik' sayılmasın: yoksa başka cihazda silinmiş görevler geri gelir
 (S.tasks||[]).forEach(t=>{ if(!t.u) taskSnap[t.id]=taskJson(t); });
 readHash(); dilOff(); kildimFromUrl(); actFromUrl(); dropScreen(); raporFromUrl(); tmRestore(); applyUI(); save(false); render(); maybeWeekSummary(); loadCities(); loadVakit();
