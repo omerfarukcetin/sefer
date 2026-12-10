@@ -869,7 +869,7 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
 .focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
 .hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
-.flow h3{margin:0}.fl-list{margin-top:10px;position:relative}
+.flow h3{margin:0}.fl-hd{display:inline-flex;align-items:center;gap:6px}.fl-x{width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--mist);display:grid;place-items:center;cursor:pointer}.fl-x .ico{width:14px;height:14px}.fl-list{margin-top:10px;position:relative}
 .fl-row{display:grid;grid-template-columns:52px 26px 1fr;align-items:center;gap:8px;width:100%;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}
 .fl-row:disabled{cursor:default}
 .fl-row::before{content:"";position:absolute;left:72px;top:-6px;bottom:-6px;width:2px;background:var(--lapis3);z-index:0}
@@ -1745,7 +1745,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='130';
+const CFG=window.SEFER_CONFIG||{}, VER='131';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2196,6 +2196,7 @@ function flowItems(k=dk()){
   const ord={vakit:0,task:1,aj:2}; return out.sort((a,b)=>a.hm.localeCompare(b.hm)||ord[a.kind]-ord[b.kind]);
 }
 function flowCard(){
+  if(S.ui&&S.ui.flow===false) return '';
   const L=flowItems(); if(!L.length) return '';
   const now=nowHM(); let ni=L.findIndex(x=>x.hm>now); if(ni<0) ni=L.length;
   const from=flowOpen?0:Math.max(0,ni-1), to=flowOpen?L.length:Math.min(L.length,ni+4), V=L.slice(from,to);
@@ -2206,7 +2207,7 @@ function flowCard(){
   let html='', put=false; V.forEach((x,i)=>{ if(!put&&from+i===ni){ html+=`<div class="fl-now"><span>${now}</span><i></i><small>Şimdi</small></div>`; put=true; } html+=row(x); });
   if(!put&&ni>=from&&ni<=to) html+=`<div class="fl-now"><span>${now}</span><i></i><small>Şimdi</small></div>`;
   const more=L.length-V.length;
-  return `<div class="panel flow"><div class="between"><h3>Günün akışı</h3><small class="muted">${L.filter(x=>x.kind!=='vakit'&&!x.done).length} saatli iş</small></div>
+  return `<div class="panel flow"><div class="between"><h3>Günün akışı</h3><span class="fl-hd"><small class="muted">${L.filter(x=>x.kind!=='vakit'&&!x.done).length} saatli iş</small><button class="fl-x" data-act="flowoff" aria-label="Günün akışını gizle" title="Gizle">${ico('xmark')}</button></span></div>
     <div class="fl-list">${html}</div>${more>0||flowOpen?`<button class="linkb fl-more" data-act="flowmore">${flowOpen?'Daha az göster':`Tüm günü göster (${more} daha)`}</button>`:''}</div>`;
 }
 
@@ -3056,6 +3057,7 @@ function vAyarlar(){
     body=`<div class="panel first"><h3>Tema</h3><div class="thgrid">${[...Object.entries(THEMES),['auto',['','','Cihaza göre']]].map(([k,[m,p,l]])=>`<button class="thopt ${u.theme===k?'on':''}" data-act="uiTheme" data-id="${k}"><span class="thsw" data-sw="${k}"></span>${l}</button>`).join('')}</div>${u.theme==='auto'?'<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Cihaz gündüz modundayken Beyaz, gece modundayken Lacivert kullanılır.</p>':''}
       <h3 style="margin-top:20px">Yazı boyutu</h3>${seg(String(u.font),[['0.8','Çok küçük'],['0.9','Küçük'],['1','Normal'],['1.12','Büyük'],['1.25','Çok büyük']],'uiFont')}
       <h3 style="margin-top:20px">Bugün listesi</h3>${seg(u.dense!==false?'1':'0',[['1','Kompakt'],['0','Geniş']],'uiDense')}
+      <h3 style="margin-top:20px">Günün akışı</h3>${seg(u.flow===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiFlow')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında namaz vakitleri, saatli görevler ve ajanda işleri tek çizelgede.</p>
       <h3 style="margin-top:20px">Gün ne zaman bitsin?</h3>${seg(String(u.dayEnd!=null?u.dayEnd:3),[['0','00.00'],['2','02.00'],['3','03.00'],['4','04.00']],'uiDayEnd')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bu saatten önce yaptıkların bir önceki güne sayılır. Gece geç saatte yaptığın tesbihat ya da okuma dünün kaydına geçer.</p>
       <h3 style="margin-top:20px">Günün satırı</h3>${seg(u.quote===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiQuote')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında Satır İzi'nden gelen alıntı.</p>
       ${u.quote===false?'':`<button class="btn ghost" style="margin-top:8px" data-act="siqtopics">${ico('ilim')} Konular: ${(u.quoteTopics||[]).length?esc((u.quoteTopics||[]).slice(0,2).join(', '))+((u.quoteTopics||[]).length>2?` +${u.quoteTopics.length-2}`:''):'Tümü'}</button>`}</div>
@@ -3283,6 +3285,8 @@ const ACT={
   bfinish:id=>{ const t=S.tasks.find(x=>x.id===id); if(!t||!hasBook(t)) return; if(!confirmTwice('bfin'+id)) return toast(`${t.proj||'Kitap'} bitti olarak işaretlensin mi? Onaylamak için tekrar dokun.`);
     const pid=t.parent; const fin=finishBook(t); if(pid) tidyKids(); save(); closeModal(); render(); toast(`${fin} bitti olarak kaydedildi${pid?' ve listeden çıktı':''}.`); },
   bdel:id=>{ const t=S.tasks.find(x=>x.id===id); if(t.siBook){ siCall('unlink',t.siBook); delete t.siBook; } Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''}); save(); closeModal(); render(); toast('Kitap kaldırıldı. Günlük sayfa hedefin aynen duruyor.'); },
+  uiFlow:v=>{ S.ui.flow=v==='1'; save(); render(); },
+  flowoff:()=>{ S.ui.flow=false; save(); render(); toast('Günün akışı gizlendi. Ayarlar → Görünüm → Günün akışı’ndan geri açabilirsin.',{label:'Geri al',fn:()=>{ S.ui.flow=true; save(); render(); }}); },
   flowmore:()=>{ flowOpen=!flowOpen; render(); },
   flownmz:id=>markPrayed(id),
   flowtask:id=>toggleTask(id),
