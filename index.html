@@ -1699,7 +1699,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='121';
+const CFG=window.SEFER_CONFIG||{}, VER='122';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2259,7 +2259,7 @@ function rapRange(end=dk()){ const c=rap(); let st=addDays(end,-1); while(wd(st)
 function rapItems(end){
   const [a,b]=rapRange(end), ids=rapIds(), groups=new Map();
   const isTesbihat = n => /tesbihat/i.test(String(n||'').toLocaleLowerCase('tr'));
-  S.tasks.filter(t=>ids.includes(t.id)&&t.id!=='tesbih'&&!isTesbihat(t.name)).forEach(t=>{
+  S.tasks.filter(t=>ids.includes(t.id)&&!isTesbihat(t.name)).forEach(t=>{
     let v=0, days=0, qp=0; const sures={};
     for(let k=a;k<=b;k=addDays(k,1)){ const r=S.days[k]||{}, e=(r.done||{})[t.id], pr=(r.prog||{})[t.id]||0;
       if(t.type==='count'){ v+= e?Math.max(+e.n||0,+t.goal||0):pr; }
