@@ -869,6 +869,37 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
 .focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
 .hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
+.flow h3{margin:0}.fl-list{margin-top:10px;position:relative}
+.fl-row{display:grid;grid-template-columns:52px 26px 1fr;align-items:center;gap:8px;width:100%;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}
+.fl-row:disabled{cursor:default}
+.fl-row::before{content:"";position:absolute;left:72px;top:-6px;bottom:-6px;width:2px;background:var(--lapis3);z-index:0}
+.fl-t{font-variant-numeric:tabular-nums;font-size:var(--t-meta);color:var(--mist);font-weight:700}
+.fl-dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--lapis2);border:2px solid var(--lapis3);position:relative;z-index:1}
+.fl-dot .ico{width:13px;height:13px}
+.fl-row.vakit .fl-dot{background:var(--lapis3);color:var(--saffron);border-color:var(--lapis3)}
+.fl-row.vakit .fl-l b{font-weight:800}
+.fl-row.aj .fl-dot{border-color:var(--lc,var(--sky))}
+.fl-row.done .fl-dot{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.fl-row.past:not(.done) .fl-l{opacity:.55}.fl-row.past.vakit:not(.done) .fl-l{opacity:.8}
+.fl-l{display:flex;flex-direction:column;min-width:0}.fl-l b{font-weight:600;font-size:var(--t-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fl-l small{color:var(--mist);font-size:var(--t-meta)}
+.fl-row.done .fl-l b{text-decoration:line-through;text-decoration-color:var(--mist)}
+.fl-now{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:8px;margin:2px 0}
+.fl-now span{font-size:var(--t-meta);font-weight:800;color:var(--saffron)}.fl-now i{height:2px;background:var(--saffron);border-radius:2px;position:relative}.fl-now i::before{content:"";position:absolute;left:8px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--saffron)}
+.fl-now small{color:var(--saffron);font-weight:700;font-size:var(--t-meta)}
+.fl-more{margin-top:6px;font-size:var(--t-meta)}
+.gsec{margin-top:4px}.gsec h3{margin:0}.ggrid{display:grid;gap:10px;margin-top:10px}
+@media (min-width:700px){.ggrid{grid-template-columns:1fr 1fr}}
+.gcard{border-radius:18px;background:var(--lapis2);border:1px solid var(--lapis3);padding:14px 16px}
+.gcard.won{border-color:color-mix(in srgb,var(--leaf) 55%,var(--lapis3))}
+.gmain{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+.gmain small{color:var(--mist);font-size:var(--t-meta)}
+.gnum{margin-top:8px}.gnum b{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums}.gnum span{color:var(--mist);font-weight:600}
+.gbar{height:8px;border-radius:4px;background:var(--lapis3);margin-top:8px;overflow:hidden}.gbar i{display:block;height:100%;border-radius:4px;background:var(--saffron)}
+.gcard.won .gbar i{background:var(--leaf)}
+.gp{margin:8px 0 0;font-size:var(--t-meta);line-height:1.45}.gp.ok{color:var(--leaf)}.gp.late{color:var(--saffron)}
+.gman{display:flex;gap:8px;margin-top:10px}.gman .btn{flex:1}
+.ghist{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.ghist span{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--lapis3);color:var(--mist)}.ghist span.ok{background:color-mix(in srgb,var(--leaf) 30%,var(--lapis3));color:var(--ink)}
+.gempty{display:block;width:100%;margin-top:10px;padding:16px;border-radius:18px;border:1px dashed var(--saffron);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.gempty b{display:block}.gempty span{display:block;color:var(--mist);font-size:var(--t-meta);margin-top:4px;line-height:1.45}
 .qstart{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;border:1px dashed var(--saffron);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.qstart .ico{width:26px;height:26px;color:var(--saffron);flex:none}.qstart b{display:block}.qstart small{display:block;color:var(--mist);font-size:var(--t-meta);margin-top:2px}
 .qhat{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--lapis2);border:1px solid var(--lapis3)}.qhat small{display:block;color:var(--mist);font-size:var(--t-meta)}.qbar{height:6px;border-radius:3px;background:var(--lapis3);margin-top:8px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--saffron);border-radius:3px}
 .hpick select{width:100%}.hgoal{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--t-meta)}.hgoal .ico{width:15px;height:15px}.hpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpre .chipb{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border-radius:12px;border:1px solid var(--lapis3);background:var(--lapis2);color:inherit;font:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}.hpre .chipb:active{border-color:var(--saffron)}.hpre .chipb small{font-weight:500;color:var(--mist);font-size:.85em}
@@ -1713,7 +1744,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='128';
+const CFG=window.SEFER_CONFIG||{}, VER='129';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1741,7 +1772,7 @@ function mergeDays(older,newer){
 function mergeState(local,remote){
   const lAt=+local.updatedAt||0, rAt=+remote.updatedAt||0, newer=rAt>=lAt?remote:local, older=newer===remote?local:remote;
   const byU=(a,b)=>{ const o={...(a||{})}; for(const [k,v] of Object.entries(b||{})) if(!o[k]||(+(v&&v.u)||0)>=(+(o[k]&&o[k].u)||0)) o[k]=v; return o; };
-  return merge({...newer, days:mergeDays(older.days,newer.days), ...mergeTasks(older,newer), yol:byU(older.yol,newer.yol), muh:byU(older.muh,newer.muh), aj:{items:byU((older.aj||{}).items,(newer.aj||{}).items), lists:((+((older.aj||{}).lu)||0)>(+((newer.aj||{}).lu)||0)?(older.aj||{}).lists:(newer.aj||{}).lists)||(older.aj||{}).lists, lu:Math.max(+((older.aj||{}).lu)||0,+((newer.aj||{}).lu)||0)}, yolSeen:Math.max(+older.yolSeen||0,+newer.yolSeen||0)||undefined, updatedAt:Math.max(lAt,rAt)});
+  return merge({...newer, days:mergeDays(older.days,newer.days), ...mergeTasks(older,newer), yol:byU(older.yol,newer.yol), muh:byU(older.muh,newer.muh), goals:byU(older.goals,newer.goals), aj:{items:byU((older.aj||{}).items,(newer.aj||{}).items), lists:((+((older.aj||{}).lu)||0)>(+((newer.aj||{}).lu)||0)?(older.aj||{}).lists:(newer.aj||{}).lists)||(older.aj||{}).lists, lu:Math.max(+((older.aj||{}).lu)||0,+((newer.aj||{}).lu)||0)}, yolSeen:Math.max(+older.yolSeen||0,+newer.yolSeen||0)||undefined, updatedAt:Math.max(lAt,rAt)});
 }
 /* görevler tek tek birleşir: her görevin son değişme zamanı (u) ve silinenlerin izi (tdel) */
 function mergeTasks(older,newer){
@@ -2151,6 +2182,94 @@ function ajQueue(today,now){
     const at=atOf(x.date,x.time)-(+x.remind||0)*60000; if(at>now&&at<now+8*864e5) out.push({at:new Date(at).toISOString(), title:x.title, body:`${x.time}${+x.remind?` · ${x.remind==='1440'?'yarın':x.remind==='60'?'1 saat sonra':x.remind+' dk sonra'}`:''}${ajList(x.list)?' · '+ajList(x.list).name:''}`, tag:`aj-${x.id}-${x.date}`}); });
   return out;
 }
+/* ================= GÜNÜN AKIŞI: vakitler, saatli görevler ve ajanda tek çizelgede ================= */
+let flowOpen=false;
+const nowHM = () => { const n=new Date(); return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); };
+function flowItems(k=dk()){
+  const v=vakitOf(k), out=[];
+  if(v){ [['sabah','Sabah','sabah'],['gunes','Güneş',null],['ogle','Öğle','ogle'],['ikindi','İkindi','ikindi'],['aksam','Akşam','aksam'],['yatsi','Yatsı','yatsi']].forEach(([key,l,nid])=>{ if(v[key]) out.push({hm:v[key],kind:'vakit',label:l,nid,done:nid?prayed(k,nid):false}); }); }
+  S.tasks.filter(t=>scheduled(t,k)).forEach(t=>{ let hm=t.remind||''; if(!hm&&t.rv&&t.rv.v&&v&&v[t.rv.v]) hm=addMin(v[t.rv.v],+t.rv.off||0);
+    if(!hm&&t.vakit&&v){ const nx=v[t.vakit]; if(nx) hm=addMin(nx,1); }
+    if(hm) out.push({hm,kind:'task',label:t.name,id:t.id,done:isDone(t,k),sub:t.vakit?vLabel(t):''}); });
+  if(typeof ajAll==='function') ajAll().filter(x=>!x.del&&x.date===k&&x.time).forEach(x=>{ const L=(aj().lists||[]).find(l=>l.id===x.list); out.push({hm:x.time,kind:'aj',label:x.title,id:x.id,done:!!x.done,col:L&&L.c,sub:L&&L.name.toLocaleLowerCase('tr')!==x.title.toLocaleLowerCase('tr')?L.name:''}); });
+  const ord={vakit:0,task:1,aj:2}; return out.sort((a,b)=>a.hm.localeCompare(b.hm)||ord[a.kind]-ord[b.kind]);
+}
+function flowCard(){
+  const L=flowItems(); if(!L.length) return '';
+  const now=nowHM(); let ni=L.findIndex(x=>x.hm>now); if(ni<0) ni=L.length;
+  const from=flowOpen?0:Math.max(0,ni-1), to=flowOpen?L.length:Math.min(L.length,ni+4), V=L.slice(from,to);
+  const row=x=>{ const past=x.hm<=now, act=x.kind==='vakit'?(x.nid?`data-act="flownmz" data-id="${x.nid}"`:''):x.kind==='task'?`data-act="flowtask" data-id="${esc(x.id)}"`:`data-act="ajed" data-id="${esc(x.id)}"`;
+    return `<button class="fl-row ${x.kind} ${past?'past':''} ${x.done?'done':''}" ${act} ${x.col?`style="--lc:${x.col}"`:''} ${x.kind==='vakit'&&!x.nid?'disabled':''}>
+      <span class="fl-t">${x.hm}</span><span class="fl-dot">${x.done?ico('check'):x.kind==='vakit'?ico('huzur'):''}</span>
+      <span class="fl-l"><b>${esc(x.label)}${x.kind==='vakit'&&x.nid?' namazı':''}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span></button>`; };
+  let html='', put=false; V.forEach((x,i)=>{ if(!put&&from+i===ni){ html+=`<div class="fl-now"><span>${now}</span><i></i><small>Şimdi</small></div>`; put=true; } html+=row(x); });
+  if(!put&&ni>=from&&ni<=to) html+=`<div class="fl-now"><span>${now}</span><i></i><small>Şimdi</small></div>`;
+  const more=L.length-V.length;
+  return `<div class="panel flow"><div class="between"><h3>Günün akışı</h3><small class="muted">${L.filter(x=>x.kind!=='vakit'&&!x.done).length} saatli iş</small></div>
+    <div class="fl-list">${html}</div>${more>0||flowOpen?`<button class="linkb fl-more" data-act="flowmore">${flowOpen?'Daha az göster':`Tüm günü göster (${more} daha)`}</button>`:''}</div>`;
+}
+
+/* ================= HEDEFLER: aylık ve yıllık, ilerleme kayıtlardan kendiliğinden ================= */
+const GOAL_M=[
+  ['kitap','Kitap bitirmek','kitap'],['sayfa','Kitap sayfası okumak','sayfa'],['hatim','Hatim indirmek','hatim'],['kuran',"Kur'an sayfası okumak",'sayfa'],
+  ['gorev','Bir görevi yapmak','gün'],['zincir','Zinciri tam tutmak','gün'],['manuel','Kendim sayacağım','kez']];
+const goals = () => Object.values(S.goals||{}).filter(g=>!g.del);
+const gPer = (g,k=dk()) => g.per==='yil'?k.slice(0,4):k.slice(0,7);
+function gRange(g,key){ if(g.per==='yil') return [key+'-01-01',key+'-12-31']; const [y,m]=key.split('-').map(Number), last=new Date(y,m,0).getDate(); return [key+'-01',`${key}-${String(last).padStart(2,'0')}`]; }
+const inR = (k,a,b) => k&&k>=a&&k<=b;
+function gValue(g,key){
+  const [a,b0]=gRange(g,key), b=b0<dk()?b0:dk(); let v=0;
+  const days=f=>{ for(let k=a;k<=b;k=addDays(k,1)) f(k); };
+  const histOf=q=>S.tasks.filter(q).reduce((n,t)=>n+(t.hist||[]).filter(h=>inR(h.end,a,b0)).length,0);
+  if(g.m==='hatim') v=histOf(t=>t.quran);
+  else if(g.m==='kitap') v=histOf(t=>!t.quran&&!isQuranRead(t));
+  else if(g.m==='sayfa'){ const T=S.tasks.filter(t=>!t.quran&&!isQuranRead(t)&&(t.type==='pages'||t.type==='hatim'||t.type==='books')); days(k=>T.forEach(t=>{ v+= t.type==='books' ? (k<(t.multiSince||'')?pagesOn(t,k):0) : pagesOn(t,k); })); }
+  else if(g.m==='kuran'){ const T=S.tasks.filter(t=>isQuranRead(t)||(t.type==='hatim'&&t.quran)); days(k=>T.forEach(t=>{ v+=pagesOn(t,k); })); }
+  else if(g.m==='gorev'){ const t=S.tasks.find(x=>x.id===g.task); if(t) days(k=>{ if(isDone(t,k)) v++; }); }
+  else if(g.m==='zincir') days(k=>{ if(dayState(k)==='full') v++; });
+  else if(g.m==='manuel') v=+((g.cnt||{})[key])||0;
+  return v;
+}
+const gUnit = g => g.m==='manuel'?(g.unit||'kez'):(GOAL_M.find(x=>x[0]===g.m)||[])[2]||'';
+const gPerLabel = (g,key) => g.per==='yil'?key:`${['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'][+key.slice(5)-1]} ${key.slice(0,4)}`;
+function gPace(g,key,v){ const [a,b]=gRange(g,key), all=daysBetween0(a,b)+1, gone=Math.min(all,daysBetween0(a,dk())+1), want=g.target*gone/all, left=all-gone;
+  if(v>=g.target) return {ok:true,txt:'Hedefe ulaştın, maşallah.'};
+  const need=g.target-v, per=left>0?need/left:need;
+  return {ok:v>=Math.floor(want), txt: v>=Math.floor(want) ? `Yolundasın. Kalan ${left} günde ${need} ${gUnit(g)}.` : `Biraz geridesin: ${Math.ceil(want)-v} ${gUnit(g)} açık. ${left?`Kalan ${left} günde ${per<1?'birkaç günde bir':`günde ${Math.ceil(per)}`} ${gUnit(g)} yeter.`:''}`}; }
+function goalCard(g){
+  const key=gPer(g), v=gValue(g,key), pct=Math.min(100,Math.round(v/Math.max(1,g.target)*100)), P=gPace(g,key,v);
+  const hist=[]; for(let i=5;i>=1;i--){ const d=kDate(dk()); if(g.per==='yil') d.setFullYear(d.getFullYear()-i); else d.setMonth(d.getMonth()-i,1); const k2=gPer(g,dk(d)); if(g.since&&gRange(g,k2)[1]<g.since) continue; hist.push([k2,gValue(g,k2)>=g.target]); }
+  return `<div class="gcard ${pct>=100?'won':''}"><button class="gmain" data-act="goaled" data-id="${esc(g.id)}"><div class="between"><b>${esc(g.title)}</b><small>${gPerLabel(g,key)}</small></div>
+    <div class="gnum"><b>${v.toLocaleString('tr-TR')}</b><span> / ${(+g.target).toLocaleString('tr-TR')} ${esc(gUnit(g))}</span></div>
+    <div class="gbar"><i style="width:${pct}%"></i></div><p class="gp ${P.ok?'ok':'late'}">${P.txt}</p></button>
+    ${g.m==='manuel'?`<div class="gman"><button class="btn ghost" data-act="goalc" data-id="${esc(g.id)}|-1" aria-label="Bir azalt">−</button><button class="btn turq" data-act="goalc" data-id="${esc(g.id)}|1">+1 ${esc(gUnit(g))}</button></div>`:''}
+    ${hist.length?`<div class="ghist" aria-label="Önceki dönemler">${hist.map(([k2,ok])=>`<span class="${ok?'ok':''}" title="${gPerLabel(g,k2)}: ${ok?'ulaşıldı':'ulaşılmadı'}">${g.per==='yil'?k2:gPerLabel(g,k2).slice(0,3)}</span>`).join('')}</div>`:''}</div>`;
+}
+function goalsSec(){
+  const G=goals(); const ord=g=>g.per==='ay'?0:1;
+  return `<div class="gsec"><div class="between"><h3>Hedefler</h3><button class="linkb" data-act="goaled" data-id="">${ico('plus')} Hedef ekle</button></div>
+    ${G.length?`<div class="ggrid">${G.sort((a,b)=>ord(a)-ord(b)).map(goalCard).join('')}</div>`:`<button class="gempty" data-act="goaled" data-id=""><b>Bu ay ya da bu yıl için bir hedef koy</b><span>Örneğin bu ay 4 kitap, bu yıl 3 hatim. İlerleme kayıtlarından kendiliğinden hesaplanır.</span></button>`}</div>`;
+}
+function openGoal(id){
+  const g=(S.goals||{})[id]||{per:'ay',m:'kitap',target:4,title:''};
+  const opts=GOAL_M.map(([m,l])=>`<option value="${m}" ${g.m===m?'selected':''}>${l}</option>`).join('');
+  modal(`<h3>${id?'Hedefi düzenle':'Yeni hedef'}</h3><div class="form">
+    <div><span class="lab">Dönem</span>${seg(g.per,[['ay','Her ay'],['yil','Her yıl']],'goalper')}</div>
+    <label><span class="lab">Ne yapmak istiyorsun?</span><select id="gl_m">${opts}</select></label>
+    <label id="gl_tw" ${g.m==='gorev'?'':'hidden'}><span class="lab">Hangi görev?</span><select id="gl_t">${S.tasks.filter(t=>!t.parent&&!t.under).map(t=>`<option value="${esc(t.id)}" ${g.task===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
+    <div class="g2"><label><span class="lab">Hedef sayı</span><input id="gl_n" type="number" inputmode="numeric" min="1" value="${esc(g.target||'')}"></label>
+      <label id="gl_uw" ${g.m==='manuel'?'':'hidden'}><span class="lab">Birim</span><input id="gl_u" value="${esc(g.unit||'kez')}" placeholder="kez, cüz, ders…"></label></div>
+    <label><span class="lab">Başlık (boş bırakırsan kendiliğinden yazılır)</span><input id="gl_title" value="${esc(g.title||'')}" placeholder="Örneğin Ayda 4 kitap"></label>
+    <p class="heta" id="gl_info"></p>
+    <button class="btn turq" data-act="goalsave" data-id="${esc(id||'')}">Kaydet</button>
+    ${id?`<button class="btn ghost" data-act="goaldel" data-id="${esc(id)}">Hedefi sil</button>`:''}</div>`);
+  window._glPer=g.per;
+  const upd=()=>{ const m=$('gl_m').value; $('gl_tw').hidden=m!=='gorev'; $('gl_uw').hidden=m!=='manuel'; const t=goalDraft(); $('gl_info').innerHTML=t.target?`${gPerLabel(t,gPer(t))}: şu ana kadar <b>${gValue(t,gPer(t))}</b> ${esc(gUnit(t))}.`:''; };
+  ['gl_m','gl_t','gl_n','gl_u'].forEach(i=>$(i).addEventListener('input',upd)); $('gl_m').addEventListener('change',upd); upd();
+}
+function goalDraft(){ const m=$('gl_m').value, t={per:window._glPer||'ay',m,target:Math.max(1,Math.round(+$('gl_n').value||0)),task:m==='gorev'?$('gl_t').value:undefined,unit:m==='manuel'?($('gl_u').value.trim()||'kez'):undefined};
+  const tn=m==='gorev'?(S.tasks.find(x=>x.id===t.task)||{}).name:''; const lbl={kitap:'kitap',sayfa:'sayfa kitap',hatim:'hatim',kuran:"sayfa Kur'an",gorev:`gün ${tn||'görev'}`,zincir:'gün tam zincir',manuel:t.unit};
+  t.auto=`${t.per==='yil'?'Yılda':'Ayda'} ${t.target} ${lbl[m]}`; return t; }
 /* ================= NAMAZ VAKİTLERİ ================= */
 const VAKIT=[['imsak','İmsak','Fajr'],['sabah','Sabah','Sabah'],['gunes','Güneş','Sunrise'],['ogle','Öğle','Dhuhr'],['ikindi','İkindi','Asr'],['aksam','Akşam','Maghrib'],['yatsi','Yatsı','Isha']];
 let VK={}; try{ VK=JSON.parse(localStorage.getItem('sefer-vakit'))||{}; }catch(e){ VK={}; }
@@ -2759,7 +2878,7 @@ function vBugun(){
   const ex=excuseBox(), left2=excuseLeft(), barP=need?Math.min(100,n/need*100):100;
   const exToday=excused(k);
   return `<div class="cols v-bugun"><div class="a-hero">
-    ${S.tasks.some(t=>!t.parent)?todayCard():''}${ajCard()}${focusNow()?`<button class="focuscard" data-act="wsum" data-id="${addDays(wkStart(dk()),-7)}"><small>Bu haftanın odağı</small><b>${esc(focusNow())}</b></button>`:''}${nmzCard(vnow)}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
+    ${S.tasks.some(t=>!t.parent)?todayCard():''}${ajCard()}${focusNow()?`<button class="focuscard" data-act="wsum" data-id="${addDays(wkStart(dk()),-7)}"><small>Bu haftanın odağı</small><b>${esc(focusNow())}</b></button>`:''}${nmzCard(vnow)}${flowCard()}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
     ${gV}${gD}${gG}${gS}
     ${!gV&&!gD&&!gG&&!gS&&T.length&&T.every(t=>isDone(t,k))?allDoneCard():''}${!S.tasks.filter(t=>!t.parent).length?emptyCard():''}
     ${W.length?`<div class="group"><div class="ghead"><h3>Bu hafta</h3><small>${W.filter(t=>weekMet(t,wkStart(k))).length} / ${W.length} hedef tamam</small></div>${W.map(t=>taskRow(t)).join('')}</div>`:''}
@@ -2813,7 +2932,7 @@ function vTakip(){
       <div class="d7">${dots7(t)}</div>${t.type==='pages'||t.type==='hatim'?readLog(t):''}</div>`; }).join('');
   const ch=chainNow(), best=chainBest();
   return `<header class="phead"><h1>İstatistik</h1><p>Görevlerinin ${chainPct()===100?'hepsini':'en az %'+chainPct()+({50:"'sini",75:"'ini",90:"'ını"}[chainPct()]||"'ini")} yaptığın her gün zincire bir halka eklenir.</p></header>
-    <div class="tk-grid"><div class="tk-top">${seriCard()}${yolCard()}
+    <div class="tk-grid"><div class="tk-top">${seriCard()}${goalsSec()}${yolCard()}
     ${vCal()}</div><div class="tk-r">
     ${readChart()}
  ${S.tasks.some(t=>t.type==='hatim'||(t.type==='pages'&&hasBook(t)))?`<div class="hsec"><h3>Hatim ve kitaplar</h3><div class="hgrid">${S.tasks.filter(t=>!t.parent&&(t.type==='hatim'||t.type==='books'||(t.type==='pages'&&hasBook(t)))).map(t=>t.type==='books'?booksGroup(t):t.quran||hasBook(t)?hatimCard(t):`<button class="hcard hempty" data-act="bedit" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><span>Okuduğun kitabı, sayfa sayısını ve bitirme hedefini gir.</span></button>`).join('')}</div></div>`:''}
@@ -3155,6 +3274,15 @@ const ACT={
   bfinish:id=>{ const t=S.tasks.find(x=>x.id===id); if(!t||!hasBook(t)) return; if(!confirmTwice('bfin'+id)) return toast(`${t.proj||'Kitap'} bitti olarak işaretlensin mi? Onaylamak için tekrar dokun.`);
     const pid=t.parent; const fin=finishBook(t); if(pid) tidyKids(); save(); closeModal(); render(); toast(`${fin} bitti olarak kaydedildi${pid?' ve listeden çıktı':''}.`); },
   bdel:id=>{ const t=S.tasks.find(x=>x.id===id); if(t.siBook){ siCall('unlink',t.siBook); delete t.siBook; } Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''}); save(); closeModal(); render(); toast('Kitap kaldırıldı. Günlük sayfa hedefin aynen duruyor.'); },
+  flowmore:()=>{ flowOpen=!flowOpen; render(); },
+  flownmz:id=>markPrayed(id),
+  flowtask:id=>toggleTask(id),
+  goaled:id=>openGoal(id),
+  goalper:v=>{ window._glPer=v; document.querySelectorAll('#sheet [data-act="goalper"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); const e=$('gl_m'); if(e) e.dispatchEvent(new Event('input')); },
+  goalsave:id=>{ const t=goalDraft(); if(!+$('gl_n').value) return toast('Hedef sayıyı yaz.'); S.goals=S.goals||{}; const nid=id||'g'+Date.now().toString(36), old=S.goals[nid]||{};
+    S.goals[nid]={...old,id:nid,per:t.per,m:t.m,target:t.target,task:t.task,unit:t.unit,title:$('gl_title').value.trim()||t.auto,since:old.since||dk(),cnt:old.cnt||{},u:Date.now()}; save(); closeModal(); render(); toast(id?'Hedef güncellendi.':'Hedef eklendi.'); },
+  goaldel:id=>{ const g=(S.goals||{})[id]; if(!g) return; g.del=true; g.u=Date.now(); save(); closeModal(); render(); toast('Hedef silindi.',{label:'Geri al',fn:()=>{ delete g.del; g.u=Date.now(); save(); render(); }}); },
+  goalc:v=>{ const [id,d]=v.split('|'), g=(S.goals||{})[id]; if(!g) return; const key=gPer(g); g.cnt=g.cnt||{}; g.cnt[key]=Math.max(0,(+g.cnt[key]||0)+(+d)); g.u=Date.now(); vib(8); save(); render(); },
   qhp:d=>{ const el=$('qhn'); el.value=Math.max(1,(+el.value||0)+(+d)); },
   qhsave:id=>{ const n=Math.round(+$('qhn').value||0); if(n<1) return toast('Kaç sayfa okuduğunu yaz.'); savePages(id,n); },
   qhstart:qid=>{ if(S.tasks.some(x=>x.type==='hatim'&&x.quran)) return; const i=S.tasks.findIndex(x=>x.id===qid), nid=S.tasks.some(x=>x.id==='hatim')?'hatim'+Date.now():'hatim';
