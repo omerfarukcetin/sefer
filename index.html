@@ -1700,7 +1700,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='125';
+const CFG=window.SEFER_CONFIG||{}, VER='126';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -3262,7 +3262,9 @@ document.addEventListener('click',e=>{
   const [an,extra]=b.dataset.act.split(':'); const f=ACT[an]||(typeof DIL_ACT!=='undefined'&&DIL_ACT[an]); if(f) f(extra!==undefined?extra+':'+b.dataset.id:b.dataset.id,b);
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
-let noteT; document.addEventListener('input',e=>{ const el=e.target;
+let noteT, nameT; document.addEventListener('input',e=>{ const el=e.target;
+  if(el.dataset&&(el.dataset.f==='name'||el.dataset.f==='proj')&&el.dataset.id){ // yazarken kaydet: sayfa kaydırılarak kapatılsa da ad kaybolmaz
+    clearTimeout(nameT); nameT=setTimeout(()=>{ const t=S.tasks.find(x=>x.id===el.dataset.id), v=el.value.trim(); if(!t||!v||t[el.dataset.f]===v) return; t[el.dataset.f]=v; save(); render(); },350); return; }
   if(el.id==='sr_q'){ const q=el.value.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').trim(), sel=$('sr_s'); let first=null;
     [...sel.options].forEach((o,i)=>{ const hay=(i+1)+' '+o.value.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f'’]/g,''); const ok=!q||hay.includes(q)||String(i+1)===q; o.hidden=!ok; if(ok&&!first) first=o; }); if(first) sel.value=first.value; return; } if(el.dataset&&el.dataset.f==='note'){ clearTimeout(noteT); noteT=setTimeout(()=>{ rec(el.dataset.id).note=el.value; save(); },400); } });
 document.addEventListener('toggle',e=>{ if(e.target&&e.target.id==='fold') foldOpen=e.target.open; if(e.target&&e.target.id==='yfold') yfoldOpen=e.target.open; },true);
@@ -3306,6 +3308,7 @@ document.addEventListener('change',e=>{
   else if(f==='total'){ t.total=Math.max(1,Math.round(+el.value||604)); }
   else if(f==='curpage'){ const h=hProg(t), want=Math.max(0,Math.min(+t.total||604,Math.round(+el.value||0))); t.start=(+t.start||0)+(want-h.cur); save(); render(); return editTask(t.id); }
   else if(f==='quran'){ t.quran=el.checked; if(t.quran){ t.total=604; } save(); render(); return editTask(t.id); }
+  else if(f==='name'||f==='proj'){ const v=el.value.trim(); if(!v){ el.value=t[f]||''; return; } t[f]=v; }
   else t[f]=el.value;
   save(); render();
 });
