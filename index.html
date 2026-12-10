@@ -869,6 +869,7 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
 .focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
 .hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
+.hpick select{width:100%}.hpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpre .chipb{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border-radius:12px;border:1px solid var(--lapis3);background:var(--lapis2);color:inherit;font:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}.hpre .chipb:active{border-color:var(--saffron)}.hpre .chipb small{font-weight:500;color:var(--mist);font-size:.85em}
 .hgroup{border-radius:18px;background:var(--lapis2);border:1px solid var(--lapis3);padding:14px 16px}
 .hg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .hg-chev{color:var(--mist);font-size:1.4rem;transition:transform .15s}.hgroup.open .hg-chev{transform:rotate(90deg)}
@@ -1699,7 +1700,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='123';
+const CFG=window.SEFER_CONFIG||{}, VER='124';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2551,7 +2552,7 @@ function convMulti(){ if(S.multiConv) return; S.multiConv=true;
 function finishBook(t){ const h=hProg(t); siFinish(t,h); (t.hist=t.hist||[]).push({name:t.proj||'',start:t.projStart||'',end:dk(),pages:h.total,id:t.id,st:+t.start||0,due:t.due||'',...(t.siBook?{siBook:t.siBook}:{})}); delete t.siBook; const fin=t.proj; Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''}); return fin||'Kitap'; }
 function planText(t){
   const p=planOf(t), h=hProg(t); if(!p||h.left<=0) return '';
-  if(p.mode==='due'){ const ok=h.pace>=p.daily; return `Hedef: <b>${fmtDate(p.due)}</b>. Bunun için günde <b>${p.daily}</b> sayfa okuman gerekiyor${h.pace?`, şu anki hızın günde ${fmt1(h.pace)} sayfa. ${ok?'Hedefe yetişiyorsun.':'Biraz hızlanman gerekiyor.'}`:'.'}`; }
+  if(p.mode==='due'){ const ok=h.pace>=p.daily; return `Hedef: <b>${dueText(t)}</b>. Bunun için günde <b>${p.daily}</b> sayfa okuman gerekiyor${h.pace?`, şu anki hızın günde ${fmt1(h.pace)} sayfa. ${ok?'Hedefe yetişiyorsun.':'Biraz hızlanman gerekiyor.'}`:'.'}`; }
   return `Günde <b>${p.daily}</b> sayfa okursan <b>${fmtDate(p.due)}</b> tarihinde bitirirsin.`;
 }
 function openBook(id){
@@ -2562,7 +2563,9 @@ function openBook(id){
       <div class="g2"><label><span class="lab">Toplam sayfa</span><input id="bk_t" type="number" inputmode="numeric" min="1" value="${t.quran?604:(+t.total||'')}" ${t.quran?'disabled':''}></label>
         <label><span class="lab">Şu an kaldığın sayfa</span><input id="bk_c" type="number" inputmode="numeric" min="0" value="${h?h.cur:0}"></label></div>
       <div><span class="lab">Hedef</span>${seg(t.due||!(+t.goal)?'due':'daily',[['due','Bitiş tarihi'],['daily','Günlük sayfa']],'bkmode')}</div>
-      <div id="bk_due" ${t.due||!(+t.goal)?'':'hidden'}><label><span class="lab">Ne zamana kadar bitirmek istiyorsun?</span><input id="bk_d" type="date" min="${dk()}" value="${esc(t.due||'')}"></label></div>
+      <div id="bk_due" ${t.due||!(+t.goal)?'':'hidden'}>${hParts(new Date())?`<div style="margin-bottom:8px">${seg(t.dueCal==='h'?'h':'m',[['m','Miladi takvim'],['h','Hicrî takvim']],'bkcal')}</div>`:''}
+        <div id="bk_dm" ${t.dueCal==='h'?'hidden':''}><label><span class="lab">Ne zamana kadar bitirmek istiyorsun?</span><input id="bk_d" type="date" min="${dk()}" value="${esc(t.due||'')}"></label></div>
+        <div id="bk_dh" ${t.dueCal==='h'?'':'hidden'}>${hijriPick(t)}</div></div>
       <div id="bk_day" ${t.due||!(+t.goal)?'hidden':''}><label><span class="lab">Günde kaç sayfa?</span><input id="bk_g" type="number" inputmode="numeric" min="1" value="${esc(+t.goal||'')}"></label></div>
       <p class="heta" id="bk_info"></p>
       <button class="btn turq" data-act="bsave" data-id="${esc(id)}">Kaydet</button>
@@ -2570,8 +2573,24 @@ function openBook(id){
       ${t.type==='pages'&&hasBook(t)?`<button class="btn ghost" data-act="bdel" data-id="${esc(id)}">Kitabı kaldır, sadece sayfa say</button>`:''}
       ${!t.parent&&t.type!=='pages'&&!t.quran&&hasBook(t)?`<button class="btn ghost" data-act="bdel" data-id="${esc(id)}">Kitabı görevden kaldır</button>`:''}
       ${t.parent&&hasBook(t)?`<button class="btn ghost" data-act="kiddel" data-id="${esc(id)}">Bu kitabı listeden çıkar</button>`:''}</div>`);
-  ['bk_t','bk_c','bk_d','bk_g'].forEach(i=>{ const el=$(i); if(el) el.addEventListener('input',bookInfo); }); bookInfo();
+  ['bk_t','bk_c','bk_d','bk_g'].forEach(i=>{ const el=$(i); if(el) el.addEventListener('input',bookInfo); }); ['bk_hd','bk_hm','bk_hy'].forEach(i=>{ const el=$(i); if(el) el.addEventListener('change',()=>{ window._bkPre=null; hijriSync(); }); }); window._bkPre=null;
+  if(t.dueCal==='h') hijriSync(); else bookInfo();
   if(!t.quran) siPicker(t);
+}
+function hijriPick(t){
+  const now=hParts(kDate(dk())); if(!now) return ''; const cur=t.due?hParts(kDate(t.due)):null, sel=cur||{y:now.y,m:9,d:27};
+  return `<span class="lab">Ne zamana kadar bitirmek istiyorsun?</span><div class="g3 hpick">
+      <select id="bk_hd" aria-label="Gün">${Array.from({length:30},(_,i)=>`<option value="${i+1}" ${sel.d===i+1?'selected':''}>${i+1}</option>`).join('')}</select>
+      <select id="bk_hm" aria-label="Ay">${HMONTHS.map((n,i)=>`<option value="${i+1}" ${sel.m===i+1?'selected':''}>${n}</option>`).join('')}</select>
+      <select id="bk_hy" aria-label="Yıl">${[0,1,2,3].map(i=>`<option value="${now.y+i}" ${sel.y===now.y+i?'selected':''}>${now.y+i}</option>`).join('')}</select></div>
+    <div class="hpre">${HPRESETS.map(([l,m,d,off])=>{ const k=hPresetDate(m,d,off); return k?`<button class="chipb" data-act="bkhp" data-id="${k}" data-l="${l}">${l}<small>${kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'})}</small></button>`:''; }).join('')}</div>
+    <p class="muted" id="bk_hg" style="font-size:var(--t-meta);margin-top:6px"></p>`;
+}
+function hijriSync(){ // hicrî seçim → miladi tarih kutusu
+  if(!$('bk_hd')) return; const y=+$('bk_hy').value, m=+$('bk_hm').value, d=+$('bk_hd').value, g=hToG(y,m,d), out=$('bk_hg');
+  if(!g){ $('bk_d').value=''; out.textContent='Bu tarih geçmişte kalıyor, ileri bir tarih seç.'; }
+  else { $('bk_d').value=g; const h=hParts(kDate(g)); out.innerHTML=`Miladi: <b>${fmtDate(g)}</b>${h&&h.d!==d?` (bu yıl ${HMONTHS[m-1]} ${h.d} gün çekiyor)`:''}`; }
+  bookInfo();
 }
 function bookInfo(){
   const tot=+($('bk_t')||{}).value||0, cur=+($('bk_c')||{}).value||0, left=Math.max(0,tot-cur)+(window._bkT?todayPages(window._bkT):0), dueMode=!$('bk_due').hidden, info=$('bk_info'); if(!info) return;
@@ -2589,7 +2608,8 @@ function saveBook(id){
   if($('bk_sel')){ const nb=$('bk_sel').value; if(t.siBook&&t.siBook!==nb) siCall('unlink',t.siBook); if(nb) t.siBook=nb; else delete t.siBook; }
   if(newBook || !t.projStart){ t.projStart = dk(); t.start = cur - todayPages(t); }
   else { const h=hProg(t); t.start=(+t.start||0)+(cur-h.raw); }
-  if(dueMode){ t.due=d; if(t.type!=='pages') t.goal=0; } else { t.due=''; t.goal=g; }
+  const hic=dueMode&&$('bk_dh')&&!$('bk_dh').hidden;
+  if(dueMode){ t.due=d; if(t.type!=='pages') t.goal=0; if(hic){ t.dueCal='h'; t.dueH=window._bkPre&&window._bkPre.k===d?`${window._bkPre.l}, ${hLabel(d)}`:hLabel(d); } else { delete t.dueCal; delete t.dueH; } } else { t.due=''; t.goal=g; delete t.dueCal; delete t.dueH; }
   if(t.parent){ t.goal=0; if(!dueMode) t.due=''; S.tasks.find(x=>x.id===t.parent).kids=[...new Set([...(S.tasks.find(x=>x.id===t.parent).kids||[]),t.id])]; save(); render(); return openBooks(t.parent); }
   save(); closeModal(); render(); toast('Kaydedildi.');
 }
@@ -2632,6 +2652,19 @@ function hijri(d=new Date()){ // gün, ay ve yılı sayı olarak alıp ay adın�
     if(!/islamic/.test(f.resolvedOptions().calendar)) return ''; const p={}; f.formatToParts(d).forEach(x=>p[x.type]=x.value);
     const y=parseInt(p.year), m=parseInt(p.month), dd=parseInt(p.day);
     return y>1300&&y<1700&&m>=1&&m<=12&&dd>=1&&dd<=30 ? `${dd} ${HMONTHS[m-1]} ${y}` : ''; }catch(e){ return ''; } }
+/* Hicrî tarih: miladi günün hicrî karşılığı ve hicrî tarihin miladi günü (Ümmü'l-Kurâ takvimi) */
+let HF; function hParts(d){ try{ const f=HF||(HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'})); if(!/islamic/.test(f.resolvedOptions().calendar)) return null;
+  const p={}; f.formatToParts(d).forEach(x=>p[x.type]=x.value); const y=parseInt(p.year), m=parseInt(p.month), dd=parseInt(p.day); return y>1300&&y<1700?{y,m,d:dd}:null; }catch(e){ return null; } }
+function hToG(y,m,d){ // bugünden ileriye bakar; ay 29 çekiyorsa 30 yerine ayın son günü
+  const start=kDate(dk()); let last=null;
+  for(let i=0;i<1500;i++){ const g=new Date(start); g.setDate(start.getDate()+i); const h=hParts(g); if(!h) return '';
+    if(h.y===y&&h.m===m){ if(h.d===d) return dk(g); last=dk(g); } else if(last) return last; if(h.y>y) break; }
+  return last||''; }
+const hLabel = k => { const h=hParts(kDate(k)); return h?`${h.d} ${HMONTHS[h.m-1]} ${h.y}`:''; };
+/** Hedef tarihi: hicrî seçildiyse hicrî adıyla, yanında miladi */
+const dueText = t => t.dueCal==='h'&&t.due ? `${t.dueH||hLabel(t.due)} (${fmtDate(t.due)})` : fmtDate(t.due);
+const HPRESETS=[['Ramazan başı',9,1,0],['Kadir Gecesi',9,27,-1],['Ramazan Bayramı',10,1,-1],['Kurban Bayramı',12,10,-1],['Mevlid Kandili',3,12,-1]];
+function hPresetDate(m,d,off){ const now=hParts(kDate(dk())); if(!now) return ''; for(const y of [now.y,now.y+1]){ const g=hToG(y,m,d); if(g){ const k=addDays(g,off); if(k>=dk()) return k; } } return ''; }
 function vHeader(){
   const T=todays(), d=T.filter(t=>isDone(t,dk())).length, TC=T.filter(inChain), dc=TC.filter(t=>isDone(t,dk())).length, need=chainNeed(TC.length), linked=TC.length&&dc>=need, warn=excuseBox().includes('warn');
   const glowNow = linked&&wasLinked===false; setTimeout(()=>{ wasLinked=!!linked; },0); if(wasLinked===null) wasLinked=!!linked;
@@ -2809,7 +2842,7 @@ function seg(cur,items,act){ return `<div class="seg" role="tablist">${items.map
 function dayTxt(t){ const d=t.days||ALL; if(d.length===7) return 'Her gün'; if(d.join()==='0,1,2,3,4') return 'Hafta içi'; if(d.join()==='5,6') return 'Hafta sonu'; return d.map(i=>WD[i]).join(', '); }
 const vLabel = t => t.vakit ? (NAMAZ.find(x=>x[0]===t.vakit)||[])[1] : '';
 function taskSummary(t){ const g=+t.goal||0;
-  const how = t.type==='hatim'?(t.quran||hasBook(t)?`${t.proj||'Takip'}, sayfa ${hProg(t).cur} / ${hProg(t).total}${t.due?`, hedef ${fmtDate(t.due)}`:''}`:'Kitap girilmedi'): t.type==='count'?`Sayaçla, ${g} kez`: t.type==='timer'?`${g} dakika`: t.type==='pages'?(hasBook(t)?`${esc(t.proj)}, sayfa ${hProg(t).cur} / ${hProg(t).total}`:g?`Günde ${g} sayfa`:'Sayfa sayısıyla'):'Tek dokunuş';
+  const how = t.type==='hatim'?(t.quran||hasBook(t)?`${t.proj||'Takip'}, sayfa ${hProg(t).cur} / ${hProg(t).total}${t.due?`, hedef ${dueText(t)}`:''}`:'Kitap girilmedi'): t.type==='count'?`Sayaçla, ${g} kez`: t.type==='timer'?`${g} dakika`: t.type==='pages'?(hasBook(t)?`${esc(t.proj)}, sayfa ${hProg(t).cur} / ${hProg(t).total}`:g?`Günde ${g} sayfa`:'Sayfa sayısıyla'):'Tek dokunuş';
   return `${t.vakit?vLabel(t)+', ':''}${isWeekly(t)?`Haftada ${+t.perWeek||3} kez`:dayTxt(t)}, ${how}${t.remind?`, ${t.remind}`:''}${t.rv&&t.rv.v?`, ${rvTxt(t)}`:''}`; }
 function editTask(id){
   const t=S.tasks.find(x=>x.id===id); if(!t) return; const i=S.tasks.indexOf(t), dd=t.days||ALL;
@@ -3107,6 +3140,8 @@ const ACT={
   bfinish:id=>{ const t=S.tasks.find(x=>x.id===id); if(!t||!hasBook(t)) return; if(!confirmTwice('bfin'+id)) return toast(`${t.proj||'Kitap'} bitti olarak işaretlensin mi? Onaylamak için tekrar dokun.`);
     const pid=t.parent; const fin=finishBook(t); if(pid) tidyKids(); save(); closeModal(); render(); toast(`${fin} bitti olarak kaydedildi${pid?' ve listeden çıktı':''}.`); },
   bdel:id=>{ const t=S.tasks.find(x=>x.id===id); if(t.siBook){ siCall('unlink',t.siBook); delete t.siBook; } Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''}); save(); closeModal(); render(); toast('Kitap kaldırıldı. Günlük sayfa hedefin aynen duruyor.'); },
+  bkcal:v=>{ $('bk_dm').hidden=v==='h'; $('bk_dh').hidden=v!=='h'; document.querySelectorAll('#sheet [data-act="bkcal"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); if(v==='h') hijriSync(); else bookInfo(); },
+  bkhp:k=>{ const h=hParts(kDate(k)); if(!h) return; $('bk_hd').value=h.d; $('bk_hm').value=h.m; $('bk_hy').value=h.y; hijriSync(); const b=document.querySelector(`#sheet [data-act="bkhp"][data-id="${k}"]`); window._bkPre=b?{k,l:b.dataset.l}:null; },
   bkmode:v=>{ const due=v==='due'; $('bk_due').hidden=!due; $('bk_day').hidden=due; document.querySelectorAll('#sheet [data-act="bkmode"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); bookInfo(); },
   pon:()=>enablePush(), poff:()=>disablePush(),
   ptest:async()=>{ const ok=await testPush({title:'Sefer',body:'Bildirimler çalışıyor.',tag:'deneme'}); toast(ok?'Deneme bildirimi birkaç saniye içinde gelecek.':'Gönderilemedi. Girişini ve kurulumu kontrol et.'); },
