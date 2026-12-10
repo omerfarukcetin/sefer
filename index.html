@@ -869,7 +869,7 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
 .focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
 .hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
-.hpick select{width:100%}.hpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpre .chipb{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border-radius:12px;border:1px solid var(--lapis3);background:var(--lapis2);color:inherit;font:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}.hpre .chipb:active{border-color:var(--saffron)}.hpre .chipb small{font-weight:500;color:var(--mist);font-size:.85em}
+.hpick select{width:100%}.hgoal{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--t-meta)}.hgoal .ico{width:15px;height:15px}.hpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpre .chipb{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border-radius:12px;border:1px solid var(--lapis3);background:var(--lapis2);color:inherit;font:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}.hpre .chipb:active{border-color:var(--saffron)}.hpre .chipb small{font-weight:500;color:var(--mist);font-size:.85em}
 .hgroup{border-radius:18px;background:var(--lapis2);border:1px solid var(--lapis3);padding:14px 16px}
 .hg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .hg-chev{color:var(--mist);font-size:1.4rem;transition:transform .15s}.hgroup.open .hg-chev{transform:rotate(90deg)}
@@ -1700,7 +1700,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='124';
+const CFG=window.SEFER_CONFIG||{}, VER='125';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2424,7 +2424,7 @@ function hatimCard(t,compact){
   const h=hProg(t), n=(t.hist||[]).length;
   return `<div class="hcard"><div class="between"><span class="hname"><span class="medal sm hmed" style="--c:${t.quran?'var(--saffron)':'var(--sky)'}">${ico(icoFor(t))}</span><span><b>${esc(t.name)}</b><small>${esc(t.proj||'')}</small>${t.projStart&&t.projStart<=dk()?`<small class="hsince">${daysBetween0(t.projStart,dk())+1}. gün · başlangıç ${kDate(t.projStart).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</small>`:''}</span></span></div>
     <div class="hrow2">${ring(h.pct,t.quran?'var(--saffron)':'var(--sky)')}<div class="htiles"><div><small>${t.quran?'Kaldığın sayfa':'Kaldığın yer'}</small><b>${h.cur}<span> / ${h.total}</span></b></div>${h.juz?`<div><small>Cüz</small><b>${h.juz}<span> / 30</span></b></div>`:`<div><small>Kalan</small><b>${h.left}<span> sayfa</span></b></div>`}</div></div>
-    <p class="heta">${planText(t)||etaText(h)}</p>${planText(t)&&h.pace?`<p class="muted" style="font-size:var(--t-meta);margin-top:4px">${etaText(h).replace(/<\/?b>/g,'')}</p>`:''}
+    <p class="heta">${planText(t)||etaText(h)}</p>${t.quran&&!compact?`<button class="linkb hgoal" data-act="bedit" data-id="${esc(t.id)}">${ico('cal')} ${planOf(t)?'Hedefi değiştir':'Bitiş tarihi hedefi koy'}</button>`:''}${planText(t)&&h.pace?`<p class="muted" style="font-size:var(--t-meta);margin-top:4px">${etaText(h).replace(/<\/?b>/g,'')}</p>`:''}
     ${compact?'':`<p class="muted" style="font-size:var(--t-meta);margin-top:6px">${h.left>0&&!planOf(t)?`30 günde bitirmek için günde ${Math.ceil(h.left/30)} sayfa okuman yeterli.`:''}${n?` Tamamlanan: ${n} ${t.quran?'hatim':'kitap'}.`:''}</p>${readLog(t)}`}</div>`;
 }
 /* Çok kitaplı görev (Kitap oku): tek kart; dokununca kitaplar açılır */
@@ -2617,7 +2617,7 @@ function saveBook(id){
 let pgMode='count';
 function openHatim(id){
   const t=S.tasks.find(x=>x.id===id); if(!t.quran&&!hasBook(t)) return openBook(id); const h=hProg(t), r=rec(), goal=effGoal(t), have=(r.prog&&r.prog[id])||0, def=goal?Math.max(1,goal-have):1;
-  modal(`<h3>${esc(t.name)}</h3>${hatimCard(t,true)}${siLinkRow(t)}<button class="linkb" style="margin-top:8px;font-size:var(--t-meta)" data-act="bedit" data-id="${esc(id)}">${t.quran?'Hedefi değiştir':'Kitabı ya da hedefi değiştir'}</button>
+  modal(`<h3>${esc(t.name)}</h3>${hatimCard(t,true)}${siLinkRow(t)}<button class="linkb" style="margin-top:8px;font-size:var(--t-meta)" data-act="bedit" data-id="${esc(id)}">${t.quran?(planOf(t)?'Hedefi değiştir (bitiş tarihi, miladi ya da hicrî)':'Bitiş tarihi hedefi koy (miladi ya da hicrî)'):'Kitabı ya da hedefi değiştir'}</button>
     ${goal?`<p class="muted" style="margin-top:10px;font-size:var(--t-body)">Bugünkü hedef ${goal} sayfa. ${have?`${have} sayfa okudun.`:''}</p>`:''}
     <div style="margin-top:14px">${seg(pgMode,[['count','Okuduğum sayfa sayısı'],['page','Kaldığım sayfa']],'pgMode')}</div>
     <div class="stepper">${pgMode==='count'?`<button class="btn ghost" data-act="pg" data-id="-1" aria-label="Azalt">−</button>`:''}
