@@ -869,6 +869,7 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
 .focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
 .hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
+.qstart{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;border:1px dashed var(--saffron);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.qstart .ico{width:26px;height:26px;color:var(--saffron);flex:none}.qstart b{display:block}.qstart small{display:block;color:var(--mist);font-size:var(--t-meta);margin-top:2px}
 .qhat{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--lapis2);border:1px solid var(--lapis3)}.qhat small{display:block;color:var(--mist);font-size:var(--t-meta)}.qbar{height:6px;border-radius:3px;background:var(--lapis3);margin-top:8px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--saffron);border-radius:3px}
 .hpick select{width:100%}.hgoal{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--t-meta)}.hgoal .ico{width:15px;height:15px}.hpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpre .chipb{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border-radius:12px;border:1px solid var(--lapis3);background:var(--lapis2);color:inherit;font:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}.hpre .chipb:active{border-color:var(--saffron)}.hpre .chipb small{font-weight:500;color:var(--mist);font-size:.85em}
 .hgroup{border-radius:18px;background:var(--lapis2);border:1px solid var(--lapis3);padding:14px 16px}
@@ -1663,7 +1664,8 @@ function openSure(id){
     ${H?`<div class="qhat"><div class="between"><span><b>${esc(H.proj||'Hatim')}</b><small>Sayfa ${hh.cur} / ${hh.total}${hh.juz?` · ${hh.juz}. cüz`:''}${hp?` · bugün ${hp} sayfa`:''}</small></span><button class="linkb" data-act="qhatopen" data-id="${esc(H.id)}">Hatim</button></div>
       <div class="qbar"><i style="width:${Math.min(100,hh.pct)}%"></i></div>
       <span class="lab" style="margin-top:10px">Hatimden kaç sayfa okudun?</span>
-      <div class="sureadd" style="grid-template-columns:auto 1fr auto auto"><button class="btn ghost" data-act="qhp" data-id="-1" aria-label="Azalt">−</button><input id="qhn" type="number" inputmode="numeric" min="1" value="${hg&&hp<hg?hg-hp:1}" aria-label="Hatimden sayfa"><button class="btn ghost" data-act="qhp" data-id="1" aria-label="Artır">+</button><button class="btn turq" data-act="qhsave" data-id="${esc(H.id)}">Ekle</button></div></div>`:''}
+      <div class="sureadd" style="grid-template-columns:auto 1fr auto auto"><button class="btn ghost" data-act="qhp" data-id="-1" aria-label="Azalt">−</button><input id="qhn" type="number" inputmode="numeric" min="1" value="${hg&&hp<hg?hg-hp:1}" aria-label="Hatimden sayfa"><button class="btn ghost" data-act="qhp" data-id="1" aria-label="Artır">+</button><button class="btn turq" data-act="qhsave" data-id="${esc(H.id)}">Ekle</button></div></div>`
+      : !S.tasks.some(x=>x.type==='hatim'&&x.quran) ? `<button class="qstart" data-act="qhstart" data-id="${esc(id)}">${ico('huzur')}<span><b>Hatim başlat</b><small>Kaldığın sayfayı ve istersen bitiş tarihini gir; hatim bu görevin içinde takip edilir.</small></span></button>`:''}
     <span class="lab" style="margin-top:12px">${H?'Hatim dışında kaç sayfa okudun?':'Kaç sayfa okudun?'}${pg?` · bugün ${pg} sayfa`:''}</span>
     <div class="sureadd" style="grid-template-columns:auto 1fr auto auto"><button class="btn ghost" data-act="pg" data-id="-1" aria-label="Azalt">−</button><input id="pgn" type="number" inputmode="numeric" min="1" value="${goal&&pg<goal?goal-pg:1}" aria-label="Sayfa sayısı"><button class="btn ghost" data-act="pg" data-id="1" aria-label="Artır">+</button><button class="btn turq" data-act="pgsave" data-id="${esc(id)}">Ekle</button></div>
     ${rec6.length?`<span class="lab" style="margin-top:12px">En çok okudukların, dokun ve ekle</span><div class="chips">${rec6.map(n=>`<button class="chip" data-act="srquick" data-id="${esc(id)}|${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
@@ -1711,7 +1713,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='127';
+const CFG=window.SEFER_CONFIG||{}, VER='128';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -3155,6 +3157,9 @@ const ACT={
   bdel:id=>{ const t=S.tasks.find(x=>x.id===id); if(t.siBook){ siCall('unlink',t.siBook); delete t.siBook; } Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''}); save(); closeModal(); render(); toast('Kitap kaldırıldı. Günlük sayfa hedefin aynen duruyor.'); },
   qhp:d=>{ const el=$('qhn'); el.value=Math.max(1,(+el.value||0)+(+d)); },
   qhsave:id=>{ const n=Math.round(+$('qhn').value||0); if(n<1) return toast('Kaç sayfa okuduğunu yaz.'); savePages(id,n); },
+  qhstart:qid=>{ if(S.tasks.some(x=>x.type==='hatim'&&x.quran)) return; const i=S.tasks.findIndex(x=>x.id===qid), nid=S.tasks.some(x=>x.id==='hatim')?'hatim'+Date.now():'hatim';
+    S.tasks.splice(i+1,0,{id:nid,name:'Hatim',hint:'',icon:'huzur',type:'hatim',goal:0,dini:true,days:[...ALL],remind:'',since:dk(),total:604,start:0,proj:`${((S.tasks.find(x=>x.hist&&x.quran)||{}).hist||[]).length+1}. hatim`,projStart:dk(),hist:[],quran:true});
+    S.qMerge=true; S.hatimAdded=true; mergeQuran(); save(); render(); closeModal(); setTimeout(()=>openBook(nid),60); },
   qhatopen:id=>{ closeModal(); setTimeout(()=>openHatim(id),60); },
   bkcal:v=>{ $('bk_dm').hidden=v==='h'; $('bk_dh').hidden=v!=='h'; document.querySelectorAll('#sheet [data-act="bkcal"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); if(v==='h') hijriSync(); else bookInfo(); },
   bkhp:k=>{ const h=hParts(kDate(k)); if(!h) return; $('bk_hd').value=h.d; $('bk_hm').value=h.m; $('bk_hy').value=h.y; hijriSync(); const b=document.querySelector(`#sheet [data-act="bkhp"][data-id="${k}"]`); window._bkPre=b?{k,l:b.dataset.l}:null; },
