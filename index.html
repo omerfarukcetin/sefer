@@ -899,6 +899,7 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .gp{margin:8px 0 0;font-size:var(--t-meta);line-height:1.45}.gp.ok{color:var(--leaf)}.gp.late{color:var(--saffron)}
 .gman{display:flex;gap:8px;margin-top:10px}.gman .btn{flex:1}
 .ghist{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.ghist span{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--lapis3);color:var(--mist)}.ghist span.ok{background:color-mix(in srgb,var(--leaf) 30%,var(--lapis3));color:var(--ink)}
+.glist{display:grid;gap:6px;margin:8px 0 6px}.gli{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--lapis3);background:var(--lapis2);color:inherit;font:inherit;text-align:left;cursor:pointer}.gli span{display:flex;flex-direction:column;font-weight:700;min-width:0}.gli small{color:var(--mist);font-weight:500;font-size:var(--t-meta)}.gli em{font-style:normal;font-size:var(--t-meta);font-weight:700;color:var(--leaf);flex:none}.gli.off{opacity:.6}.gli.off span{text-decoration:line-through}.gli.off em{color:var(--mist)}
 .gempty{display:block;width:100%;margin-top:10px;padding:16px;border-radius:18px;border:1px dashed var(--saffron);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.gempty b{display:block}.gempty span{display:block;color:var(--mist);font-size:var(--t-meta);margin-top:4px;line-height:1.45}
 .qstart{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;border:1px dashed var(--saffron);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.qstart .ico{width:26px;height:26px;color:var(--saffron);flex:none}.qstart b{display:block}.qstart small{display:block;color:var(--mist);font-size:var(--t-meta);margin-top:2px}
 .qhat{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--lapis2);border:1px solid var(--lapis3)}.qhat small{display:block;color:var(--mist);font-size:var(--t-meta)}.qbar{height:6px;border-radius:3px;background:var(--lapis3);margin-top:8px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--saffron);border-radius:3px}
@@ -1744,7 +1745,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='129';
+const CFG=window.SEFER_CONFIG||{}, VER='130';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2217,12 +2218,15 @@ const goals = () => Object.values(S.goals||{}).filter(g=>!g.del);
 const gPer = (g,k=dk()) => g.per==='yil'?k.slice(0,4):k.slice(0,7);
 function gRange(g,key){ if(g.per==='yil') return [key+'-01-01',key+'-12-31']; const [y,m]=key.split('-').map(Number), last=new Date(y,m,0).getDate(); return [key+'-01',`${key}-${String(last).padStart(2,'0')}`]; }
 const inR = (k,a,b) => k&&k>=a&&k<=b;
+/** Dönemde bitirilen kitaplar ya da hatimler; aynı kitap iki kez sayılmaz, hedeften çıkarılan işaretlenir */
+function gDone(g,key){ const [a,b]=gRange(g,key), seen=new Map(), ex=new Set(g.ex||[]);
+  S.tasks.filter(t=>g.m==='hatim'?t.quran:(!t.quran&&!isQuranRead(t))).forEach(t=>(t.hist||[]).forEach(h=>{ if(!inR(h.end,a,b)) return;
+    const k=h.siBook?'si:'+h.siBook:'n:'+(h.name||'').trim().toLocaleLowerCase('tr')+'|'+(g.m==='hatim'?h.end:''); if(!seen.has(k)) seen.set(k,{key:k,name:h.name||(g.m==='hatim'?'Hatim':'Kitap'),end:h.end,off:ex.has(k)}); }));
+  return [...seen.values()].sort((x,y)=>x.end.localeCompare(y.end)); }
 function gValue(g,key){
   const [a,b0]=gRange(g,key), b=b0<dk()?b0:dk(); let v=0;
   const days=f=>{ for(let k=a;k<=b;k=addDays(k,1)) f(k); };
-  const histOf=q=>S.tasks.filter(q).reduce((n,t)=>n+(t.hist||[]).filter(h=>inR(h.end,a,b0)).length,0);
-  if(g.m==='hatim') v=histOf(t=>t.quran);
-  else if(g.m==='kitap') v=histOf(t=>!t.quran&&!isQuranRead(t));
+  if(g.m==='hatim'||g.m==='kitap') v=gDone(g,key).filter(x=>!x.off).length;
   else if(g.m==='sayfa'){ const T=S.tasks.filter(t=>!t.quran&&!isQuranRead(t)&&(t.type==='pages'||t.type==='hatim'||t.type==='books')); days(k=>T.forEach(t=>{ v+= t.type==='books' ? (k<(t.multiSince||'')?pagesOn(t,k):0) : pagesOn(t,k); })); }
   else if(g.m==='kuran'){ const T=S.tasks.filter(t=>isQuranRead(t)||(t.type==='hatim'&&t.quran)); days(k=>T.forEach(t=>{ v+=pagesOn(t,k); })); }
   else if(g.m==='gorev'){ const t=S.tasks.find(x=>x.id===g.task); if(t) days(k=>{ if(isDone(t,k)) v++; }); }
@@ -2264,7 +2268,12 @@ function openGoal(id){
     <button class="btn turq" data-act="goalsave" data-id="${esc(id||'')}">Kaydet</button>
     ${id?`<button class="btn ghost" data-act="goaldel" data-id="${esc(id)}">Hedefi sil</button>`:''}</div>`);
   window._glPer=g.per;
-  const upd=()=>{ const m=$('gl_m').value; $('gl_tw').hidden=m!=='gorev'; $('gl_uw').hidden=m!=='manuel'; const t=goalDraft(); $('gl_info').innerHTML=t.target?`${gPerLabel(t,gPer(t))}: şu ana kadar <b>${gValue(t,gPer(t))}</b> ${esc(gUnit(t))}.`:''; };
+  window._glEx=new Set(g.ex||[]);
+  const upd=()=>{ const m=$('gl_m').value; $('gl_tw').hidden=m!=='gorev'; $('gl_uw').hidden=m!=='manuel'; const t=goalDraft(); t.ex=[...window._glEx]; const key=gPer(t);
+    let h=t.target?`${gPerLabel(t,key)}: şu ana kadar <b>${gValue(t,key)}</b> ${esc(gUnit(t))}.`:'';
+    if(m==='kitap'||m==='hatim'){ const L=gDone(t,key); h+= L.length ? `<span class="glist">${L.map(x=>`<button type="button" class="gli ${x.off?'off':''}" data-act="goalex" data-id="${esc(x.key)}"><span>${esc(x.name)}<small>${kDate(x.end).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} bitti</small></span><em>${x.off?'Sayılmıyor':'Sayılıyor'}</em></button>`).join('')}</span><small class="muted">Bu dönemde bitirmediğin bir kitap varsa dokun, hedefe sayılmasın.</small>` : ' Bu dönemde bitirilmiş kayıt yok.'; }
+    $('gl_info').innerHTML=h; };
+  window._glUpd=upd;
   ['gl_m','gl_t','gl_n','gl_u'].forEach(i=>$(i).addEventListener('input',upd)); $('gl_m').addEventListener('change',upd); upd();
 }
 function goalDraft(){ const m=$('gl_m').value, t={per:window._glPer||'ay',m,target:Math.max(1,Math.round(+$('gl_n').value||0)),task:m==='gorev'?$('gl_t').value:undefined,unit:m==='manuel'?($('gl_u').value.trim()||'kez'):undefined};
@@ -3278,9 +3287,10 @@ const ACT={
   flownmz:id=>markPrayed(id),
   flowtask:id=>toggleTask(id),
   goaled:id=>openGoal(id),
+  goalex:k=>{ const E=window._glEx; if(!E) return; E.has(k)?E.delete(k):E.add(k); window._glUpd&&window._glUpd(); },
   goalper:v=>{ window._glPer=v; document.querySelectorAll('#sheet [data-act="goalper"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); const e=$('gl_m'); if(e) e.dispatchEvent(new Event('input')); },
   goalsave:id=>{ const t=goalDraft(); if(!+$('gl_n').value) return toast('Hedef sayıyı yaz.'); S.goals=S.goals||{}; const nid=id||'g'+Date.now().toString(36), old=S.goals[nid]||{};
-    S.goals[nid]={...old,id:nid,per:t.per,m:t.m,target:t.target,task:t.task,unit:t.unit,title:$('gl_title').value.trim()||t.auto,since:old.since||dk(),cnt:old.cnt||{},u:Date.now()}; save(); closeModal(); render(); toast(id?'Hedef güncellendi.':'Hedef eklendi.'); },
+    S.goals[nid]={...old,id:nid,per:t.per,m:t.m,target:t.target,task:t.task,unit:t.unit,ex:[...(window._glEx||[])],title:$('gl_title').value.trim()||t.auto,since:old.since||dk(),cnt:old.cnt||{},u:Date.now()}; save(); closeModal(); render(); toast(id?'Hedef güncellendi.':'Hedef eklendi.'); },
   goaldel:id=>{ const g=(S.goals||{})[id]; if(!g) return; g.del=true; g.u=Date.now(); save(); closeModal(); render(); toast('Hedef silindi.',{label:'Geri al',fn:()=>{ delete g.del; g.u=Date.now(); save(); render(); }}); },
   goalc:v=>{ const [id,d]=v.split('|'), g=(S.goals||{})[id]; if(!g) return; const key=gPer(g); g.cnt=g.cnt||{}; g.cnt[key]=Math.max(0,(+g.cnt[key]||0)+(+d)); g.u=Date.now(); vib(8); save(); render(); },
   qhp:d=>{ const el=$('qhn'); el.value=Math.max(1,(+el.value||0)+(+d)); },
