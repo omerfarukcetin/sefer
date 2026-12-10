@@ -869,6 +869,7 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
 .focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
 .hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
+.qhat{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--lapis2);border:1px solid var(--lapis3)}.qhat small{display:block;color:var(--mist);font-size:var(--t-meta)}.qbar{height:6px;border-radius:3px;background:var(--lapis3);margin-top:8px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--saffron);border-radius:3px}
 .hpick select{width:100%}.hgoal{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--t-meta)}.hgoal .ico{width:15px;height:15px}.hpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpre .chipb{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border-radius:12px;border:1px solid var(--lapis3);background:var(--lapis2);color:inherit;font:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}.hpre .chipb:active{border-color:var(--saffron)}.hpre .chipb small{font-weight:500;color:var(--mist);font-size:.85em}
 .hgroup{border-radius:18px;background:var(--lapis2);border:1px solid var(--lapis3);padding:14px 16px}
 .hg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -1061,7 +1062,12 @@ function stampDays(){
     d.u=now; daySnap[k]=dayJson(d);
   }
 }
-function save(touch=true){ if(touch){ S.updatedAt=Date.now(); if(S.tasks.some(t=>t.type==='books')) recomputeParents(); stampDays(); stampTasks(); } persist(); if(touch&&typeof scheduleSave==='function'){ scheduleSave(); schedulePush(); } if(touch&&typeof siSchedule==='function') siSchedule(); }
+/* Kur'an-ı Kerim ve hatim tek görev: hatim, Kur'an görevinin içinde durur; sure, sayfa ya da hatimden okuma Kur'an görevini tamamlar */
+const qPair = () => { const h=S.tasks.find(t=>t.type==='hatim'&&t.quran), q=S.tasks.find(t=>isQuranRead(t)); return h&&q?{q,h}:null; };
+function mergeQuran(){ const P=qPair(); S.tasks.forEach(t=>{ if(t.under&&(!P||t!==P.h||S.qMerge===false)) delete t.under; }); if(P&&S.qMerge!==false) P.h.under=P.q.id; }
+function quranLink(){ const P=qPair(); if(!P||!P.h.under) return; for(const k of [dk(),addDays(dk(),-1)]){ const r=S.days[k]; if(!r) continue; r.done=r.done||{};
+  const hp=pagesOn(P.h,k), e=r.done[P.q.id]; if(hp>0&&!e) r.done[P.q.id]={n:0,via:'hatim'}; else if(!hp&&e&&e.via==='hatim'&&!(r.sure&&r.sure[P.q.id]&&r.sure[P.q.id].length)) delete r.done[P.q.id]; } }
+function save(touch=true){ if(touch){ if(typeof qPair==='function') quranLink(); S.updatedAt=Date.now(); if(S.tasks.some(t=>t.type==='books')) recomputeParents(); stampDays(); stampTasks(); } persist(); if(touch&&typeof scheduleSave==='function'){ scheduleSave(); schedulePush(); } if(touch&&typeof siSchedule==='function') siSchedule(); }
 let S=load(); snapDays();
 // eski sürümden geçiş
 S.tasks.forEach(t=>{ if(!t.icon) t.icon=t.res||'star'; if(!Array.isArray(t.days)) t.days=[...ALL]; if(t.remind==null) t.remind='';
@@ -1081,7 +1087,7 @@ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const $ = id => document.getElementById(id);
 const col = t => COL[t.icon]||COL.star;
 function rec(k=dk()){ if(!S.days[k]) S.days[k]={done:{}}; if(!S.days[k].done) S.days[k].done={}; return S.days[k]; }
-const scheduled = (t,k) => !t.parent && t.freq!=='week' && (!t.since || k>=t.since) && (t.days||ALL).includes(wd(k)) && !((S.days[k]||{}).skip||{})[t.id];
+const scheduled = (t,k) => !t.parent && !t.under && t.freq!=='week' && (!t.since || k>=t.since) && (t.days||ALL).includes(wd(k)) && !((S.days[k]||{}).skip||{})[t.id];
 const isDone = (t,k) => !!(S.days[k]&&S.days[k].done&&S.days[k].done[t.id]);
 const excused = k => !!(S.days[k]&&S.days[k].excused);
 function firstKey(){ const ks=Object.keys(S.days).sort(); return ks[0]||dk(); }
@@ -1652,8 +1658,13 @@ function recentSures(t){ const c=new Map(); for(let i=0;i<120;i++){ suresOn(t,ad
   return [...c.entries()].sort((a,b)=>b[1].n-a[1].n||a[1].last-b[1].last).slice(0,8).map(x=>x[0]); }
 function openSure(id){
   const t=S.tasks.find(x=>x.id===id), r=rec(), list=suresOn(t,dk()), rec6=recentSures(t), last=rec6[0]||'Yâsîn', pg=pagesOn(t,dk()), goal=effGoal(t);
-  modal(`<h3>${esc(t.name)}</h3><p class="muted" style="margin-top:2px">Sure ya da sayfa olarak girebilirsin, ikisini birlikte de.</p>
-    <span class="lab" style="margin-top:12px">Kaç sayfa okudun?${pg?` · bugün ${pg} sayfa`:''}</span>
+  const P=qPair(), H=P&&P.h.under===id?P.h:null, hh=H?hProg(H):null, hp=H?pagesOn(H,dk()):0, hg=H?effGoal(H):0;
+  modal(`<h3>${esc(t.name)}</h3><p class="muted" style="margin-top:2px">${H?'Hatimden, sayfa olarak ya da sure olarak gir; hangisini okursan görev tamamlanır.':'Sure ya da sayfa olarak girebilirsin, ikisini birlikte de.'}</p>
+    ${H?`<div class="qhat"><div class="between"><span><b>${esc(H.proj||'Hatim')}</b><small>Sayfa ${hh.cur} / ${hh.total}${hh.juz?` · ${hh.juz}. cüz`:''}${hp?` · bugün ${hp} sayfa`:''}</small></span><button class="linkb" data-act="qhatopen" data-id="${esc(H.id)}">Hatim</button></div>
+      <div class="qbar"><i style="width:${Math.min(100,hh.pct)}%"></i></div>
+      <span class="lab" style="margin-top:10px">Hatimden kaç sayfa okudun?</span>
+      <div class="sureadd" style="grid-template-columns:auto 1fr auto auto"><button class="btn ghost" data-act="qhp" data-id="-1" aria-label="Azalt">−</button><input id="qhn" type="number" inputmode="numeric" min="1" value="${hg&&hp<hg?hg-hp:1}" aria-label="Hatimden sayfa"><button class="btn ghost" data-act="qhp" data-id="1" aria-label="Artır">+</button><button class="btn turq" data-act="qhsave" data-id="${esc(H.id)}">Ekle</button></div></div>`:''}
+    <span class="lab" style="margin-top:12px">${H?'Hatim dışında kaç sayfa okudun?':'Kaç sayfa okudun?'}${pg?` · bugün ${pg} sayfa`:''}</span>
     <div class="sureadd" style="grid-template-columns:auto 1fr auto auto"><button class="btn ghost" data-act="pg" data-id="-1" aria-label="Azalt">−</button><input id="pgn" type="number" inputmode="numeric" min="1" value="${goal&&pg<goal?goal-pg:1}" aria-label="Sayfa sayısı"><button class="btn ghost" data-act="pg" data-id="1" aria-label="Artır">+</button><button class="btn turq" data-act="pgsave" data-id="${esc(id)}">Ekle</button></div>
     ${rec6.length?`<span class="lab" style="margin-top:12px">En çok okudukların, dokun ve ekle</span><div class="chips">${rec6.map(n=>`<button class="chip" data-act="srquick" data-id="${esc(id)}|${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="surebox" style="${rec6.length?'':'border:0;margin-top:8px;padding-top:0'}"><span class="lab">Listeden seç</span>
@@ -1700,7 +1711,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='126';
+const CFG=window.SEFER_CONFIG||{}, VER='127';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1771,7 +1782,7 @@ async function pushCloud(){
       if(g.error) throw g.error;
       if(g.data&&newerApp(g.data.data)&&updReady()) throw new Error('Sefer güncelleniyor, sayfa yenilenecek');
       const remoteAt = g.data ? (+g.data.updated_at||0) : null;
-      if(g.data&&g.data.data){ const before=JSON.stringify(S.days); S=mergeState(S,{...g.data.data,updatedAt:+g.data.updated_at||+g.data.data.updatedAt||0}); fixQuranPages(); dedupeKids(); S.owner=sbUser.id; persist(); snapDays(); lastPull=Date.now();
+      if(g.data&&g.data.data){ const before=JSON.stringify(S.days); S=mergeState(S,{...g.data.data,updatedAt:+g.data.updated_at||+g.data.data.updatedAt||0}); fixQuranPages(); mergeQuran(); dedupeKids(); S.owner=sbUser.id; persist(); snapDays(); lastPull=Date.now();
         if(JSON.stringify(S.days)!==before && !(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName)) && !$('modal').classList.contains('open')) render(); }
       // Her yazma buluttaki sürümden büyük olmalı: aynı sürümü okuyan başka cihaz bu yazmanın üstüne yazamaz
       if(g.data&&g.data.data&&coreOf(S)===coreOf(g.data.data)) break; // bulutta zaten aynısı var: yazmaya gerek yok
@@ -2265,7 +2276,7 @@ function rapItems(end){
     for(let k=a;k<=b;k=addDays(k,1)){ const r=S.days[k]||{}, e=(r.done||{})[t.id], pr=(r.prog||{})[t.id]||0;
       if(t.type==='count'){ v+= e?Math.max(+e.n||0,+t.goal||0):pr; }
       else if(t.type==='books'){ v+= k<(t.multiSince||'') ? pagesOn(t,k) : kidPages(t,k); }
-      else if(isQuranRead(t)){ const sl=suresOn(t,k), pn=pagesOn(t,k); sl.forEach(x=>{ sures[x.s]=(sures[x.s]||0)+x.n; }); qp+=pn; if(e&&!sl.length&&!pn) days++; }
+      else if(isQuranRead(t)){ const sl=suresOn(t,k), pn=pagesOn(t,k); sl.forEach(x=>{ sures[x.s]=(sures[x.s]||0)+x.n; }); qp+=pn; if(e&&!e.via&&!sl.length&&!pn) days++; }
       else if(t.type==='pages'||t.type==='hatim'){ v+=pagesOn(t,k); if(isQuranRead(t)) suresOn(t,k).forEach(x=>{ sures[x.s]=(sures[x.s]||0)+x.n; }); }
       else if(e) v+=1; }
     if(isQuranRead(t)) v=qp||days;
@@ -2675,7 +2686,8 @@ function taskRow(t,k=dk()){
   const r=S.days[k]||{done:{}}, e=(r.done||{})[t.id], d=!!e, ty=t.type||'check', tool={count:'beads',timer:'timer',pages:'page',hatim:'ilim',books:'ilim',lang:'lisan'}[ty]||'';
   const run=!d&&TM&&TM.id===t.id, prog=r.prog&&r.prog[t.id], st=isWeekly(t)?weekStreak(t):streakOf(t);
   let hint=esc(t.hint), qbar='';
-  if(isQuranRead(t)){ const pn=pagesOn(t,dk()); hint = d||pn ? ([sureTxt(suresOn(t,dk())), pn?`${pn} sayfa`:''].filter(Boolean).join(', ')||'Okundu') : 'Okuduğun sureyi ya da sayfayı gir'; }
+  if(isQuranRead(t)){ const pn=pagesOn(t,dk()), P=qPair(), hp=P&&P.h.under===t.id?pagesOn(P.h,dk()):0; const parts=[sureTxt(suresOn(t,dk())), pn?`${pn} sayfa`:'', hp?`hatimden ${hp} sayfa`:''].filter(Boolean);
+    hint = parts.length ? parts.join(', ') : d ? 'Okundu' : P&&P.h.under===t.id ? `Sure, sayfa ya da hatim · hatimde sayfa ${hProg(P.h).cur}` : 'Okuduğun sureyi ya da sayfayı gir'; }
   else if(d&&ty==='pages'){ hint=`${e.n} sayfa okundu`; }
   else if(run) hint=`${mmss(tmLeft())} ${TM.running?'kaldı':'duraklatıldı'}`;
   else if(ty==='count'&&(t.unit||t.quick)){ const g=+t.goal||0, n=d?Math.max(+e.n||0,prog||0):(prog||0); hint=`${n}${g?' / '+g:''} ${esc(unitOf(t)||'')}${t.hint?', '+esc(t.hint):''}`; if(g) qbar = g<=12 ? `<span class="drops">${Array.from({length:g},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>` : `<span class="mbar"><i style="width:${Math.min(100,n/g*100)}%;background:var(--leaf)"></i></span>`; }
@@ -2855,6 +2867,7 @@ function editTask(id){
     ${t.type==='hatim'&&t.quran?`<div class="hedit"><div class="g2"><label><span class="lab">${t.quran?'Hatim adı':'Kitap adı'}</span><input value="${esc(t.proj||'')}" data-f="proj" data-id="${esc(t.id)}"></label>
         <label><span class="lab">Toplam sayfa</span><input type="number" min="1" value="${esc(t.total||604)}" data-f="total" data-id="${esc(t.id)}"></label></div>
       <label><span class="lab">Şu an kaldığın sayfa</span><input type="number" min="0" value="${hProg(t).cur}" data-f="curpage" data-id="${esc(t.id)}"></label>
+      ${S.tasks.some(x=>isQuranRead(x))&&t.quran?`<label class="ck"><input type="checkbox" data-f="qmerge" data-id="${esc(t.id)}" ${S.qMerge!==false?'checked':''}> Kur'an-ı Kerim görevinin içinde göster (ayrı görev olarak sayılmaz)</label>`:''}
       <label class="ck"><input type="checkbox" data-f="quran" data-id="${esc(t.id)}" ${t.quran?'checked':''}> Kur'an-ı Kerim (cüz göster, 604 sayfa)</label>
       ${(t.hist||[]).length?`<div><span class="lab">Tamamlananlar</span>${t.hist.map(x=>`<div class="log"><span>${esc(x.name)}</span><span class="muted">${x.end?fmtDate(x.end):''}</span></div>`).join('')}</div>`:''}
       <button class="btn ghost" data-act="hnew" data-id="${esc(t.id)}">${t.quran?'Yeni hatme baştan başla':'Yeni kitaba başla'}</button></div>`:''}
@@ -3140,6 +3153,9 @@ const ACT={
   bfinish:id=>{ const t=S.tasks.find(x=>x.id===id); if(!t||!hasBook(t)) return; if(!confirmTwice('bfin'+id)) return toast(`${t.proj||'Kitap'} bitti olarak işaretlensin mi? Onaylamak için tekrar dokun.`);
     const pid=t.parent; const fin=finishBook(t); if(pid) tidyKids(); save(); closeModal(); render(); toast(`${fin} bitti olarak kaydedildi${pid?' ve listeden çıktı':''}.`); },
   bdel:id=>{ const t=S.tasks.find(x=>x.id===id); if(t.siBook){ siCall('unlink',t.siBook); delete t.siBook; } Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''}); save(); closeModal(); render(); toast('Kitap kaldırıldı. Günlük sayfa hedefin aynen duruyor.'); },
+  qhp:d=>{ const el=$('qhn'); el.value=Math.max(1,(+el.value||0)+(+d)); },
+  qhsave:id=>{ const n=Math.round(+$('qhn').value||0); if(n<1) return toast('Kaç sayfa okuduğunu yaz.'); savePages(id,n); },
+  qhatopen:id=>{ closeModal(); setTimeout(()=>openHatim(id),60); },
   bkcal:v=>{ $('bk_dm').hidden=v==='h'; $('bk_dh').hidden=v!=='h'; document.querySelectorAll('#sheet [data-act="bkcal"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); if(v==='h') hijriSync(); else bookInfo(); },
   bkhp:k=>{ const h=hParts(kDate(k)); if(!h) return; $('bk_hd').value=h.d; $('bk_hm').value=h.m; $('bk_hy').value=h.y; hijriSync(); const b=document.querySelector(`#sheet [data-act="bkhp"][data-id="${k}"]`); window._bkPre=b?{k,l:b.dataset.l}:null; },
   bkmode:v=>{ const due=v==='due'; $('bk_due').hidden=!due; $('bk_day').hidden=due; document.querySelectorAll('#sheet [data-act="bkmode"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); bookInfo(); },
@@ -3307,6 +3323,7 @@ document.addEventListener('change',e=>{
   else if(f==='rvoff'){ t.rv={...(t.rv||{}),off:Math.round(+el.value||0)}; }
   else if(f==='total'){ t.total=Math.max(1,Math.round(+el.value||604)); }
   else if(f==='curpage'){ const h=hProg(t), want=Math.max(0,Math.min(+t.total||604,Math.round(+el.value||0))); t.start=(+t.start||0)+(want-h.cur); save(); render(); return editTask(t.id); }
+  else if(f==='qmerge'){ S.qMerge=el.checked; mergeQuran(); save(); render(); return editTask(t.id); }
   else if(f==='quran'){ t.quran=el.checked; if(t.quran){ t.total=604; } save(); render(); return editTask(t.id); }
   else if(f==='name'||f==='proj'){ const v=el.value.trim(); if(!v){ el.value=t[f]||''; return; } t[f]=v; }
   else t[f]=el.value;
@@ -3334,7 +3351,7 @@ function addHatim(){ if(!S.tasks.some(t=>t.type==='hatim') && !S.hatimAdded){ S.
   S.tasks.splice(i>=0?i+1:0,0,{id:'hatim',name:'Hatim',hint:'',icon:'huzur',type:'hatim',goal:0,dini:true,days:[...ALL],remind:'',since:dk(),total:604,start:0,proj:'1. hatim',projStart:dk(),hist:[],quran:true}); } }
 if(S.city&&!S.cityId){ const m={istanbul:'16741','i̇stanbul':'16741',ankara:'16709',izmir:'16742','i̇zmir':'16742',bursa:'16724',kayseri:'16748'}[S.city.trim().toLocaleLowerCase('tr')]; if(m) S.cityId=m; }
 if(!S.cityId && !S.cityAuto){ S.cityId='62737'; S.cityAuto=true; }
-addHatim(); convKitap(); addCuma(); convMulti(); fixQuranPages(); dedupeKids(); yolSync();
+addHatim(); convKitap(); addCuma(); convMulti(); fixQuranPages(); mergeQuran(); dedupeKids(); yolSync();
 // Açılıştaki otomatik eklemeler 'yeni değişiklik' sayılmasın: yoksa başka cihazda silinmiş görevler geri gelir
 (S.tasks||[]).forEach(t=>{ if(!t.u) taskSnap[t.id]=taskJson(t); });
 readHash(); dilOff(); kildimFromUrl(); actFromUrl(); dropScreen(); raporFromUrl(); tmRestore(); applyUI(); save(false); render(); maybeWeekSummary(); loadCities(); loadVakit();
