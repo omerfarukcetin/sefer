@@ -1475,7 +1475,7 @@ async function siAutoAdd(){
     siCall('setProgress',b.id,{readPages:b.readPages||0,totalPages:b.totalPages,link:{task:P.name,goal:+P.goal||0,due:'',streak:streakOf(P)}}); added.push(b.title); }
   save(); render();
   if(added.length) toast(`${added.join(', ')} ${P.name} görevine eklendi.`);
-  else if(noPg.length) toast(`${noPg[0]} için Satır İzi’nde toplam sayfa sayısı yok. Sayfa sayısını yazarsan ${P.name} görevine eklenir.`);
+  else if(noPg.length) toast(`${noPg[0]} için kütüphanede toplam sayfa sayısı yok. Sayfa sayısını yazarsan ${P.name} görevine eklenir.`);
 }
 /* Sefer'de biten kitap Satır İzi'nde hâlâ "okunuyor"sa (bitiş kaydı ulaşmadıysa ya da kitap Sefer'e elle yazılıp bağlanmadıysa) tamamlandı yapılır.
    Yalnızca son 60 günde bitenler; kitap bitişten sonra Satır İzi'nde değiştirildiyse (yeniden okuma gibi) dokunulmaz. Her bitiş bir kez ele alınır. */
@@ -1494,7 +1494,7 @@ function siReconcile(books){
     siCall('setProgress',b.id,{readPages:b.totalPages||+h.pages||0,totalPages:b.totalPages||+h.pages||0,finished:true,endDate:h.end,link:null}); done.push(b.title);
   }
   if(ch) save(false);
-  if(done.length) toast(`${done.join(', ')} Satır İzi’nde de tamamlandı olarak işaretlendi.`);
+  if(done.length) toast(`${done.join(', ')} kütüphanede de tamamlandı olarak işaretlendi.`);
 }
 /* Satır İzi'nde "Tamamlandı" ya da "Yarım bırakıldı" yapılan kitap görevden çıkar (bitenler geçmişe yazılır) */
 function siAutoFinish(books){
@@ -1507,7 +1507,7 @@ function siAutoFinish(books){
   }
   if(!fin.length&&!left.length) return;
   tidyKids(); save(); render();
-  toast([fin.length?`${fin.join(', ')} Satır İzi’nde tamamlandı; görevden çıkarıldı.`:'', left.length?`${left.join(', ')} yarım bırakıldı; görevden çıkarıldı.`:''].filter(Boolean).join(' '));
+  toast([fin.length?`${fin.join(', ')} kütüphanede tamamlandı; görevden çıkarıldı.`:'', left.length?`${left.join(', ')} yarım bırakıldı; görevden çıkarıldı.`:''].filter(Boolean).join(' '));
 }
 /* Kitap bitince Okuyacaklarım listesinden sıradakini öner */
 let siNextList=[];
@@ -1652,7 +1652,7 @@ function rateBook(pid,c){
     <label style="display:block;margin-top:14px"><span class="lab">Kısa notun (isteğe bağlı)</span><textarea id="rv_t" rows="3" placeholder="Bu kitap sana ne kattı? Kime önerirsin?"></textarea></label>
     <button class="btn" style="width:100%;margin-top:14px" data-act="rsave" data-id="${esc(pid)}|${esc(c.siBook||'')}">Kaydet</button>
     <button class="linkb" style="display:block;margin:12px auto 0;font-size:var(--t-meta)" data-act="rskip" data-id="${esc(pid)}">Şimdi değil</button>
-    ${c.siBook?'<p class="muted" style="font-size:var(--t-tiny);text-align:center;margin-top:10px">Puanın ve notun Satır İzi’ndeki kitap sayfasına kaydedilir.</p>':''}`);
+    ${c.siBook?'<p class="muted" style="font-size:var(--t-tiny);text-align:center;margin-top:10px">Puanın ve notun kütüphanedeki kitap sayfasına kaydedilir.</p>':''}`);
 }
 
 /* ---------- zamanlayıcı ---------- */
@@ -1745,7 +1745,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='131';
+const CFG=window.SEFER_CONFIG||{}, VER='132';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -3059,7 +3059,7 @@ function vAyarlar(){
       <h3 style="margin-top:20px">Bugün listesi</h3>${seg(u.dense!==false?'1':'0',[['1','Kompakt'],['0','Geniş']],'uiDense')}
       <h3 style="margin-top:20px">Günün akışı</h3>${seg(u.flow===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiFlow')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında namaz vakitleri, saatli görevler ve ajanda işleri tek çizelgede.</p>
       <h3 style="margin-top:20px">Gün ne zaman bitsin?</h3>${seg(String(u.dayEnd!=null?u.dayEnd:3),[['0','00.00'],['2','02.00'],['3','03.00'],['4','04.00']],'uiDayEnd')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bu saatten önce yaptıkların bir önceki güne sayılır. Gece geç saatte yaptığın tesbihat ya da okuma dünün kaydına geçer.</p>
-      <h3 style="margin-top:20px">Günün satırı</h3>${seg(u.quote===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiQuote')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında Satır İzi'nden gelen alıntı.</p>
+      <h3 style="margin-top:20px">Günün satırı</h3>${seg(u.quote===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiQuote')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında kütüphanendeki alıntılardan biri.</p>
       ${u.quote===false?'':`<button class="btn ghost" style="margin-top:8px" data-act="siqtopics">${ico('ilim')} Konular: ${(u.quoteTopics||[]).length?esc((u.quoteTopics||[]).slice(0,2).join(', '))+((u.quoteTopics||[]).length>2?` +${u.quoteTopics.length-2}`:''):'Tümü'}</button>`}</div>
       <div class="panel"><h3>Ses ve titreşim</h3>
       <label class="switch"><span><b>Titreşim</b><small>Görev tamamlarken ve zikir çekerken</small></span><input type="checkbox" data-f="uiVib" ${u.vib!==false?'checked':''}></label>
@@ -3072,7 +3072,7 @@ function vAyarlar(){
       <button class="btn red" style="margin-top:10px" data-act="reset" id="rst">Sıfırla</button></div>`;
   }
   return `<header class="phead"><h1>Ayarlar</h1><p>Görevlerini, hatırlatmaları, görünümü ve hesabını buradan yönet.</p>
-    <button class="btn ghost" style="margin-top:10px" data-act="sisec" data-id="ayarlar">${ico('ilim')} Satır İzi ayarları</button></header>
+    <button class="btn ghost" style="margin-top:10px" data-act="sisec" data-id="ayarlar">${ico('ilim')} ${esc(siName())} ayarları</button></header>
     <div class="setwrap">${seg(setTab,[['gorevler','Görevler'],['hatirlatma','Hatırlatma'],['gorunum','Görünüm'],['hesap','Hesap']],'setTab')}<div class="setbody">${body}</div></div>`;
 }
 
@@ -3086,7 +3086,7 @@ let SI=null, siTimer=null, siLast={}, siQ={key:'',q:null,rnd:false};
 async function siBridge(){ if(SI===false) return null; if(SI) return SI;
   try{ SI=await import(SI_URL+'js/bridge.js'); }catch(e){ SI=false; return null; } return SI; }
 async function siCall(fn,...a){ const b=await siBridge(); if(!b) return null; try{ return await b[fn](...a); }catch(e){ return null; } }
-function siEnsure(){ const w=$('siWrap'); if(!w||w.firstChild) return;  const f=document.createElement('iframe'); f.title='Satır İzi'; f.allow='clipboard-write; camera; screen-wake-lock'; f.src=SI_URL+'?embed=sefer&nav=sefer#/'+(siPending||'kitaplar'); siPending=''; w.classList.add('loading'); w.insertAdjacentHTML('afterbegin',siSkel()); siReadyT=setTimeout(siReady,8000); f.addEventListener('load',()=>{ clearTimeout(siReadyT); siReadyT=setTimeout(siReady,2500); }); w.appendChild(f); }
+function siEnsure(){ const w=$('siWrap'); if(!w||w.firstChild) return;  const f=document.createElement('iframe'); f.title=siName(); f.allow='clipboard-write; camera; screen-wake-lock'; f.src=SI_URL+'?embed=sefer&nav=sefer#/'+(siPending||'kitaplar'); siPending=''; w.classList.add('loading'); w.insertAdjacentHTML('afterbegin',siSkel()); siReadyT=setTimeout(siReady,8000); f.addEventListener('load',()=>{ clearTimeout(siReadyT); siReadyT=setTimeout(siReady,2500); }); w.appendChild(f); }
 /* Kütüphane yüklenirken iskelet: Satır İzi ilk ekranı çizince (si-ready) kalkar */
 let siReadyT=0;
 function siSkel(){ const ln=(w,h=12,m=0)=>`<i style="width:${w};height:${h}px;margin-top:${m}px"></i>`;
@@ -3103,6 +3103,8 @@ function siShow(on){
   siSize();
 }
 let siPending='', siKey='books', siAddPending=false;
+// Kütüphane uygulamasının adı kendi ayarlarından değiştirilebilir (aynı sitede, localStorage)
+function siName(){ try{ const v=(localStorage.getItem('satir-izi-app-name')||'').trim(); return v||'Bir İki Satır'; }catch(_){ return 'Bir İki Satır'; } }
 /* Satır İzi bölümleri Sefer'in menüsünde: telefonda alt menünün üstünde, bilgisayarda Kitaplar'ın altında */
 // Kitaplarım · + Ekle · Alıntılar (Satır İzi ayarları: Sefer › Ayarlar'da). Ekle, Satır İzi'nin ekleme menüsünü açar.
 const SI_SECS=[['books','kitaplar','Kitaplarım','ilim'],['add','','Ekle','plus'],['highlights','alintilar','Alıntılar','quote']];
@@ -3110,7 +3112,7 @@ const siSubBtns = () => SI_SECS.map(([k,h,l,ic])=>k==='add'
   ? `<button class="sisub sisub-add" data-act="siadd" aria-label="Ekle: alıntı ya da kitap">${ico(ic)}<span>${l}</span></button>`
   : `<button class="sisub ${siKey===k?'on':''}" data-act="sisec" data-id="${h}" data-k="${k}" aria-current="${siKey===k?'page':'false'}">${ico(ic)}<span>${l}</span></button>`).join('');
 function siMark(k){ siKey=k; document.querySelectorAll('.sisub').forEach(b=>{ const on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); }); }
-window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data) return; if(e.data.type==='si-nav') siMark(e.data.key); if(e.data.type==='si-ready'){ siReady(); if(siAddPending){ siAddPending=false; const f=$('siWrap').querySelector('iframe'); try{ f.contentWindow.postMessage({type:'si-add'},location.origin); }catch(_){} } } });
+window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data) return; if(e.data.type==='si-nav') siMark(e.data.key); if(e.data.type==='si-name'){ const f=document.querySelector('#siWrap iframe'); if(f) f.title=siName(); } if(e.data.type==='si-ready'){ siReady(); if(siAddPending){ siAddPending=false; const f=$('siWrap').querySelector('iframe'); try{ f.contentWindow.postMessage({type:'si-add'},location.origin); }catch(_){} } } });
 function siOpen(h){ // h: Satır İzi içindeki yol, örn. "kitap/ID" veya "tara?kitap=ID"
   const f=$('siWrap')&&$('siWrap').querySelector('iframe');
   if(f){ try{ f.contentWindow.location.hash='#/'+h; }catch(e){ f.src=SI_URL+'?embed=sefer&nav=sefer#/'+h; } } else siPending=h;
@@ -3120,7 +3122,7 @@ function siSize(){ const w=$('siWrap'); if(!w||w.hidden) return; const desk=inne
   w.style.left=desk?nav.offsetWidth+'px':'0'; w.style.bottom=desk?'0':nav.offsetHeight+'px'; }
 window.addEventListener('resize',siSize);
 function siLinkRow(t){ if(!t.siBook) return '';
-  return `<div class="silink"><button class="btn ghost" data-act="siopen" data-id="tara?kitap=${esc(t.siBook)}">${ico('page')} Alıntı tara</button><button class="linkb" style="font-size:var(--t-meta)" data-act="siopen" data-id="kitap/${esc(t.siBook)}">Satır İzi’nde aç</button></div>`; }
+  return `<div class="silink"><button class="btn ghost" data-act="siopen" data-id="tara?kitap=${esc(t.siBook)}">${ico('page')} Alıntı tara</button><button class="linkb" style="font-size:var(--t-meta)" data-act="siopen" data-id="kitap/${esc(t.siBook)}">Kütüphanede aç</button></div>`; }
 function siSchedule(){ clearTimeout(siTimer); siTimer=setTimeout(siPush,800); }
 async function siPush(){
   const L=S.tasks.filter(t=>t.siBook&&hasBook(t)); if(!L.length) return;
@@ -3140,15 +3142,15 @@ function siAddPages(t,n){ // Satır İzi'den gelen sayfayı bugünün kaydına e
 async function siInbox(){
   const b=await siBridge(); if(!b) return; const box=b.takeInbox(); if(!box.length) return; let n=0, miss=0;
   for(const it of box){ const t=S.tasks.find(x=>x.siBook===it.bookId&&hasBook(x)); if(t) n+=siAddPages(t,+it.pages); else miss++; }
-  if(n){ save(); render(); toast(`Satır İzi’nden ${n} sayfa eklendi.`); } else if(miss) toast('Satır İzi’nden gelen sayfa kaydı bağlı bir göreve eşleşmedi.');
+  if(n){ save(); render(); toast(`Kütüphaneden ${n} sayfa eklendi.`); } else if(miss) toast('Kütüphaneden gelen sayfa kaydı bağlı bir göreve eşleşmedi.');
 }
 window.addEventListener('storage',e=>{ if(e.key==='satir-izi-sefer-inbox'&&e.newValue&&e.newValue!=='[]') siInbox(); if(e.key==='satir-izi-external-change'||e.key==='satir-izi-sync') siAutoAdd(); });
 async function siPicker(t){
   const box=$('bk_si'); if(!box) return; const b=await siBridge(); if(!b||!$('bk_si')) return;
   const used=new Set(S.tasks.filter(x=>x.siBook&&x.id!==t.id&&hasBook(x)).map(x=>x.siBook));
   const books=((await siCall('listBooks'))||[]).filter(x=>!used.has(x.id)||x.id===t.siBook); if(!$('bk_si')) return;
-  if(!books.length){ box.innerHTML=`<p class="muted" style="font-size:var(--t-meta);margin:0 0 4px">Kütüphane sekmesinde (Satır İzi) kitap eklersen buradan seçip bağlayabilirsin; sayfa ilerlemen iki tarafta da görünür.</p>`; return; }
-  box.innerHTML=`<label><span class="lab">Satır İzi’nden seç</span><select id="bk_sel"><option value="">Bağlama, kitabı elle gir</option>${books.map(x=>`<option value="${esc(x.id)}" ${x.id===t.siBook?'selected':''}>${esc(x.title)}${x.author?' — '+esc(x.author):''}${x.linked&&x.id!==t.siBook?' (başka göreve bağlı)':''}</option>`).join('')}</select></label>`;
+  if(!books.length){ box.innerHTML=`<p class="muted" style="font-size:var(--t-meta);margin:0 0 4px">Kütüphane sekmesinde kitap eklersen buradan seçip bağlayabilirsin; sayfa ilerlemen iki tarafta da görünür.</p>`; return; }
+  box.innerHTML=`<label><span class="lab">Kütüphaneden seç</span><select id="bk_sel"><option value="">Bağlama, kitabı elle gir</option>${books.map(x=>`<option value="${esc(x.id)}" ${x.id===t.siBook?'selected':''}>${esc(x.title)}${x.author?' — '+esc(x.author):''}${x.linked&&x.id!==t.siBook?' (başka göreve bağlı)':''}</option>`).join('')}</select></label>`;
   $('bk_sel').addEventListener('change',()=>{ const x=books.find(k=>k.id===$('bk_sel').value); if(!x) return;
     $('bk_n').value=x.title; if(x.totalPages) $('bk_t').value=x.totalPages; if(x.readPages!=null) $('bk_c').value=x.readPages; bookInfo(); });
 }
@@ -3169,7 +3171,7 @@ setInterval(()=>{ if(document.visibilityState==='visible') siLoadQuote(); },6000
 /* Günün satırı hangi konulardan gelsin (boş: tüm arşiv) */
 async function siTopicsSheet(){
   const L=await siCall('topicList')||[]; const cur=new Set(S.ui.quoteTopics||[]);
-  if(!L.length) return toast('Satır İzi’nde henüz konusu olan alıntı yok.');
+  if(!L.length) return toast('Kütüphanede henüz konusu olan alıntı yok.');
   modal(`<h3>Günün satırı konuları</h3><p class="muted" style="margin-top:2px;font-size:var(--t-body)">Seçtiğin konulardan gelir. Hiçbirini seçmezsen tüm arşivden gelir.</p>
     <div class="qt-list">${L.map(g=>`<div class="qt-g"><span class="lab">${esc(g.c)}</span>${g.t.map(t=>`<label class="qt-row"><input type="checkbox" data-qt="${esc(t.name)}" ${cur.has(t.name)?'checked':''}><span>${esc(t.name)}</span><small class="muted">${t.n}</small></label>`).join('')}</div>`).join('')}</div>
     <div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost" data-act="siqtall">Tümünü kaldır</button><button class="btn" data-act="siqtsave">${ico('check')} Kaydet</button></div>`);
