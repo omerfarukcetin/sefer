@@ -1635,8 +1635,11 @@ function skippedLine(k){ const ids=Object.keys(skipOf(k)).filter(id=>S.tasks.som
 
 /* ---------- Kütüphane'de "Okuyorum" kitabına dokununca Sefer'in kitap ekranı ---------- */
 async function siOpenFromLib(bid){
+  // Kitap hangi göreve bağlıysa (Kitap oku altındaki kitaplar ya da Dini kitap oku gibi tek kitaplı görev) orası açılır
+  const own=S.tasks.find(t=>t.siBook===bid&&hasBook(t)&&!t.del);
+  if(own){ if(own.parent&&S.tasks.some(x=>x.id===own.parent)){ bkSel[own.parent]=own.id; return openBooks(own.parent); } return openPages(own.id); }
   const P=S.tasks.find(t=>t.type==='books'); if(!P) return toast('Kitap oku görevi yok. Ayarlar’dan ekleyebilirsin.');
-  let c=S.tasks.find(t=>t.siBook===bid&&t.parent===P.id&&hasBook(t));
+  let c=null;
   if(!c){ const b=await siCall('getBook',bid); if(!b) return; if(!b.totalPages){ siOpen('kitap/'+encodeURIComponent(bid)); return toast('Bu kitabın toplam sayfa sayısı yok. Kitap sayfasında ekleyince Sefer’e bağlanır.'); }
     const id=addKid(P.id); c=S.tasks.find(x=>x.id===id); Object.assign(c,{proj:b.title,total:b.totalPages,start:Math.min(b.readPages||0,b.totalPages-1),projStart:dk(),siBook:bid});
     S.siSeen=S.siSeen||{}; S.siSeen[bid]=1; siCall('setProgress',bid,{readPages:b.readPages||0,totalPages:b.totalPages,link:{task:P.name,goal:+P.goal||0,due:'',streak:streakOf(P)}}); save(); }
@@ -1745,7 +1748,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='132';
+const CFG=window.SEFER_CONFIG||{}, VER='133';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
