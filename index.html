@@ -1137,7 +1137,8 @@ function bestOf(t){ let k=firstKey(), end=dk(), run=0, best=0, g=0;
   return best; }
 function rate(t,days=30){ let s=0,d=0,k=dk(); const min=firstKey(); for(let i=0;i<days&&k>=min;i++){ if(scheduled(t,k)&&!excused(k)){ if(k!==dk()||isDone(t,k)){ s++; if(isDone(t,k)) d++; } } k=addDays(k,-1); } return {s,d,p:s?Math.round(d/s*100):0}; }
 /* ================= SAĞLIK, HIZLI SAYAÇ, TEKRARLI HATIRLATMA, EK ZİKİR ================= */
-const inChain = t => !t.nochain;
+/* Zincire sayılma: Evet, Hayır ya da belli bir tarihten itibaren (önceki günler etkilenmez) */
+const inChain = (t,k=dk()) => t.chainFrom ? k>=t.chainFrom : !t.nochain;
 const unitOf = t => t.unit || (t.type==='count'?'':'');
 const TPL = {
   su:{name:'Su iç',hint:'',icon:'drop',type:'count',goal:8,unit:'bardak',quick:true,cat:'saglik',nochain:true,rep:{every:120,from:'09:00',to:'21:00'}},
@@ -1186,7 +1187,7 @@ const todays = () => S.tasks.filter(t=>scheduled(t,dk()));
 /* ---------- zincir: tüm planlı görevlerin yapıldığı günler ---------- */
 function dayState(k){ // full | part | none | ex | rest | fut
   if(k>dk()) return 'fut';
-  const sc=S.tasks.filter(t=>scheduled(t,k)&&inChain(t)); if(!sc.length) return 'rest';
+  const sc=S.tasks.filter(t=>scheduled(t,k)&&inChain(t,k)); if(!sc.length) return 'rest';
   const dn=sc.filter(t=>isDone(t,k)).length;
   if(dn>=chainNeed(sc.length)) return 'full'; if(excused(k)) return 'ex'; return dn?'part':'none';
 }
@@ -1563,10 +1564,12 @@ function vakitNext(){ const v=vakitOf(dk()); if(!v) return null;
 function arcSvg(p,size,sw,col,label,key){ const r=(size-sw)/2, C=2*Math.PI*r, to=`${(C*Math.min(1,Math.max(0,p))).toFixed(1)} ${C.toFixed(1)}`, pv=key!=null&&ringPrev[key]!=null&&ringPrev[key]!==p?`${(C*Math.min(1,Math.max(0,ringPrev[key]))).toFixed(1)} ${C.toFixed(1)}`:null; if(key!=null) ringPrev[key]=p;
   return `<svg class="rsvg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--lapis3)" stroke-width="${sw}"/>${p>0||pv?`<circle class="rarc" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${pv||to}" ${pv?`data-to="${to}"`:''} transform="rotate(-90 ${size/2} ${size/2})"/>`:''}${label!=null?`<text x="50%" y="50%" dy=".35em" text-anchor="middle">${label}</text>`:''}</svg>`; }
 function todayCard(){
-  const T=todays(), k=dk(), d=T.filter(t=>isDone(t,k)).length, TC=T.filter(inChain), dc=TC.filter(t=>isDone(t,k)).length, need=chainNeed(TC.length), linked=TC.length&&dc>=need, vn=vakitNext();
-  const title = !T.length ? 'Bugün dinlenme günü' : `${d} / ${T.length} görev tamam`;
-  const sub = !T.length ? 'Planlı görev yok, zincirin bozulmaz.' : linked ? 'Bugünün halkası eklendi.' : `Zincir için ${need-dc} görev daha`;
-  return `<div class="tday ${linked&&wasLinked===false?'glow':''}">${arcSvg(T.length?d/T.length:0,48,5,linked?'var(--leaf)':'var(--saffron)',T.length?`%${Math.round(d/T.length*100)}`:'–','today')}
+  // Sayı ve yüzde yalnızca zincire sayılan görevlerden; su içme gibi ek görevler ayrıca yazılır
+  const T=todays(), k=dk(), TC=T.filter(t=>inChain(t,k)), dc=TC.filter(t=>isDone(t,k)).length, EX=T.filter(t=>!inChain(t,k)), ed=EX.filter(t=>isDone(t,k)).length, need=chainNeed(TC.length), linked=TC.length&&dc>=need, vn=vakitNext();
+  const title = !T.length ? 'Bugün dinlenme günü' : TC.length ? `${dc} / ${TC.length} görev tamam` : 'Bugün zincire sayılan görev yok';
+  const extra = EX.length ? ` · ek görevler ${ed}/${EX.length}` : '';
+  const sub = (!T.length ? 'Planlı görev yok, zincirin bozulmaz.' : !TC.length ? 'Zincirin bozulmaz.' : linked ? 'Bugünün halkası eklendi.' : `Zincir için ${need-dc} görev daha`) + extra;
+  return `<div class="tday ${linked&&wasLinked===false?'glow':''}">${arcSvg(TC.length?dc/TC.length:0,48,5,linked?'var(--leaf)':'var(--saffron)',TC.length?`%${Math.round(dc/TC.length*100)}`:'–','today')}
     <div class="tdx"><b>${title}</b><small>${sub}</small></div>
     ${vn?`<button class="tdv" data-act="vtoggle" aria-expanded="${vOpen}"><small>${vn.nl}</small><b>${vn.dur}</b></button>`:''}</div>${vOpen?vakitStrip():''}`;
 }
@@ -1750,7 +1753,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='135';
+const CFG=window.SEFER_CONFIG||{}, VER='136';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2014,7 +2017,7 @@ function weekStats(ws){
   for(let k=ws;k<=last;k=addDays(k,1)){ let ds=0,dd=0; const r=S.days[k]||{};
     if(yolOk(k)) yol++; pages+=dayPages(k);
     for(const [id,e] of Object.entries(r.done||{})) if(tmr.has(id)) mins+=(+(e&&e.n)||tmr.get(id));
-    S.tasks.filter(t=>!t.parent&&!isWeekly(t)&&inChain(t)).forEach(t=>{ if(scheduled(t,k)&&!excused(k)){ ds++; s++; C[cat(t)][0]++; if(isDone(t,k)){ dd++; d++; C[cat(t)][1]++; } } });
+    S.tasks.filter(t=>!t.parent&&!isWeekly(t)&&inChain(t,k)).forEach(t=>{ if(scheduled(t,k)&&!excused(k)){ ds++; s++; C[cat(t)][0]++; if(isDone(t,k)){ dd++; d++; C[cat(t)][1]++; } } });
     byDay.push({k,p:ds?dd/ds:null,dd}); }
   S.tasks.filter(t=>!t.parent&&!isWeekly(t)).forEach(t=>{ let a=0,b=0; for(let k=ws;k<=last;k=addDays(k,1)) if(scheduled(t,k)&&!excused(k)){ a++; if(isDone(t,k)) b++; } if(a>=3) per.push({t,p:Math.round(b/a*100),a,b}); });
   const books=[]; S.tasks.filter(t=>!t.quran).forEach(t=>(t.hist||[]).forEach(x=>{ if(x&&x.end>=ws&&x.end<=we) books.push(x.name||'Kitap'); }));
@@ -3019,7 +3022,9 @@ function editTask(id){
       <label><span class="lab">Dakika (önce: eksi)</span><input type="number" value="${esc(t.rv.off||0)}" data-f="rvoff" data-id="${esc(t.id)}"></label></div>${S.cityId?'':'<p class="muted" style="font-size:var(--t-meta)">Önce Ayarlar → Hatırlatma\'dan şehrini seç.</p>'}`:''}
     <label><span class="lab">Grup</span><select data-f="grp" data-id="${esc(t.id)}"><option value="ib" ${t.dini&&t.cat!=='saglik'?'selected':''}>İbadet</option><option value="ge" ${!t.dini&&t.cat!=='saglik'?'selected':''}>Gelişim</option><option value="sa" ${t.cat==='saglik'?'selected':''}>Sağlık</option></select></label>
     ${t.type==='count'?`<div class="g2"><label><span class="lab">Birim</span><input value="${esc(t.unit||'')}" data-f="unit" data-id="${esc(t.id)}" placeholder="bardak, mola…"></label><label class="ck" style="align-self:end"><input type="checkbox" data-f="quick" data-id="${esc(t.id)}" ${t.quick?'checked':''}> Dokununca +1</label></div>`:''}
-    <label class="ck"><input type="checkbox" data-f="inchain" data-id="${esc(t.id)}" ${t.nochain?'':'checked'}> Zincire sayılsın</label>
+    <div class="g2"><label><span class="lab">Zincire sayılsın mı?</span><select data-f="chainmode" data-id="${esc(t.id)}"><option value="yes" ${!t.chainFrom&&!t.nochain?'selected':''}>Evet</option><option value="no" ${!t.chainFrom&&t.nochain?'selected':''}>Hayır (ek görev)</option><option value="from" ${t.chainFrom?'selected':''}>Bir tarihten itibaren</option></select></label>
+      ${t.chainFrom?`<label><span class="lab">Başlangıç</span><input type="date" value="${esc(t.chainFrom)}" data-f="chainfrom" data-id="${esc(t.id)}"></label>`:''}</div>
+    <p class="muted" style="font-size:var(--t-meta);margin-top:-4px">${t.chainFrom?(t.chainFrom>dk()?`${fmtDate(t.chainFrom)} gününe kadar ek görev; o günden itibaren zincire ve yüzdeye sayılır.`:`${fmtDate(t.chainFrom)} gününden beri zincire sayılıyor; önceki günler etkilenmez.`):t.nochain?'Ek görev: zincire ve günlük yüzdeye sayılmaz, ayrıca gösterilir.':'Zincire ve günlük yüzdeye sayılır.'}</p>
     <div class="between"><div style="display:flex;gap:8px"><button class="btn ghost" data-act="mv" data-id="${esc(t.id)}:-1" ${i===0?'disabled':''} aria-label="Yukarı taşı">↑</button><button class="btn ghost" data-act="mv" data-id="${esc(t.id)}:1" ${i===S.tasks.length-1?'disabled':''} aria-label="Aşağı taşı">↓</button></div>
       <button class="btn red" data-act="del" data-id="${esc(t.id)}" id="delb">Görevi sil</button></div></div>`);
 }
@@ -3464,7 +3469,9 @@ document.addEventListener('change',e=>{
   else if(f==='grp'){ t.dini=el.value==='ib'; t.cat=el.value==='sa'?'saglik':''; }
   else if(f==='unit'){ t.unit=el.value.trim(); }
   else if(f==='quick'){ t.quick=el.checked; }
-  else if(f==='inchain'){ t.nochain=!el.checked; }
+  else if(f==='inchain'){ t.nochain=!el.checked; delete t.chainFrom; }
+  else if(f==='chainmode'){ if(el.value==='yes'){ delete t.nochain; delete t.chainFrom; } else if(el.value==='no'){ t.nochain=true; delete t.chainFrom; } else { t.nochain=true; t.chainFrom=t.chainFrom||addDays(dk(),1); } save(); render(); return editTask(t.id); }
+  else if(f==='chainfrom'){ if(el.value) t.chainFrom=el.value; save(); render(); return editTask(t.id); }
   else if(f==='repe'){ t.rep={...(t.rep||{}),every:+el.value}; }
   else if(f==='repf'){ if(el.value) t.rep={...(t.rep||{}),from:el.value}; }
   else if(f==='rept'){ if(el.value) t.rep={...(t.rep||{}),to:el.value}; }
