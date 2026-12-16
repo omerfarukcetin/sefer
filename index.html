@@ -626,6 +626,34 @@ body{background-image:none!important;background:radial-gradient(1200px 380px at 
 .nmzc{margin-top:10px;background:var(--lapis2);border-radius:20px;padding:14px 10px 12px}
 .nmzh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 6px 10px}.nmzh b{font-size:var(--t-item);font-weight:700}.nmzh small{color:var(--mist);font-size:var(--t-meta);text-align:right}
 .nmzv{display:grid;grid-template-columns:repeat(5,1fr)}
+/* Namaz vakitleri sayfası */
+.nmzopen{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:var(--t-item);font-weight:700}.nmzopen .ico{width:16px;height:16px;color:var(--mist)}
+.nz-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:2px 0 6px}
+.nz-top small{display:block;color:var(--mist);font-size:var(--t-meta)}
+.nz-cd{font-size:44px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.05;margin:2px 0}
+.nz-lbl{color:var(--mist);font-size:var(--t-body);font-weight:600}
+.nz-ker{display:flex;gap:8px;align-items:center;background:color-mix(in srgb,var(--coral) 16%,var(--lapis2));border:1px solid color-mix(in srgb,var(--coral) 45%,transparent);color:var(--coral);border-radius:14px;padding:9px 12px;font-size:var(--t-body);font-weight:700;margin:8px 0}
+.nz-ker .ico{width:18px;height:18px;flex:none}
+.nz-arc{display:block;width:100%;height:auto;margin:6px 0 2px}
+.nz-list{display:grid;margin-top:4px}
+.nz-row{display:grid;grid-template-columns:28px 1fr auto auto;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.nz-row:last-child{border-bottom:0}
+.nz-row b{font-size:var(--t-item);font-weight:700}.nz-row .t{font-size:var(--t-item);font-weight:800;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.nz-row .k{color:var(--coral);font-size:var(--t-meta);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nz-row.next b,.nz-row.next .t{color:var(--saffron)}
+.nz-row.past:not(.next) b,.nz-row.past:not(.next) .t{opacity:.6}
+.nz-ck{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;border:2px solid var(--mist);display:grid;place-items:center;box-sizing:border-box}
+.nz-ck.on{background:var(--turq);border-color:var(--turq);color:var(--lapis)}.nz-ck .ico{width:15px;height:15px}
+.nz-ck[disabled]{opacity:.35;cursor:default}
+.nz-ck.nil{border:0}
+.nz-h4{margin:16px 0 6px;font-size:var(--t-body);color:var(--mist);font-weight:700}
+.nz-ext{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nz-ext span{background:var(--lapis3);border-radius:12px;padding:8px 6px;text-align:center}.nz-ext small{display:block;color:var(--mist);font-size:var(--t-tiny);font-weight:700}.nz-ext b{font-variant-numeric:tabular-nums}
+.nz-week{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:var(--t-meta)}
+.nz-week th{color:var(--mist);font-weight:700;text-align:center;padding:4px 2px}.nz-week td{text-align:center;padding:6px 2px;border-top:1px solid var(--line)}
+.nz-week td:first-child,.nz-week th:first-child{text-align:left}.nz-week tr.today td{color:var(--saffron);font-weight:700}
+.nz-note{color:var(--mist);font-size:var(--t-meta);line-height:1.5;margin-top:12px}
+
 .nv{display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 0;font-size:var(--t-tiny);font-weight:700;color:var(--mist)}
 .nv i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--lapis3);transition:background .2s,border-color .2s,transform .2s}
 .nv i .ico{width:19px;height:19px;stroke-width:2.8}
@@ -1576,7 +1604,7 @@ function todayCard(){
 function nmzCard(vnow){
   const k=dk(), v=vakitOf(k), now=new Date(), hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'), late=k<dk(new Date());
   const L=[['sabah','Sabah','imsak'],['ogle','Öğle','ogle'],['ikindi','İkindi','ikindi'],['aksam','Akşam','aksam'],['yatsi','Yatsı','yatsi']], dn=L.filter(([id])=>prayed(k,id)).length;
-  return `<div class="nmzc"><div class="nmzh"><b>Namaz</b><small>${dn} / 5 kılındı${dn<5?nmzInfo():''}</small></div><div class="nmzv">${L.map(([id,lb,vk])=>{ const d=prayed(k,id), open=late||!v||v[vk]<=hm, nowv=vnow===id;
+  return `<div class="nmzc"><div class="nmzh"><button class="nmzopen" data-act="nmzopen" aria-label="Namaz vakitleri ayrıntısı">Namaz vakitleri<span class="chev" style="font-size:18px;padding:0">›</span></button><small>${dn} / 5 kılındı${dn<5?nmzInfo():''}</small></div><div class="nmzv">${L.map(([id,lb,vk])=>{ const d=prayed(k,id), open=late||!v||v[vk]<=hm, nowv=vnow===id;
     return `<button class="nv ${d?'on':''} ${!d&&open&&nowv?'now':''} ${id===justPrayed?'pop':''}" data-act="nmzpr" data-id="${id}" ${!d&&!open?'disabled':''} aria-pressed="${d}" aria-label="${lb} namazı ${d?'kılındı':'kılınmadı'}"><i>${d?ico('check'):''}</i><span>${lb}</span>${v&&v[vk]?`<em>${dot(v[vk])}</em>`:S.cityId?'<em class="sk">00.00</em>':''}</button>`; }).join('')}</div></div>`;
 }
 
@@ -1753,7 +1781,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='136';
+const CFG=window.SEFER_CONFIG||{}, VER='137';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2378,6 +2406,57 @@ const pushOn = () => { try{ return !!localStorage.getItem(PEP); }catch(e){ retur
 const atOf = (k,hm) => { const [y,m,d]=k.split('-').map(Number), [h,mi]=hm.split(':').map(Number); return new Date(y,m-1,d,h,mi).getTime(); };
 /* ---------- namaz vakti bildirimleri ---------- */
 const NMZ_END={sabah:'gunes',ogle:'ikindi',ikindi:'aksam',aksam:'yatsi',yatsi:'imsak'};
+/* ================= NAMAZ VAKİTLERİ SAYFASI: geri sayım, güneş yayı, kerahat vakitleri ================= */
+// namazvakti.com günlük dizisi: 0 imsak, 1 sabah, 2 güneş, 3 işrak, 4 istiva (kerahat başı), 5 öğle, 6 ikindi, 7 asr-ı sani, 8 isfirar, 9 akşam, 10 iştibak, 11 yatsı, 12 işa-i sani, 13 kıble saati
+const vakitRaw = k => (S.cityId&&VK.id===S.cityId&&VK.days&&VK.days[k])||null;
+const hmMin = hm => { const [h,m]=String(hm).split(':').map(Number); return h*60+m; };
+function kerahatOf(k){ const a=vakitRaw(k); if(!a) return [];
+  return [['gunes','Güneş doğarken',a[2],a[3]],['ogle','Güneş tepedeyken (istiva)',a[4],a[5]],['aksam','Güneş batarken (isfirar)',a[8],a[9]]].filter(x=>x[2]&&x[3]&&x[2]<x[3]); }
+function nzNext(){ const k=dk(), v=vakitOf(k); if(!v) return null; const now=new Date(), nm=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  const L=[['imsak','İmsak'],['gunes','Güneş'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı']];
+  for(const [id,l] of L) if(v[id]&&hmMin(v[id])>nm){ const d=new Date(now); d.setHours(0,hmMin(v[id]),0,0); return {id,l,at:d}; }
+  const t=vakitOf(addDays(k,1)); if(t&&t.imsak){ const d=new Date(now); d.setDate(d.getDate()+1); d.setHours(0,hmMin(t.imsak),0,0); return {id:'imsak',l:'İmsak',at:d,tom:true}; } return null; }
+const nzCdText = ms => { const s=Math.max(0,Math.floor(ms/1000)), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`; };
+function nzKerNow(){ const now=new Date(), nm=now.getHours()*60+now.getMinutes(); return kerahatOf(dk()).find(x=>nm>=hmMin(x[2])&&nm<hmMin(x[3]))||null; }
+function nzArc(k){ const v=vakitOf(k), a=vakitRaw(k); if(!v||!a) return '';
+  const W=340, H=150, cx=W/2, by=128, R=150, ang0=Math.PI*0.93, ang1=Math.PI*0.07; // imsaktan yatsıya uzanan yay
+  const t0=hmMin(v.imsak), t1=hmMin(v.yatsi), pos=hm=>{ const f=Math.min(1,Math.max(0,(hmMin(hm)-t0)/(t1-t0))), A=ang0+(ang1-ang0)*f; return [cx+R*Math.cos(A)*1.06, by+18-Math.sin(A)*R*0.78]; };
+  const path=(h1,h2)=>{ const n=24; let d=''; for(let i=0;i<=n;i++){ const m=hmMin(h1)+(hmMin(h2)-hmMin(h1))*i/n, hm=`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.round(m%60)).padStart(2,'0')}`, [x,y]=pos(hm); d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); } return d; };
+  const now=new Date(), hm=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`, today=k===dk();
+  const day=path(v.gunes,v.aksam), [gx,gy]=pos(v.gunes), [ax,ay]=pos(v.aksam);
+  const marks=[['imsak',v.imsak],['gunes',v.gunes],['ogle',v.ogle],['ikindi',v.ikindi],['aksam',v.aksam],['yatsi',v.yatsi]].map(([id,t])=>{ const [x,y]=pos(t); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${today&&t<=hm?'var(--white)':'var(--mist)'}"/>`; }).join('');
+  const ker=kerahatOf(k).map(x=>`<path d="${path(x[2],x[3])}" fill="none" stroke="var(--coral)" stroke-width="6" stroke-linecap="round"/>`).join('');
+  const sun=today&&hm>=v.imsak&&hm<=v.yatsi?(()=>{ const [x,y]=pos(hm), up=hm>=v.gunes&&hm<v.aksam; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${up?11:8}" fill="${up?'var(--saffron)':'var(--lapis)'}" stroke="var(--saffron)" stroke-width="3"/>`; })():'';
+  return `<svg class="nz-arc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gün boyunca güneşin yolu ve kerahat vakitleri">
+    <path d="${day} L${ax.toFixed(1)} ${by+18} L${gx.toFixed(1)} ${by+18} Z" fill="color-mix(in srgb,var(--saffron) 12%,transparent)"/>
+    <path d="${path(v.imsak,v.yatsi)}" fill="none" stroke="var(--lapis3)" stroke-width="3"/><path d="${day}" fill="none" stroke="var(--mist)" stroke-width="3"/>
+    <line x1="10" x2="${W-10}" y1="${by+18}" y2="${by+18}" stroke="var(--line)" stroke-width="1.5"/>${ker}${marks}${sun}</svg>`; }
+let nzTimer=null;
+function openNamaz(){
+  const k=dk(), v=vakitOf(k), a=vakitRaw(k);
+  if(!v||!a){ modal(`<h3>Namaz vakitleri</h3><p class="muted" style="margin:6px 0 12px;line-height:1.5">Vakitleri görmek için önce şehrini seç.</p><button class="btn" data-act="nzset">Ayarlar'a git</button>`); return; }
+  const now=new Date(), hm=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`, nx=nzNext(), kn=nzKerNow(), KR={}; kerahatOf(k).forEach(x=>{ KR[x[0]]=x; });
+  const rows=[['imsak','İmsak',null],['gunes','Güneş',null],['ogle','Öğle','ogle'],['ikindi','İkindi','ikindi'],['aksam','Akşam','aksam'],['yatsi','Yatsı','yatsi']].map(([id,l,nid])=>{
+    nid=id==='imsak'?'sabah':nid; const lb=id==='imsak'?'İmsak · Sabah':l, d=nid&&prayed(k,nid), open=nid&&v[id==='imsak'?'sabah':id]<=hm, kr=KR[id];
+    return `<div class="nz-row ${nx&&!nx.tom&&nx.id===id?'next':''} ${v[id]<=hm?'past':''}">
+      ${nid?`<button class="nz-ck ${d?'on':''}" data-act="nzpr" data-id="${nid}" ${!d&&!open?'disabled':''} aria-pressed="${!!d}" aria-label="${l} namazı ${d?'kılındı':'kılınmadı'}">${d?ico('check'):''}</button>`:`<span class="nz-ck nil"></span>`}
+      <b>${lb}</b><span class="k">${kr?`Kerahat ${kr[2]}–${kr[3]}`:''}</span><span class="t">${v[id]}</span></div>`; }).join('');
+  const ext=[['İşrak',a[3]],['Asr-ı sâni',a[7]],['İsfirar',a[8]],['İştibak',a[10]],['İşâ-i sâni',a[12]],['Kıble saati',a[13]]].filter(x=>x[1]).map(([l,t])=>`<span><small>${l}</small><b>${t}</b></span>`).join('');
+  const week=Array.from({length:7},(_,i)=>{ const kk=addDays(k,i), w=vakitOf(kk); if(!w) return ''; const dd=kDate(kk);
+    return `<tr class="${i?'':'today'}"><td>${i?dd.toLocaleDateString('tr-TR',{weekday:'short',day:'numeric'}):'Bugün'}</td>${['imsak','gunes','ogle','ikindi','aksam','yatsi'].map(id=>`<td>${w[id]||''}</td>`).join('')}</tr>`; }).join('');
+  modal(`<div class="nz-top"><div><h3 style="margin:0">Namaz vakitleri</h3><small>${esc(VK.name||'')} · ${hLabel(k)}</small><small>${kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</small></div></div>
+    ${nx?`<div class="nz-lbl" id="nzl">${nx.tom?'Yarın ':''}${VDAT[nx.id]||nx.l} kalan</div><div class="nz-cd" id="nzcd">${nzCdText(nx.at-now)}</div>`:''}
+    ${kn?`<div class="nz-ker" role="status">${ico('bell')}<span>Şu an kerahat vakti · ${kn[3]}'e kadar namaz kılınmaz</span></div>`:''}
+    ${nzArc(k)}
+    <div class="nz-list">${rows}</div>
+    <div class="nz-h4">Diğer vakitler</div><div class="nz-ext">${ext}</div>
+    <div class="nz-h4">Önümüzdeki 7 gün</div><table class="nz-week"><thead><tr><th></th><th>İmsak</th><th>Güneş</th><th>Öğle</th><th>İkindi</th><th>Akşam</th><th>Yatsı</th></tr></thead><tbody>${week}</tbody></table>
+    <p class="nz-note"><b>Kerahat vakitleri:</b> güneş doğarken (doğuştan işrak vaktine kadar), güneş tepedeyken (istivadan öğle vaktine kadar) ve güneş batarken (isfirardan akşam vaktine kadar). Bu vakitlerde farz, vacip ve nafile namaz kılınmaz; o günün ikindi namazı vaktinde kılınamadıysa isfirarda kerahetle de olsa kılınır. Vakitler namazvakti.com hesabına göredir.</p>`);
+  clearInterval(nzTimer);
+  nzTimer=setInterval(()=>{ const el=document.getElementById('nzcd'); if(!el||!$('modal').classList.contains('open')){ clearInterval(nzTimer); return; } const n=nzNext(); if(!n) return; const ms=n.at-new Date(); if(ms<=0) return openNamaz(); el.textContent=nzCdText(ms); },1000);
+  afterClose=()=>{ clearInterval(nzTimer); render(); };
+}
+
 const dot = hm => String(hm||'').replace(':','.');
 const prayed = (k,id) => !!(S.days[k]&&S.days[k].nmz&&S.days[k].nmz[id]);
 function markPrayed(id,k=dk(),val,quiet){ const r=S.days[k]=S.days[k]||{done:{}}; r.nmz=r.nmz||{}; r.nmz[id]= val==null ? !r.nmz[id] : val; save(); render(); const l=(NAMAZ.find(x=>x[0]===id)||[])[1]||''; if(quiet){ vib(12); return; } toast(r.nmz[id]?`${l} kılındı olarak işaretlendi.`:`${l} işareti kaldırıldı.`); }
@@ -3344,6 +3423,9 @@ const ACT={
   zksave:()=>{ const n=($('zk_n').value||'').trim(), c=Math.round(+$('zk_c').value||0); if(!n) return toast('Zikrin adını yaz.'); if(c<=0) return toast('Kaç kez çektiğini yaz.');
     const r=rec(); r.zk=r.zk||{}; r.zk[n]=(r.zk[n]||0)+c; save(); render(); openZikir(); toast(`${n} ${r.zk[n]} oldu.`); },
   zkdel:n=>{ const r=rec(); if(r.zk){ delete r.zk[n]; if(!Object.keys(r.zk).length) delete r.zk; } save(); render(); openZikir(); },
+  nmzopen:()=>openNamaz(),
+  nzset:()=>{ closeModal(); tab='ayarlar'; render(); },
+  nzpr:v=>{ if(prayed(dk(),v)&&!confirmTwice('nmzun'+v)) return toast(`${(NAMAZ.find(x=>x[0]===v)||[])[1]} işaretini kaldırmak için tekrar dokun.`); const r=rec(dk()); r.nmz=r.nmz||{}; r.nmz[v]=!r.nmz[v]; save(); vib(12); const sc=$('sheet').scrollTop; openNamaz(); $('sheet').scrollTop=sc; },
   nmzpr:v=>{ if(prayed(dk(),v)&&!confirmTwice('nmzun'+v)) return toast(`${(NAMAZ.find(x=>x[0]===v)||[])[1]} işaretini kaldırmak için tekrar dokun.`); justPrayed=v; setTimeout(()=>{ justPrayed=''; },900); markPrayed(v,dk(),undefined,true); },
   rapor:()=>openRapor(),
   rapwk:k=>openRapor(k),
