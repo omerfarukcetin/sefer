@@ -1781,7 +1781,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='137';
+const CFG=window.SEFER_CONFIG||{}, VER='138';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2834,7 +2834,8 @@ function saveBook(id){
   if(!t.parent){ if(dueMode&&!d) return toast('Bitiş tarihini seç.'); if(!dueMode&&!g) return toast('Günlük sayfa sayısını yaz.'); }
   const newBook = !t.quran && $('bk_n') && ($('bk_n').value.trim()!==(t.proj||'') || +t.total!==tot);
   if(!t.quran){ t.proj=$('bk_n').value.trim()||'Kitap'; t.total=tot; }
-  if($('bk_sel')){ const nb=$('bk_sel').value; if(t.siBook&&t.siBook!==nb) siCall('unlink',t.siBook); if(nb) t.siBook=nb; else delete t.siBook; }
+  if($('bk_sel')){ const nb=$('bk_sel').value; if(t.siBook&&t.siBook!==nb) siCall('unlink',t.siBook);
+    if(nb){ S.tasks.forEach(o=>{ if(o!==t&&o.siBook===nb) delete o.siBook; }); t.siBook=nb; } else delete t.siBook; }   // kitap başka göreve bağlıysa bağ bu göreve taşınır
   if(newBook || !t.projStart){ t.projStart = dk(); t.start = cur - todayPages(t); }
   else { const h=hProg(t); t.start=(+t.start||0)+(cur-h.raw); }
   const hic=dueMode&&$('bk_dh')&&!$('bk_dh').hidden;
@@ -3236,13 +3237,26 @@ async function siInbox(){
 window.addEventListener('storage',e=>{ if(e.key==='satir-izi-sefer-inbox'&&e.newValue&&e.newValue!=='[]') siInbox(); if(e.key==='satir-izi-external-change'||e.key==='satir-izi-sync') siAutoAdd(); });
 async function siPicker(t){
   const box=$('bk_si'); if(!box) return; const b=await siBridge(); if(!b||!$('bk_si')) return;
-  const used=new Set(S.tasks.filter(x=>x.siBook&&x.id!==t.id&&hasBook(x)).map(x=>x.siBook));
-  const books=((await siCall('listBooks'))||[]).filter(x=>!used.has(x.id)||x.id===t.siBook); if(!$('bk_si')) return;
-  if(!books.length){ box.innerHTML=`<p class="muted" style="font-size:var(--t-meta);margin:0 0 4px">Kütüphane sekmesinde kitap eklersen buradan seçip bağlayabilirsin; sayfa ilerlemen iki tarafta da görünür.</p>`; return; }
-  box.innerHTML=`<label><span class="lab">Kütüphaneden seç</span><select id="bk_sel"><option value="">Bağlama, kitabı elle gir</option>${books.map(x=>`<option value="${esc(x.id)}" ${x.id===t.siBook?'selected':''}>${esc(x.title)}${x.author?' — '+esc(x.author):''}${x.linked&&x.id!==t.siBook?' (başka göreve bağlı)':''}</option>`).join('')}</select></label>`;
-  $('bk_sel').addEventListener('change',()=>{ const x=books.find(k=>k.id===$('bk_sel').value); if(!x) return;
+  // Kütüphanedeki bütün kitaplar listelenir; başka göreve bağlı olan da seçilebilir (bağ bu göreve taşınır)
+  const owner=new Map(S.tasks.filter(x=>x.siBook&&x.id!==t.id&&hasBook(x)).map(x=>[x.siBook,x]));
+  const tName=x=>{ const P=x.parent&&S.tasks.find(y=>y.id===x.parent); return P?P.name:x.name; };
+  const all=(await siCall('listBooks',true))||[]; if(!$('bk_si')) return;
+  const refresh=`<button type="button" class="linkb" style="font-size:var(--t-meta)" id="bk_sir">${ico('refresh')} Listeyi yenile</button>`;
+  if(!all.length){ box.innerHTML=`<p class="muted" style="font-size:var(--t-meta);margin:0 0 4px">Kütüphane sekmesinde kitap eklersen buradan seçip bağlayabilirsin; sayfa ilerlemen iki tarafta da görünür.</p>${refresh}`; siPickRefresh(t); return; }
+  const free=all.filter(x=>x.type!=='makale'&&!owner.has(x.id)), busy=all.filter(x=>x.type!=='makale'&&owner.has(x.id)), arts=all.filter(x=>x.type==='makale');
+  const opt=x=>`<option value="${esc(x.id)}" ${x.id===t.siBook?'selected':''}>${esc(x.title)}${x.author?' — '+esc(x.author):''}${owner.has(x.id)?' · şu an: '+esc(tName(owner.get(x.id))):''}</option>`;
+  const grp=(l,L)=>L.length?`<optgroup label="${l}">${L.map(opt).join('')}</optgroup>`:'';
+  box.innerHTML=`<label><span class="lab">Kütüphaneden seç</span><select id="bk_sel"><option value="">Bağlama, kitabı elle gir</option>${grp('Kütüphanedeki kitaplar',free)}${grp('Başka göreve bağlı (seçersen bu göreve taşınır)',busy)}${grp('Makaleler',arts)}</select></label>
+    <div class="between" style="margin:2px 0 4px"><small class="muted" style="font-size:var(--t-meta)">Yeni eklediğin kitap görünmüyorsa listeyi yenile.</small>${refresh}</div>`;
+  $('bk_sel').addEventListener('change',()=>{ const x=all.find(k=>k.id===$('bk_sel').value); if(!x) return;
+    if(owner.has(x.id)) toast(`Bu kitap "${tName(owner.get(x.id))}" görevinden alınıp bu göreve bağlanacak.`);
     $('bk_n').value=x.title; if(x.totalPages) $('bk_t').value=x.totalPages; if(x.readPages!=null) $('bk_c').value=x.readPages; bookInfo(); });
+  siPickRefresh(t);
 }
+// Kütüphane arka planda açılıp bulutla eşitlenir, ardından liste yeniden okunur (başka cihazda eklenen kitap da gelir)
+function siPickRefresh(t){ const btn=$('bk_sir'); if(!btn) return;
+  btn.onclick=()=>{ btn.disabled=true; btn.lastChild.textContent=' Yenileniyor…'; siEnsure(); try{ const f=$('siWrap')&&$('siWrap').querySelector('iframe'); f&&f.contentWindow.postMessage({type:'si-sync'},location.origin); }catch(_){}
+    setTimeout(()=>{ if($('bk_si')) siPicker(t); },2500); }; }
 /* Günün satırı: her namaz vaktinde başka bir alıntı; "Başka bir satır" ile rastgele */
 const SIQ_LBL={sabah:'Sabah vaktinin satırı',ogle:'Öğle vaktinin satırı',ikindi:'İkindi vaktinin satırı',aksam:'Akşam vaktinin satırı',yatsi:'Yatsı vaktinin satırı'};
 function siQKey(){ const v=currentVakit(); return dk()+'|'+(v||('s'+Math.floor(new Date().getHours()/4))); }
