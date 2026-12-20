@@ -1790,7 +1790,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='142';
+const CFG=window.SEFER_CONFIG||{}, VER='143';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1829,9 +1829,7 @@ function mergeTasks(older,newer){
     let t = !a?b : !b?a : (+a.u||0)>(+b.u||0)?a:b;
     const tu=+t.u||0, lone=!a?'b':!b?'a':'';
     if(tdel[id] && tdel[id]>=tu) continue;                            // silinmiş
-    if(lone && !tu && (lone==='a'?+newer.updatedAt||0:+older.updatedAt||0)>0 && !t.u){
-      // eski sürümden kalma, iz bırakmadan diğer cihazda silinmiş olabilir: yalnızca yeni taraftaysa tut
-      if(lone==='a') continue; }
+    // Yalnız bir tarafta olan görev artık sessizce düşürülmez: silme yalnızca silme izi (tdel) ile olur.
     out.set(id,t);
   }
   const ordSrc=(+older.tordU||0)>(+newer.tordU||0)?older:newer, other=ordSrc===older?newer:older;
@@ -1911,6 +1909,39 @@ async function initCloud(){
 }
 
 /* Eşitleme teşhisi: bu cihazdaki veri ile buluttaki veri yan yana (gün sayısı, son işaretli gün, zincir, sürüm) */
+
+/* Görev onarımı: geçmiş günlerde işareti olup görev listesinde olmayan görevleri geri getirir,
+   hiç işaretlenmeyen (başka cihazdan karışmış) görevleri kaldırır. Günlerin işaretleri hiç silinmez. */
+const VK_SUF=/^(.*?)(sabah|ogle|ikindi|aksam|yatsi)$/;
+function orphanTasks(){
+  const have=new Set(S.tasks.map(t=>t.id)), O={};
+  for(const [k,d] of Object.entries(S.days||{})) for(const [id,e] of Object.entries((d&&d.done)||{})){ if(have.has(id)) continue;
+    const o=O[id]||(O[id]={id,n:0,first:k,last:k,vals:[]}); o.n++; if(k<o.first) o.first=k; if(k>o.last) o.last=k; o.vals.push(+(e&&e.n)||0); }
+  const span=o=>{ let n=0; for(let k=o.first;k<=o.last&&n<400;k=addDays(k,1)) n++; return n; };
+  return Object.values(O).filter(o=>o.last>=addDays(dk(),-90)).map(o=>{ o.rate=o.n/Math.max(1,span(o)); o.kid=VK_SUF.test(o.id)||/^km/.test(o.id); o.daily=!o.kid&&o.n>=3&&o.rate>=0.6; return o; })
+    .sort((a,b)=>(b.daily-a.daily)||b.n-a.n); }
+function orphanGuess(o){ const v=o.vals.filter(x=>x>0).sort((a,b)=>a-b), med=v.length?v[Math.floor(v.length/2)]:0, d=DEF_TASKS.find(t=>t.id===o.id), m=o.id.match(VK_SUF);
+  const NM={kitap:'Kitap oku',kuran:"Kur'an-ı Kerim oku",tesbih:'Tesbihat',sadaka:'Sadaka',salavat:'Salavat',ingilizce:'İngilizce',hatim:'Hatim',su:'Su iç'};
+  const VN={sabah:'Sabah',ogle:'Öğle',ikindi:'İkindi',aksam:'Akşam',yatsi:'Yatsı'};
+  return { name: d?d.name : NM[o.id] || (m?VN[m[2]]+' ':'') , type: med>1?'count':'check', goal: med>1?med:0,
+    hint: med>1?`genelde ${med}`:'yapıldı / yapılmadı', vakit: m?VN[m[2]]:'' }; }
+function idleTasks(){ const from=addDays(dk(),-30); return S.tasks.filter(t=>!t.parent&&scheduled(t,dk())&&inChain(t)&&!Object.entries(S.days).some(([k,d])=>k>=from&&d&&d.done&&d.done[t.id])); }
+function openRepair(){
+  const O=orphanTasks(), I=idleTasks(), d=k=>kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+  modal(`<h3>Görevleri onar</h3><p class="muted" style="margin:4px 0 10px;font-size:var(--t-meta);line-height:1.45">Günlerdeki işaretlerin duruyor; zincir, o günlerin görevleri listede olmadığı için kırık görünüyor. Her gün işaretlediğin kayıp görevler seçili geldi; adlarını yazıp geri getir (alt görev ve ara sıra yapılan kayıtları seçmene gerek yok), son 30 günde hiç işaretlemediğin görevleri kaldır. Zincir hemen yeniden hesaplanır.</p>
+    ${O.length?`<h4 style="margin:10px 0 6px">Kayıp görevler (${O.length})</h4>${O.map(o=>{ const g=orphanGuess(o); return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><label class="ck" style="align-items:flex-start"><input type="checkbox" data-rp="${esc(o.id)}" ${o.daily?'checked':''}> <span><b>${o.n} gün işaretli</b>${o.kid?' <span class="muted">(alt görev kaydı)</span>':o.daily?'':' <span class="muted">(ara sıra)</span>'} <span class="muted">· ${d(o.first)} – ${d(o.last)} · ${esc(g.hint)}${g.vakit?' · '+g.vakit+' vakti':''}</span></span></label>
+      <input class="input" style="margin-top:6px;width:100%" data-rpn="${esc(o.id)}" placeholder="Görevin adı" value="${esc(g.name.trim())}"></div>`; }).join('')}`:'<p class="muted">Kayıp görev yok.</p>'}
+    ${I.length?`<h4 style="margin:14px 0 6px">Son 30 günde hiç işaretlenmeyenler</h4>${I.map(t=>`<label class="ck" style="padding:6px 0"><input type="checkbox" data-rx="${esc(t.id)}" ${DEF_TASKS.some(x=>x.id===t.id)?'checked':''}> ${esc(t.name)} <span class="muted">· kaldır</span></label>`).join('')}`:''}
+    <button class="btn" style="width:100%;margin-top:14px" data-act="rpgo">Onar</button>
+    <p class="muted" style="font-size:var(--t-meta);margin-top:8px">Önce bir yedek alınır; Ayarlar › Hesap › Yedekler'den geri dönebilirsin.</p>`); }
+function doRepair(){
+  bakSave('onarmadan-once'); const now=Date.now(), O=orphanTasks(); let add=0, rm=0;
+  document.querySelectorAll('[data-rp]').forEach(c=>{ if(!c.checked) return; const id=c.dataset.rp, o=O.find(x=>x.id===id); if(!o) return; const g=orphanGuess(o);
+    const nm=((document.querySelector(`[data-rpn="${CSS.escape(id)}"]`)||{}).value||'').trim()||g.name.trim()||'Geri gelen görev';
+    if(S.tdel) delete S.tdel[id];
+    S.tasks.push({id,name:nm,hint:'',icon:'star',type:g.type,goal:g.goal,dini:false,days:[...ALL],remind:'',since:o.first,u:now}); add++; });
+  document.querySelectorAll('[data-rx]').forEach(c=>{ if(!c.checked) return; const i=S.tasks.findIndex(t=>t.id===c.dataset.rx); if(i>=0){ S.tasks.splice(i,1); rm++; } });
+  save(); closeModal(); render(); toast(`${add} görev geri geldi${rm?`, ${rm} görev kaldırıldı`:''}. Zincir: ${chainNow()} gün.`); }
 function stateSummary(X){ const keep=S; let r;
   try{ S=X; const ks=Object.keys(S.days||{}).filter(k=>Object.keys((S.days[k]||{}).done||{}).length).sort();
     r={days:ks.length,last:ks[ks.length-1]||'',chain:chainNow(),tasks:(S.tasks||[]).filter(t=>!t.parent).length,at:+S.updatedAt||0,ver:+S.appVer||0}; }
@@ -3192,7 +3223,7 @@ function vAyarlar(){
     body=accountHtml()+`<div class="panel"><h3>Yedek</h3><p class="muted" style="font-size:var(--t-body);line-height:1.45">Verilerin bu tarayıcıda saklanıyor. Ara ara yedeği kopyalayıp bir yere kaydet. Başka bir cihazda metni yapıştırıp “Yedeği yükle” ile devam edebilirsin.</p>
       <textarea id="bk" style="margin-top:10px" aria-label="Yedek metni">${esc(JSON.stringify(S))}</textarea>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" data-act="copy">Kopyala</button><button class="btn ghost" data-act="bakdl">Dosya olarak indir</button><button class="btn ghost" data-act="import">Yedeği yükle</button></div>
-      <button class="btn ghost" style="margin-top:8px;width:100%" data-act="chdiag">Zincir neden kırıldı?</button></div>
+      <button class="btn ghost" style="margin-top:8px;width:100%" data-act="chdiag">Zincir neden kırıldı?</button><button class="btn" style="margin-top:8px;width:100%" data-act="rpopen">Görevleri onar</button></div>
       <div class="panel"><h3>Baştan başla</h3><p class="muted" style="font-size:var(--t-body);line-height:1.45">Tüm geçmişin ve görevlerin silinir. Önce yedek almanı öneririm.</p>
       <button class="btn red" style="margin-top:10px" data-act="reset" id="rst">Sıfırla</button></div>`;
   }
@@ -3570,6 +3601,8 @@ const ACT={
     const ics=lines.concat(['END:VCALENDAR']).join('\r\n');
     try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='sefer-hatirlatmalar.ics'; document.body.appendChild(a); a.click(); a.remove();
       toast('Hatırlatma dosyası indirildi. Açınca takvimine eklenir.'); }catch(e){ toast('Bu sayfada dosya indirilemiyor. GitHub adresinden dene.'); } },
+  rpopen:()=>openRepair(),
+  rpgo:()=>doRepair(),
   bakdl:()=>{ const b=new Blob([JSON.stringify(S)],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='sefer-yedek-'+dk()+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000); toast('Yedek dosyası indirildi.'); },
   chdiag:()=>{ const rows=[]; for(let i=0;i<35;i++){ const k=addDays(dk(),-i), sc=S.tasks.filter(t=>scheduled(t,k)&&inChain(t,k)), dn=sc.filter(t=>isDone(t,k)), st=dayState(k), miss=sc.filter(t=>!isDone(t,k));
       rows.push(`<tr><td>${kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}</td><td>${{full:'✓ tam',part:'kısmen',none:'boş',ex:'mazeret',rest:'görev yok',fut:'—'}[st]||st}</td><td>${dn.length}/${sc.length} (gereken ${sc.length?chainNeed(sc.length):0})</td><td style="text-align:left;font-size:var(--t-tiny)">${esc(miss.map(t=>t.name).join(', '))}</td></tr>`); }
