@@ -1790,7 +1790,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='141';
+const CFG=window.SEFER_CONFIG||{}, VER='142';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -3191,7 +3191,8 @@ function vAyarlar(){
   } else {
     body=accountHtml()+`<div class="panel"><h3>Yedek</h3><p class="muted" style="font-size:var(--t-body);line-height:1.45">Verilerin bu tarayıcıda saklanıyor. Ara ara yedeği kopyalayıp bir yere kaydet. Başka bir cihazda metni yapıştırıp “Yedeği yükle” ile devam edebilirsin.</p>
       <textarea id="bk" style="margin-top:10px" aria-label="Yedek metni">${esc(JSON.stringify(S))}</textarea>
-      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" data-act="copy">Kopyala</button><button class="btn ghost" data-act="import">Yedeği yükle</button></div></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" data-act="copy">Kopyala</button><button class="btn ghost" data-act="bakdl">Dosya olarak indir</button><button class="btn ghost" data-act="import">Yedeği yükle</button></div>
+      <button class="btn ghost" style="margin-top:8px;width:100%" data-act="chdiag">Zincir neden kırıldı?</button></div>
       <div class="panel"><h3>Baştan başla</h3><p class="muted" style="font-size:var(--t-body);line-height:1.45">Tüm geçmişin ve görevlerin silinir. Önce yedek almanı öneririm.</p>
       <button class="btn red" style="margin-top:10px" data-act="reset" id="rst">Sıfırla</button></div>`;
   }
@@ -3569,6 +3570,12 @@ const ACT={
     const ics=lines.concat(['END:VCALENDAR']).join('\r\n');
     try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='sefer-hatirlatmalar.ics'; document.body.appendChild(a); a.click(); a.remove();
       toast('Hatırlatma dosyası indirildi. Açınca takvimine eklenir.'); }catch(e){ toast('Bu sayfada dosya indirilemiyor. GitHub adresinden dene.'); } },
+  bakdl:()=>{ const b=new Blob([JSON.stringify(S)],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='sefer-yedek-'+dk()+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000); toast('Yedek dosyası indirildi.'); },
+  chdiag:()=>{ const rows=[]; for(let i=0;i<35;i++){ const k=addDays(dk(),-i), sc=S.tasks.filter(t=>scheduled(t,k)&&inChain(t,k)), dn=sc.filter(t=>isDone(t,k)), st=dayState(k), miss=sc.filter(t=>!isDone(t,k));
+      rows.push(`<tr><td>${kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}</td><td>${{full:'✓ tam',part:'kısmen',none:'boş',ex:'mazeret',rest:'görev yok',fut:'—'}[st]||st}</td><td>${dn.length}/${sc.length} (gereken ${sc.length?chainNeed(sc.length):0})</td><td style="text-align:left;font-size:var(--t-tiny)">${esc(miss.map(t=>t.name).join(', '))}</td></tr>`); }
+    const cnt=S.tasks.filter(t=>!t.parent).map(t=>t.name), dup=cnt.filter((n,i)=>cnt.indexOf(n)!==i);
+    modal(`<h3>Zincir neden kırıldı?</h3><p class="muted" style="margin:4px 0 8px;font-size:var(--t-meta);line-height:1.45">Zincir ${chainNow()} gün. Bir gün, o gün zincire sayılan görevlerin en az %${chainPct()}'i yapılınca tam sayılır. ${dup.length?`<b style="color:var(--coral)">İki kez görünen görev: ${esc([...new Set(dup)].join(', '))}</b>`:''}</p>
+      <table class="nz-week"><thead><tr><th>Gün</th><th>Durum</th><th>Yapılan</th><th style="text-align:left">Yapılmayan</th></tr></thead><tbody>${rows.join('')}</tbody></table>`); },
   copy:()=>{ const v=$('bk').value, sel=()=>{ $('bk').select(); toast('Metni seçtim, kopyalayabilirsin.'); }; try{ navigator.clipboard.writeText(v).then(()=>toast('Yedek kopyalandı.'),sel); }catch(e){ sel(); } },
   import:()=>{ try{ const o=JSON.parse($('bk').value); if(!o||typeof o!=='object'||!o.days) throw 0; S=merge(o); S.tasks.forEach(t=>{ if(!t.icon) t.icon=t.res||'star'; if(!Array.isArray(t.days)) t.days=[...ALL]; if(t.remind==null) t.remind=''; }); save(); toast('Yedek yüklendi.'); render(); }
     catch(e){ toast('Bu metin bir Sefer yedeği değil. Kopyaladığın metnin tamamını yapıştır.'); } },
