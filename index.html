@@ -1092,7 +1092,8 @@ const DEF_TASKS = [
   {id:'spor',  name:'Spor yap', hint:'20 dakika', icon:'guc', type:'timer', goal:20},
   {id:'ing',   name:'İngilizce konuş', hint:'10 dakika sesli pratik', icon:'lisan', type:'timer', goal:10}
 ];
-const EXCUSES = 2;
+const EXCUSES = 3;   // varsayılan; Ayarlar › Görevler › Mazeret hakkı ile değişir
+const excuseMax = () => { const n=+(S.ui&&S.ui.excuses); return Number.isFinite(n)&&n>=0&&n<=10&&S.ui.excuses!=null?n:EXCUSES; };
 
 /* ================= DURUM ================= */
 const KEY='sefer-v1';
@@ -1225,7 +1226,7 @@ function chainFrom(k){ const min=firstKey(); let n=0,g=0; while(k>=min && g++<40
 function chainNow(){ const t=dk(); return dayState(t)==='full' ? chainFrom(t) : chainFrom(addDays(t,-1)); }
 function chainBest(){ let k=firstKey(), end=dk(), run=0, best=0, g=0; while(k<=end && g++<4000){ const st=dayState(k); if(st==='full'){ run++; best=Math.max(best,run); } else if(st==='ex'||st==='rest'){} else if(k!==end) run=0; k=addDays(k,1); } return best; }
 /* Takip sayfası zinciri: her gün aynı biçimde, birbirine geçmiş bir halka. Kırık günde koparılmış iki yarım halka. */
-function excuseLeft(k=dk()){ const m=k.slice(0,7); return EXCUSES-Object.keys(S.days).filter(d=>d.startsWith(m)&&S.days[d].excused).length; }
+function excuseLeft(k=dk()){ const m=k.slice(0,7); return excuseMax()-Object.keys(S.days).filter(d=>d.startsWith(m)&&S.days[d].excused).length; }
 
 /* ================= GÖRÜNÜM AYARLARI ================= */
 /* Temalar: her biri açık ya da koyu bir moda (light/dark) ve bir renk paletine (pal) sahip */
@@ -1781,7 +1782,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='138';
+const CFG=window.SEFER_CONFIG||{}, VER='139';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -3120,6 +3121,8 @@ function vAyarlar(){
   if(setTab==='gorevler'){
     body=`<div class="panel first"><h3>Zincir kuralı</h3><p class="muted" style="font-size:var(--t-body);line-height:1.45">O gün planlı görevlerinin en az bu kadarını yaparsan zincire halka eklenir.</p>
       <div style="margin-top:10px">${seg(String(chainPct()),[['50','%50'],['75','%75'],['90','%90'],['100','Hepsi']],'cpct')}</div></div>
+      <div class="panel"><h3>Mazeret hakkı</h3><p class="muted" style="font-size:var(--t-body);line-height:1.45">Hastalık, yolculuk gibi günleri ayda en çok bu kadar kez mazeretli sayabilirsin; o günlerde zincir ve seriler bozulmaz.</p>
+      <div style="margin-top:10px">${seg(String(excuseMax()),[['0','Yok'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['7','7']],'excmax')}</div><p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bu ay ${Math.max(0,excuseLeft())} hakkın kaldı.</p></div>
       <div class="ghead" style="margin-top:20px"><h3>Görevlerin</h3><small>${S.tasks.filter(t=>!t.parent).length} görev</small></div><div class="tlist tcard">${S.tasks.filter(t=>!t.parent).map(t=>`<button class="trow2 g-${t.cat==='saglik'?'sa':t.dini?'ib':'ge'}" data-act="edit" data-id="${esc(t.id)}"><span class="medal sm" style="--c:${col(t)}">${ico(icoFor(t))}</span>
       <span class="tx"><b>${esc(t.name)}</b><small>${t.cat==='saglik'?'Sağlık · ':t.dini?'İbadet · ':''}${esc(taskSummary(t))}</small></span><span class="chev">›</span></button>`).join('')}</div>
       <button class="btn" style="width:100%;margin-top:12px" data-act="add">${ico('plus')} Görev ekle</button>
@@ -3390,6 +3393,7 @@ const ACT={
   bfinish:id=>{ const t=S.tasks.find(x=>x.id===id); if(!t||!hasBook(t)) return; if(!confirmTwice('bfin'+id)) return toast(`${t.proj||'Kitap'} bitti olarak işaretlensin mi? Onaylamak için tekrar dokun.`);
     const pid=t.parent; const fin=finishBook(t); if(pid) tidyKids(); save(); closeModal(); render(); toast(`${fin} bitti olarak kaydedildi${pid?' ve listeden çıktı':''}.`); },
   bdel:id=>{ const t=S.tasks.find(x=>x.id===id); if(t.siBook){ siCall('unlink',t.siBook); delete t.siBook; } Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''}); save(); closeModal(); render(); toast('Kitap kaldırıldı. Günlük sayfa hedefin aynen duruyor.'); },
+  excmax:v=>{ S.ui=S.ui||{}; S.ui.excuses=+v; save(); render(); toast(+v?`Mazeret hakkı ayda ${v} gün.`:'Mazeret hakkı kapatıldı.'); },
   uiFlow:v=>{ S.ui.flow=v==='1'; save(); render(); },
   flowoff:()=>{ S.ui.flow=false; save(); render(); toast('Günün akışı gizlendi. Ayarlar → Görünüm → Günün akışı’ndan geri açabilirsin.',{label:'Geri al',fn:()=>{ S.ui.flow=true; save(); render(); }}); },
   flowmore:()=>{ flowOpen=!flowOpen; render(); },
