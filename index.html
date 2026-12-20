@@ -1790,7 +1790,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='143';
+const CFG=window.SEFER_CONFIG||{}, VER='144';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1824,12 +1824,16 @@ function mergeState(local,remote){
 function mergeTasks(older,newer){
   const tdel={...(older.tdel||{})}; for(const [id,t] of Object.entries(newer.tdel||{})) tdel[id]=Math.max(tdel[id]||0,t);
   const A=new Map((older.tasks||[]).map(t=>[t.id,t])), B=new Map((newer.tasks||[]).map(t=>[t.id,t])), out=new Map();
+  const lim=(()=>{ const d=new Date(); d.setDate(d.getDate()-60); return d.toISOString().slice(0,10); })();
+  const used=id=>[older.days,newer.days].some(D=>Object.entries(D||{}).some(([k,d])=>k>=lim&&d&&((d.done&&d.done[id])||(d.prog&&d.prog[id]))));
   for(const id of new Set([...A.keys(),...B.keys()])){
     const a=A.get(id), b=B.get(id);
     let t = !a?b : !b?a : (+a.u||0)>(+b.u||0)?a:b;
     const tu=+t.u||0, lone=!a?'b':!b?'a':'';
     if(tdel[id] && tdel[id]>=tu) continue;                            // silinmiş
-    // Yalnız bir tarafta olan görev artık sessizce düşürülmez: silme yalnızca silme izi (tdel) ile olur.
+    // Yalnız bir tarafta olan, hiç düzenlenmemiş eski görev: son 60 günde işareti varsa tutulur (kullanılıyor demektir),
+    // yoksa eski bir cihazdan geri gelen silinmiş kayıttır, alınmaz. Silme izi (tdel) olan her zaman silinir.
+    if(lone && !tu && !used(id)) continue;
     out.set(id,t);
   }
   const ordSrc=(+older.tordU||0)>(+newer.tordU||0)?older:newer, other=ordSrc===older?newer:older;
