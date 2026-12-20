@@ -1782,7 +1782,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='139';
+const CFG=window.SEFER_CONFIG||{}, VER='140';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1901,13 +1901,36 @@ async function initCloud(){
   try{ const {data}=await sb.auth.getSession(); if(data&&data.session&&!sbUser){ sbUser=data.session.user; pullCloud(); } }catch(e){}
   if(tab==='ayarlar') render();
 }
+
+/* Eşitleme teşhisi: bu cihazdaki veri ile buluttaki veri yan yana (gün sayısı, son işaretli gün, zincir, sürüm) */
+function stateSummary(X){ const keep=S; let r;
+  try{ S=X; const ks=Object.keys(S.days||{}).filter(k=>Object.keys((S.days[k]||{}).done||{}).length).sort();
+    r={days:ks.length,last:ks[ks.length-1]||'',chain:chainNow(),tasks:(S.tasks||[]).filter(t=>!t.parent).length,at:+S.updatedAt||0,ver:+S.appVer||0}; }
+  catch(e){ r={err:String(e.message||e)}; } finally{ S=keep; } return r; }
+async function syncCompare(){
+  if(!cloudOn()) return toast('Önce giriş yap.');
+  modal(`<h3>Bulutla karşılaştır</h3><p class="muted" style="margin:6px 0">Bulut okunuyor…</p>`);
+  let row=null; try{ const r=await tmo(sb.from('sefer_state').select('data,updated_at').eq('user_id',sbUser.id).maybeSingle(),20000); if(r.error) throw r.error; row=r.data; }
+  catch(e){ modal(`<h3>Bulutla karşılaştır</h3><p style="color:var(--coral);margin:8px 0">Bulut okunamadı: ${esc(e.message||String(e))}</p>`); return; }
+  const L=stateSummary(S), C=row&&row.data?stateSummary(merge({...row.data,updatedAt:+row.updated_at||0})):null;
+  const d=k=>k?kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):'—', t=x=>x?new Date(x).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+  const line=(l,a,b)=>`<tr><td>${l}</td><td><b>${a}</b></td><td><b>${b}</b></td></tr>`;
+  const same=C&&L.days===C.days&&L.last===C.last&&L.chain===C.chain;
+  modal(`<h3>Bulutla karşılaştır</h3><p class="muted" style="margin:4px 0 10px;font-size:var(--t-meta)">Hesap: <b>${esc(sbUser.email||'')}</b>. Diğer cihazda da aynı e-postayla giriş yapılmış olmalı.</p>
+    <table class="nz-week" style="font-size:var(--t-body)"><thead><tr><th></th><th>Bu cihaz</th><th>Bulut</th></tr></thead><tbody>
+    ${line('İşaretli gün',L.days,C?C.days:'—')}${line('Son işaretli gün',d(L.last),C?d(C.last):'—')}${line('Zincir',L.chain,C?C.chain:'—')}${line('Görev',L.tasks,C?C.tasks:'—')}${line('Son değişiklik',t(L.at),C?t(C.at):'—')}${line('Sürüm',VER,C&&C.ver?C.ver:'—')}</tbody></table>
+    <p style="margin:12px 0 8px;line-height:1.5">${!C?'Bulutta henüz kayıt yok. "Birleştir ve gönder" bu cihazdakini buluta yazar.':same?'İkisi aynı görünüyor. Diğer cihazda da bu ekranı açıp karşılaştır.':'İkisi farklı. Doğru veri hangisindeyse onu seç.'}</p>
+    <div style="display:grid;gap:8px"><button class="btn" data-act="cmerge">Birleştir ve gönder</button>${C?`<button class="btn ghost" data-act="cuse">Buluttakini bu cihaza yükle</button>`:''}</div>
+    <p class="muted" style="font-size:var(--t-meta);margin-top:8px;line-height:1.45">Birleştir: iki taraftaki işaretler birlikte tutulur. Buluttakini yükle: bu cihazdaki eşitlenmemiş değişiklikler silinir, bulut aynen gelir.</p>`);
+  syncCompare.row=row;
+}
 function accountHtml(){
   if(!sb) return `<div class="panel first"><h3>Eşitleme</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Eşitleme bu sayfada kullanılamıyor. GitHub adresindeki Sefer'de Emanet hesabınla giriş yapabilirsin.</p></div>`;
   if(sbUser) return `<div class="panel first"><h3>Eşitleme</h3><p style="font-size:var(--t-item);margin-top:4px">Giriş yapıldı: <b>${esc(sbUser.email||'')}</b></p>
       <p class="muted" style="font-size:var(--t-body);margin-top:6px" id="cloudmsg">${esc(cloudMsg||'Eşitleniyor…')}</p>
       ${(()=>{ const si=syncInfo(), t=x=>x?new Date(x).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'hiç'; return `<p class="muted" style="font-size:var(--t-meta);margin-top:4px">Bu cihazdan son gönderim: ${t(si.push)} · Buluttan son alım: ${t(si.pull)}${si.err?`<br><span style="color:var(--coral)">Son hata: ${esc(si.err)}</span>`:''}</p>`; })()}
       <p class="muted" style="font-size:var(--t-meta);margin-top:8px;line-height:1.45">Bu hesapla giriş yaptığın her cihazda görevlerin, geçmişin ve notların aynı olur. İnternet yokken de çalışır, bağlantı gelince eşitlenir.</p>
-      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-act="cpull">Şimdi eşitle</button><button class="btn ghost" data-act="cout">Çıkış yap</button></div><p class="muted" style="font-size:var(--t-tiny);margin-top:10px">Sürüm ${VER}</p></div>`;
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" data-act="cpull">Şimdi eşitle</button><button class="btn ghost" data-act="ccmp">Bulutla karşılaştır</button><button class="btn ghost" data-act="cout">Çıkış yap</button></div><p class="muted" style="font-size:var(--t-tiny);margin-top:10px">Sürüm ${VER}</p></div>`;
   return `<div class="panel first"><h3>Eşitleme</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Emanet'teki hesabınla giriş yap; verilerin tüm cihazlarında aynı olsun.</p>
     <form class="form" id="authf" autocomplete="on"><label><span class="lab">E-posta</span><input id="aem" type="email" autocomplete="email" required></label>
       <label><span class="lab">Şifre</span><input id="apw" type="password" autocomplete="${authMode==='up'?'new-password':'current-password'}" required minlength="6"></label>
@@ -3459,6 +3482,10 @@ const ACT={
     const ok=await testPush({title:`${nm.replace(' namazı','')} vakti`,body:`${dot(hm)} ${nm} vakti girdi. (Deneme)`,tag:`n-${id}-test`});
     toast(ok?'Deneme bildirimi birkaç saniye içinde gelecek. Kıldım düğmesini de deneyebilirsin.':'Gönderilemedi. Girişini ve kurulumu kontrol et.'); },
   cpull:async()=>{ saving=false; setCloud('Eşitleniyor…'); await pullCloud(); await pushCloud(); const si=syncInfo(); if(si.err){ setCloud('Eşitlenemedi: '+si.err); render(); return; } const c=k=>Object.keys((S.days[k]||{}).done||{}).length; setCloud(`Eşitlendi. Dün ${c(addDays(dk(),-1))}, bugün ${c(dk())} görev işaretli; toplam ${S.tasks.length} görev.`); render(); },
+  ccmp:()=>syncCompare(),
+  cmerge:async()=>{ closeModal(); await ACT.cpull(); syncCompare(); },
+  cuse:()=>{ const row=syncCompare.row; if(!row||!row.data) return; if(!confirmTwice('cuse')) return toast('Bu cihazdaki eşitlenmemiş değişiklikler silinecek. Onaylamak için tekrar dokun.');
+    S=merge({...row.data,updatedAt:+row.updated_at||0}); S.owner=sbUser.id; fixQuranPages(); mergeQuran(); persist(); snapDays(); applyUI(); closeModal(); render(); toast('Buluttaki veriler bu cihaza yüklendi.'); },
   cout:async()=>{ try{ await sb.auth.signOut(); }catch(e){} sbUser=null; setCloud(''); render(); toast('Çıkış yapıldı. Veriler bu cihazda duruyor.'); },
   amode:()=>{ authMode=authMode==='up'?'in':'up'; render(); },
   areset:async()=>{ const em=($('aem')||{}).value; if(!em) return toast('Önce e-posta adresini yaz.'); const {error}=await sb.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.href.split('#')[0]}); toast(error?'Gönderilemedi: '+error.message:'Şifre yenileme bağlantısı e-postana gönderildi.'); },
