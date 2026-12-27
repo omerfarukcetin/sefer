@@ -1790,7 +1790,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='144';
+const CFG=window.SEFER_CONFIG||{}, VER='145';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2692,19 +2692,20 @@ function hProg(t){ // projenin durumu
   const total=Math.max(1,t.quran||t.total==null?(+t.total||604):(+t.total||1)), ps=t.projStart||dk(); let read=0;
   Object.keys(S.days).forEach(k=>{ if(k>=ps) read+=pagesOn(t,k); });
   const cur=Math.min(total,(+t.start||0)+read);
-  // hız: son 14 gün (proje başlangıcından eski değil); bugün henüz okunmadıysa bugün sayılmaz
-  const today=dk(), ws=[addDays(today,-13),ps].sort()[1]; let wp=0, days=0;
-  for(let k=ws;k<=today;k=addDays(k,1)){ const p=pagesOn(t,k); if(k===today && !p) break; wp+=p; days++; }
-  const pace = days ? wp/days : 0, left=total-cur;
+  // hız: başlangıçtan bugüne günlük ortalama (bugün henüz okunmadıysa bugün sayılmaz); ayrıca son 14 günün ortalaması
+  const today=dk(), avg=from=>{ let wp=0, days=0; for(let k=from;k<=today;k=addDays(k,1)){ const p=pagesOn(t,k); if(k===today && !p) break; wp+=p; days++; } return days?wp/days:0; };
+  const pace = avg(ps<=today?ps:today), recent = avg([addDays(today,-13),ps].sort()[1]), left=total-cur;
   const etaDays = pace>0 ? Math.ceil(left/pace) : null;
-  return {raw:(+t.start||0)+read,total,cur,left,pct:Math.floor(cur/total*100),pace,etaDays,eta: etaDays!=null ? addDays(today,etaDays) : null, juz: t.quran ? Math.min(30,Math.floor(Math.max(0,cur-1)/20)+1) : null, read};
+  return {raw:(+t.start||0)+read,total,cur,left,pct:Math.floor(cur/total*100),pace,recent,etaDays,eta: etaDays!=null ? addDays(today,etaDays) : null, juz: t.quran ? Math.min(30,Math.floor(Math.max(0,cur-1)/20)+1) : null, read};
 }
 const fmtDate = k => kDate(k).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
 const fmt1 = n => (Math.round(n*10)/10).toLocaleString('tr-TR');
+// son iki haftanın hızı ortalamadan belirgin farklıysa ayrıca söylenir
+const paceNote = h => h.recent!=null && Math.abs(h.recent-h.pace)>=0.5 ? `; son 2 haftada ${fmt1(h.recent)}` : '';
 function etaText(h){
   if(h.left<=0) return 'Tamamlandı.';
   if(!h.pace) return 'Bitiş tahmini için birkaç gün okuman gerekiyor.';
-  return `Bu hızla (günde ${fmt1(h.pace)} sayfa) <b>${fmtDate(h.eta)}</b> tarihinde biter, ${h.etaDays} gün sonra.`;
+  return `Bu hızla (başladığından beri günde ortalama ${fmt1(h.pace)} sayfa${paceNote(h)}) <b>${fmtDate(h.eta)}</b> tarihinde biter, ${h.etaDays} gün sonra.`;
 }
 function readLog(t){
   const rows=[]; let sum=0; for(let i=0;i<120&&rows.length<40;i++){ const k=addDays(dk(),-i), p=pagesOn(t,k); if(p){ rows.push([k,p]); sum+=p; } }
@@ -2848,7 +2849,7 @@ function convMulti(){ if(S.multiConv) return; S.multiConv=true;
 function finishBook(t){ const h=hProg(t); siFinish(t,h); (t.hist=t.hist||[]).push({name:t.proj||'',start:t.projStart||'',end:dk(),pages:h.total,id:t.id,st:+t.start||0,due:t.due||'',...(t.siBook?{siBook:t.siBook}:{})}); delete t.siBook; const fin=t.proj; Object.assign(t,{proj:'',total:0,start:0,projStart:'',due:''}); return fin||'Kitap'; }
 function planText(t){
   const p=planOf(t), h=hProg(t); if(!p||h.left<=0) return '';
-  if(p.mode==='due'){ const ok=h.pace>=p.daily; return `Hedef: <b>${dueText(t)}</b>. Bunun için günde <b>${p.daily}</b> sayfa okuman gerekiyor${h.pace?`, şu anki hızın günde ${fmt1(h.pace)} sayfa. ${ok?'Hedefe yetişiyorsun.':'Biraz hızlanman gerekiyor.'}`:'.'}`; }
+  if(p.mode==='due'){ const ok=h.pace>=p.daily; return `Hedef: <b>${dueText(t)}</b>. Bunun için günde <b>${p.daily}</b> sayfa okuman gerekiyor${h.pace?`. Başladığından beri ${fmt1(h.read)} sayfa okudun, günde ortalama ${fmt1(h.pace)} sayfa${paceNote(h)}. ${ok?'Hedefe yetişiyorsun.':'Biraz hızlanman gerekiyor.'}`:'.'}`; }
   return `Günde <b>${p.daily}</b> sayfa okursan <b>${fmtDate(p.due)}</b> tarihinde bitirirsin.`;
 }
 function openBook(id){
