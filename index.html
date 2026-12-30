@@ -1299,7 +1299,8 @@ const zikrPhase=(t,n)=> (+t.goal===99) ? ZIKR[Math.min(2,Math.floor(n/33))] : ''
 function ringSvg(p){ const R=104,C=2*Math.PI*R;
   return `<svg viewBox="0 0 240 240" class="zr"><circle cx="120" cy="120" r="${R}" fill="none" stroke="var(--lapis3)" stroke-width="10"/>
     <circle id="zring" cx="120" cy="120" r="${R}" fill="none" stroke="var(--saffron)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*Math.min(1,p)} ${C}" transform="rotate(-90 120 120)"/></svg>`; }
-function openCounter(id){
+function openCounter(id){ openCounter0(id); listenMount(S.tasks.find(x=>x.id===id)); }
+function openCounter0(id){
   const t=S.tasks.find(x=>x.id===id), r=rec(); r.prog=r.prog||{}; const goal=Math.max(1,+t.goal||33), e=r.done[id];
   if(e){ const tot=Math.max(+e.n||0,goal);
     return modal(`<h3>${esc(t.name)}</h3><p class="muted" style="margin-top:2px">Bugün <b>${tot}</b> kez çektin, hedef ${goal}.</p>${countAddBox(id,'Üstüne kaç tane daha çektin?')}
@@ -1763,6 +1764,7 @@ function openPages(id){
       <input id="pgn" type="number" inputmode="numeric" min="1" value="${def}" aria-label="Sayfa sayısı"><button class="btn ghost" data-act="pg" data-id="1" aria-label="Artır">+</button></div>${pgChips()}
     <button class="btn turq" style="width:100%;margin-top:12px" data-act="pgsave" data-id="${esc(id)}">Sayfaları kaydet</button>${isQuranRead(t)?sureBox(t):''}${r.done[id]?`<button class="linkb" style="margin-top:14px;font-size:var(--t-meta)" data-act="hundo" data-id="${esc(id)}">Bugünkü kaydı sil</button>`:''}`);
   $('pgn').dataset.task=id;
+  listenMount(S.tasks.find(x=>x.id===id));
 }
 /* ---------- sure kaydı: Kur'an okumasını sayfa yerine sure olarak da yazabilirsin ---------- */
 const SURELER='Fâtiha,Bakara,Âl-i İmrân,Nisâ,Mâide,En\'âm,A\'râf,Enfâl,Tevbe,Yûnus,Hûd,Yûsuf,Ra\'d,İbrâhim,Hicr,Nahl,İsrâ,Kehf,Meryem,Tâhâ,Enbiyâ,Hac,Mü\'minûn,Nûr,Furkân,Şuarâ,Neml,Kasas,Ankebût,Rûm,Lokmân,Secde,Ahzâb,Sebe\',Fâtır,Yâsîn,Sâffât,Sâd,Zümer,Mü\'min,Fussilet,Şûrâ,Zuhruf,Duhân,Câsiye,Ahkâf,Muhammed,Fetih,Hucurât,Kâf,Zâriyât,Tûr,Necm,Kamer,Rahmân,Vâkıa,Hadîd,Mücâdele,Haşr,Mümtehine,Saff,Cuma,Münâfikûn,Teğâbün,Talâk,Tahrîm,Mülk,Kalem,Hâkka,Meâric,Nûh,Cin,Müzzemmil,Müddessir,Kıyâme,İnsân,Mürselât,Nebe\',Nâziât,Abese,Tekvîr,İnfitâr,Mutaffifîn,İnşikâk,Bürûc,Târık,A\'lâ,Gâşiye,Fecr,Beled,Şems,Leyl,Duhâ,İnşirâh,Tîn,Alak,Kadr,Beyyine,Zilzâl,Âdiyât,Kâria,Tekâsür,Asr,Hümeze,Fîl,Kureyş,Mâûn,Kevser,Kâfirûn,Nasr,Tebbet,İhlâs,Felak,Nâs'.split(',');
@@ -1784,14 +1786,14 @@ function addSure(id,quick){
 }
 function savePages(id,n){
   const t=S.tasks.find(x=>x.id===id), r=rec(), goal=effGoal(t); r.prog=r.prog||{}; const total=Math.max(r.prog[id]||0,(r.done[id]&&r.done[id].n)||0)+n; r.prog[id]=total;
-  if(r.done[id]){ r.done[id].n=total; save(); closeModal(); render(); return toast(`${n} sayfa eklendi. Bugün toplam ${total} sayfa.`); }
+  if(r.done[id]){ r.done[id].n=total; if(r.done[id].via==='dinleme'&&(!goal||total>=goal)) delete r.done[id].via; save(); closeModal(); render(); return toast(`${n} sayfa eklendi. Bugün toplam ${total} sayfa.`); }
   if(hasBook(t)&&hProg(t).left<=0){ const fin=finishBook(t); if(!goal||total>=goal){ closeModal(); completeTask(id,total); } else { save(); closeModal(); render(); } return toast(`${fin} bitti. Yeni kitap eklemek istersen göreve dokun.`); }
   if(goal && total<goal){ save(); closeModal(); render(); return toast(`${n} sayfa eklendi. Hedefe ${goal-total} sayfa kaldı.`); }
   closeModal(); completeTask(id,total); toast(goal?`${total} sayfa, günlük hedef tamam.`:`${total} sayfa kaydedildi.`);
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='146';
+const CFG=window.SEFER_CONFIG||{}, VER='147';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2560,7 +2562,7 @@ function rapItems(end){
   S.tasks.filter(t=>ids.includes(t.id)&&!isTesbihat(t.name)).forEach(t=>{
     let v=0, days=0, qp=0; const sures={};
     for(let k=a;k<=b;k=addDays(k,1)){ const r=S.days[k]||{}, e=(r.done||{})[t.id], pr=(r.prog||{})[t.id]||0;
-      if(t.type==='count'){ v+= e?Math.max(+e.n||0,+t.goal||0):pr; }
+      if(t.type==='count'){ v+= e?(e.via==='dinleme'?(+e.n||0):Math.max(+e.n||0,+t.goal||0)):pr; }   // dinlemeyle tamamlanan gün sayıya eklenmez
       else if(t.type==='books'){ v+= k<(t.multiSince||'') ? pagesOn(t,k) : kidPages(t,k); }
       else if(isQuranRead(t)){ const sl=suresOn(t,k), pn=pagesOn(t,k); sl.forEach(x=>{ sures[x.s]=(sures[x.s]||0)+x.n; }); qp+=pn; if(e&&!e.via&&!sl.length&&!pn) days++; }
       else if(t.type==='pages'||t.type==='hatim'){ v+=pagesOn(t,k); if(isQuranRead(t)) suresOn(t,k).forEach(x=>{ sures[x.s]=(sures[x.s]||0)+x.n; }); }
@@ -2762,11 +2764,21 @@ const liveKids = P => kidsOf(P).filter(hasBook);
 const kidPages = (P,k) => (P.kids||[]).reduce((a,id)=>{ const r=S.days[k]; if(!r) return a; const e=r.done&&r.done[id]; return a+(e?(+e.n||0):((r.prog&&r.prog[id])||0)); },0);
 const listenOn = (P,k) => { const r=S.days[k]; return +((r&&r.listen&&r.listen[P.id])||0); };
 const listenGoal = P => +P.listenGoal||20;
+// Dinleme yalnızca okuma görevlerinde; varsayılan olarak dini kitap görevinde açık, diğerlerinde kapalı (görev düzenlemeden değişir)
+const readTask = t => !!t && !t.parent && (t.type==='books' || ((t.type==='pages'||t.type==='hatim') && !t.quran && !isQuranRead(t) && t.id!=='hatim') || (t.type==='count' && /kitap|okuma/i.test(t.name||'')));
+const canListen = t => readTask(t) && (t.listen!=null ? !!t.listen : (isDiniBooks(t)));
+function applyListen(t,k){ if(!t||t.type==='books') return; const r=S.days[k]; if(!r) return; r.done=r.done||{};
+  const lm=listenOn(t,k), ok=canListen(t)&&lm>0&&lm>=listenGoal(t), e=r.done[t.id], pg=(r.prog&&r.prog[t.id])||(e&&e.n)||0, goal=effGoal(t);
+  if(ok&&!e) r.done[t.id]={n:pg,t:Date.now(),via:'dinleme'};
+  else if(!ok&&e&&e.via==='dinleme'&&!(pg&&(!goal||pg>=goal))) delete r.done[t.id];
+  else if(e&&e.via==='dinleme'&&pg&&(!goal||pg>=goal)) delete e.via; }
+// dinleme kutusunu açık sayfanın sonuna ekler (sayfa / tek kitap ekranları)
+function listenMount(t){ if(!canListen(t)) return; const sh=$('sheet'); if(!sh) return; const d=document.createElement('div'); d.innerHTML=listenBox(t); (sh.querySelector('.sheet-body')||sh).appendChild(d.firstElementChild); lsBind(); }
 function recomputeParents(){
   S.tasks.filter(t=>t.type==='books').forEach(P=>{ const since=P.multiSince||dk(), goal=+P.goal||0;
     for(const [k,r] of Object.entries(S.days)){ if(k<since||!r) continue; const n=kidPages(P,k); r.prog=r.prog||{}; r.done=r.done||{};
       // Kitap dinleme: sayfaya sayılmaz, ama günlük dinleme hedefine ulaşınca görev o gün tamam sayılır
-      const lm=listenOn(P,k), byEar=lm>0&&lm>=listenGoal(P);
+      const lm=listenOn(P,k), byEar=canListen(P)&&lm>0&&lm>=listenGoal(P);
       if(n>0){ r.prog[P.id]=n; if(!goal||n>=goal||byEar){ r.done[P.id]={...(r.done[P.id]||{t:Date.now()}),n,...(goal&&n<goal?{via:'dinleme'}:{})}; if(!(goal&&n<goal)) delete r.done[P.id].via; } else delete r.done[P.id]; }
       else { delete r.prog[P.id]; if(byEar) r.done[P.id]={...(r.done[P.id]||{t:Date.now()}),n:0,via:'dinleme'}; else delete r.done[P.id]; } } });
 }
@@ -2825,7 +2837,7 @@ function openBooks(pid){
   const histHtml=recent?`<button class="linkb" style="font-size:var(--t-meta);margin-top:14px" data-act="bkrestore" data-id="${esc(pid)}">“${esc(lastH.name)}” yanlışlıkla bitti mi? Geri al</button>`:'';
   const c=L.find(x=>x.id===bkSel[pid])||L[0];
   if(!c){ modal(`<h3>${esc(P.name)}</h3><p class="muted" style="margin-top:10px">Henüz kitap yok. Okuduğun kitabı ekle; birden fazla kitap ekleyebilirsin.</p>
-    <button class="btn turq" style="width:100%;margin-top:12px" data-act="mbadd" data-id="${esc(pid)}">${ico('plus')} Kitap ekle</button>${listenBox(P)}${histHtml}`); lsBind(); return; }
+    <button class="btn turq" style="width:100%;margin-top:12px" data-act="mbadd" data-id="${esc(pid)}">${ico('plus')} Kitap ekle</button>${canListen(P)?listenBox(P):''}${histHtml}`); lsBind(); return; }
   const h=hProg(c), x=pagesOn(c,dk()), base=pgMode==='count'?0:h.cur;
   modal(`<h3>${esc(P.name)}</h3><p class="muted" style="margin-top:2px">Bugün ${n}${g?' / '+g:''} sayfa okudun.${n?` <button class="linkb" data-act="day" data-id="${dk()}">Düzelt</button>`:''}${g&&L.length>1?' Hangi kitaptan okuduğun fark etmez, toplam hedefe sayılır.':''}</p>
     ${L.length>1?`<label style="margin-top:12px"><span class="lab">Kitap</span><select id="bk_pick" data-pid="${esc(pid)}">${L.map(b=>`<option value="${esc(b.id)}" ${b.id===c.id?'selected':''}>${esc(b.proj)}</option>`).join('')}</select></label>`:`<p style="margin-top:12px;font-weight:700;font-size:var(--t-item)">${esc(c.proj)}</p>`}
@@ -2838,9 +2850,10 @@ function openBooks(pid){
     <button class="btn turq" style="width:100%;margin-top:12px" data-act="mbsave" data-id="${esc(pid)}" data-kid="${esc(c.id)}">Kaydet</button>
     <div class="bklinks"><button class="linkb" data-act="bedit" data-id="${esc(c.id)}">Kitabı düzenle</button>${c.siBook?`<button class="linkb" data-act="sidetail" data-id="${esc(c.siBook)}">Notlar ve alıntılar</button>`:''}<button class="linkb" data-act="mbadd" data-id="${esc(pid)}">${ico('plus')} Kitap ekle</button></div>
     ${L.length>1?`<div class="mbooks">${L.filter(b=>b.id!==c.id).map(b=>{ const hb=hProg(b), xb=pagesOn(b,dk()); return `<button class="mbook mini" data-act="bkpick" data-id="${esc(pid)}|${esc(b.id)}">${b.siBook?coverImg(b.siBook,'xs'):''}<div class="mbt"><b>${esc(b.proj)}</b><small>Sayfa ${hb.cur} / ${hb.total}${xb?`, bugün ${xb}`:''}</small><span class="mbar"><i style="width:${hb.pct}%;background:${col(P)}"></i></span></div><span class="chev">›</span></button>`; }).join('')}</div>`:''}
-    ${listenBox(P)}${histHtml}`);
+    ${canListen(P)?listenBox(P):''}${histHtml}`);
   lsBind();
 }
+const lsReopen = P => P.type==='books' ? openBooks(P.id) : P.type==='hatim' ? openHatim(P.id) : P.type==='count' ? openCounter(P.id) : openPages(P.id);
 function lsBind(){ const i=$('ls_what'); if(!i) return; let tm; i.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const r=rec(dk()); r.listenB=r.listenB||{}; const v=i.value.trim(); if(v) r.listenB[i.dataset.pid]=v.slice(0,120); else delete r.listenB[i.dataset.pid]; save(); },400); }); }
 function saveBooks(pid){
   const P=S.tasks.find(x=>x.id===pid), b=document.querySelector('#sheet [data-act=mbsave]'), c=b&&S.tasks.find(x=>x.id===b.dataset.kid); if(!P||!c) return;
@@ -2938,6 +2951,7 @@ function openHatim(id){
     <button class="btn turq" style="width:100%;margin-top:12px" data-act="hsave" data-id="${esc(id)}">Kaydet</button>
     ${(r.done[id]||have)?`<button class="btn ghost" style="width:100%;margin-top:8px" data-act="hundo" data-id="${esc(id)}">Bugünkü kaydı sil (${r.done[id]?r.done[id].n:have} sayfa)</button>`:''}`);
   $('pgn').dataset.task=id;
+  listenMount(S.tasks.find(x=>x.id===id));
 }
 function saveHatim(id){
   const t=S.tasks.find(x=>x.id===id), h=hProg(t); let v=Math.round(+$('pgn').value||0);
@@ -3183,6 +3197,7 @@ function editTask(id){
     ${t.rv&&t.rv.v?`<div class="g2"><label><span class="lab">Vakit</span><select data-f="rvv" data-id="${esc(t.id)}">${VAKIT.map(([v,l])=>`<option value="${v}" ${t.rv.v===v?'selected':''}>${l}</option>`).join('')}</select></label>
       <label><span class="lab">Dakika (önce: eksi)</span><input type="number" value="${esc(t.rv.off||0)}" data-f="rvoff" data-id="${esc(t.id)}"></label></div>${S.cityId?'':'<p class="muted" style="font-size:var(--t-meta)">Önce Ayarlar → Hatırlatma\'dan şehrini seç.</p>'}`:''}
     <label><span class="lab">Grup</span><select data-f="grp" data-id="${esc(t.id)}"><option value="ib" ${t.dini&&t.cat!=='saglik'?'selected':''}>İbadet</option><option value="ge" ${!t.dini&&t.cat!=='saglik'?'selected':''}>Gelişim</option><option value="sa" ${t.cat==='saglik'?'selected':''}>Sağlık</option></select></label>
+    ${readTask(t)?`<label class="ck" style="margin:8px 0"><input type="checkbox" data-f="listen" data-id="${esc(t.id)}" ${canListen(t)?'checked':''}> Kitap dinleme de sayılsın <small class="muted">(sayfaya eklenmez; günlük dinleme hedefine ulaşınca görev tamam olur)</small></label>`:''}
     ${t.type==='count'?`<div class="g2"><label><span class="lab">Birim</span><input value="${esc(t.unit||'')}" data-f="unit" data-id="${esc(t.id)}" placeholder="bardak, mola…"></label><label class="ck" style="align-self:end"><input type="checkbox" data-f="quick" data-id="${esc(t.id)}" ${t.quick?'checked':''}> Dokununca +1</label></div>`:''}
     <div class="g2"><label><span class="lab">Zincire sayılsın mı?</span><select data-f="chainmode" data-id="${esc(t.id)}"><option value="yes" ${!t.chainFrom&&!t.nochain?'selected':''}>Evet</option><option value="no" ${!t.chainFrom&&t.nochain?'selected':''}>Hayır (ek görev)</option><option value="from" ${t.chainFrom?'selected':''}>Bir tarihten itibaren</option></select></label>
       ${t.chainFrom?`<label><span class="lab">Başlangıç</span><input type="date" value="${esc(t.chainFrom)}" data-f="chainfrom" data-id="${esc(t.id)}"></label>`:''}</div>
@@ -3468,8 +3483,8 @@ const ACT={
   mbopen:id=>openBooks(id), mbsave:id=>saveBooks(id),
   lsadd:v=>{ const [pid,n]=String(v).split('|'), P=S.tasks.find(x=>x.id===pid); if(!P) return; const r=rec(dk()); r.listen=r.listen||{};
     if(+n) r.listen[pid]=Math.min(600,(+r.listen[pid]||0)+(+n)); else delete r.listen[pid];
-    const was=isDone(P,dk()); recomputeParents(); save(); vib(12); const sc=$('sheet').scrollTop; openBooks(pid); $('sheet').scrollTop=sc; render(); if(!was&&isDone(P,dk())) toast('Dinleme hedefine ulaştın, kitap görevi bugün tamam.'); },
-  lsgoal:v=>{ const i=$('ls_what'), P=i&&S.tasks.find(x=>x.id===i.dataset.pid); if(!P) return; P.listenGoal=+v; P.u=Date.now(); recomputeParents(); save(); const sc=$('sheet').scrollTop; openBooks(P.id); $('sheet').scrollTop=sc; render(); },
+    const was=isDone(P,dk()); if(P.type==='books') recomputeParents(); else applyListen(P,dk()); save(); vib(12); const sc=$('sheet').scrollTop; lsReopen(P); $('sheet').scrollTop=sc; render(); if(!was&&isDone(P,dk())) toast(`Dinleme hedefine ulaştın, ${P.name} bugün tamam.`); },
+  lsgoal:v=>{ const i=$('ls_what'), P=i&&S.tasks.find(x=>x.id===i.dataset.pid); if(!P) return; P.listenGoal=+v; P.u=Date.now(); if(P.type==='books') recomputeParents(); else applyListen(P,dk()); save(); const sc=$('sheet').scrollTop; lsReopen(P); $('sheet').scrollTop=sc; render(); },
   note:k=>openNote(k), chainmenu:()=>chainMenu(), vtoggle:()=>{ vOpen=!vOpen; render(); }, gotakip:()=>{ closeModal(); go('takip'); },
   kiddel:id=>{ const c=S.tasks.find(x=>x.id===id); if(!c) return; if(!confirmTwice('kiddel'+id)) return toast(`${c.proj} listeden çıkarılsın mı? Onaylamak için tekrar dokun.`);
     if(c.siBook) siCall('unlink',c.siBook); const pid=c.parent; S.tasks=S.tasks.filter(x=>x.id!==id); save(); render(); openBooks(pid); toast('Kitap listeden çıkarıldı. Okuduğun sayfalar geçmişte kalıyor.'); },
@@ -3673,6 +3688,7 @@ document.addEventListener('change',e=>{
   if(f==='note'){ rec(el.dataset.id).note=el.value; save(); return; }
   const t=S.tasks.find(x=>x.id===el.dataset.id); if(!t) return;
   if(f==='dini'){ t.dini=el.checked; }
+  else if(f==='listen'){ t.listen=el.checked; if(t.type==='books') recomputeParents(); else Object.keys(S.days).forEach(k=>applyListen(t,k)); }
   else if(f==='grp'){ t.dini=el.value==='ib'; t.cat=el.value==='sa'?'saglik':''; }
   else if(f==='unit'){ t.unit=el.value.trim(); }
   else if(f==='quick'){ t.quick=el.checked; }
