@@ -897,6 +897,19 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .mform{display:grid;gap:10px;margin:4px 0 12px}.mform label{display:grid;gap:4px}.mform textarea,.mform input{width:100%;box-sizing:border-box}
 .focuscard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);border-left:4px solid var(--saffron);background:var(--lapis2)}
 .focuscard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.focuscard b{display:block;font-size:var(--t-body);margin-top:2px}
+.prio,.rvcard,.fccard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--lapis3);background:var(--lapis2)}
+.prio{border-left:4px solid var(--saffron)}.rvcard{display:block;border-left:4px solid var(--turq)}.rvcard.doneish{border-left-color:var(--lapis3)}
+.prio small,.rvcard small,.fccard small{display:block;color:var(--mist);font-size:var(--t-tiny)}.prio b,.rvcard b,.fccard b{display:block;font-size:var(--t-body);margin-top:2px}
+.prio .pk{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--saffron);display:grid;place-items:center;color:var(--lapis)}.prio.done .pk{background:var(--saffron)}.prio.done b{text-decoration:line-through;opacity:.7}
+.prio .pk svg{width:15px;height:15px}.tx2{flex:1;min-width:0}.fccard svg{width:22px;height:22px;color:var(--turq);flex:none}.fccard.on{border-color:var(--turq)}
+.tgoal{display:block;color:var(--saffron)!important;font-size:var(--t-tiny)!important;margin-top:1px}
+.gup,.gkids,.gtasks{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:var(--t-tiny);color:var(--mist)}.gkids span,.gtasks span{padding:2px 8px;border-radius:99px;background:var(--lapis3)}.gkids .ok,.gtasks .ok{color:var(--turq)}
+.tr-g{margin-top:10px;border-radius:14px;border:1px solid var(--lapis3);padding:10px 12px;background:var(--lapis2)}.tr-g.l1{margin:10px 0 0 10px;background:transparent;border-left:3px solid var(--saffron)}
+.tr-h{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}.tr-h small{color:var(--mist);font-size:var(--t-meta)}.tr-p{display:block;margin-top:4px}
+.tr-t{display:flex;gap:10px;align-items:center;margin:8px 0 0 12px}.tr-t .tk{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--lapis3);display:grid;place-items:center}.tr-t.on .tk{background:var(--turq);border-color:var(--turq);color:var(--lapis)}.tr-t .tk svg{width:12px;height:12px}
+.tr-t b{display:block;font-size:var(--t-body);font-weight:600}.tr-t small{color:var(--mist);font-size:var(--t-tiny)}.tr-none{font-size:var(--t-meta);margin:8px 0 0 12px}.tr-add{margin:8px 0 0 12px;font-size:var(--t-meta)}.tr-free{margin-top:14px}.tr-free summary{cursor:pointer;color:var(--mist)}
+.rvlog{padding:10px 0;border-bottom:1px solid var(--lapis3)}.rvlog p{margin:4px 0 0;font-size:var(--t-body)}.rvlog p span{color:var(--mist)}
+.fcbars{display:flex;gap:6px;height:90px;align-items:flex-end;margin:12px 0 4px}.fcb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.fcb i{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:var(--turq);opacity:.85}.fcb.now i{background:var(--saffron)}.fcb small{font-size:var(--t-tiny);color:var(--mist)}.fctop{margin-top:8px}
 .hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
 .flow h3{margin:0}.fl-hd{display:inline-flex;align-items:center;gap:6px}.fl-x{width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--mist);display:grid;place-items:center;cursor:pointer}.fl-x .ico{width:14px;height:14px}.fl-list{margin-top:10px;position:relative}
 .fl-row{display:grid;grid-template-columns:52px 26px 1fr;align-items:center;gap:8px;width:100%;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}
@@ -1793,7 +1806,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='148';
+const CFG=window.SEFER_CONFIG||{}, VER='149';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2352,13 +2365,13 @@ function goalCard(g){
   const hist=[]; for(let i=5;i>=1;i--){ const d=kDate(dk()); if(g.per==='yil') d.setFullYear(d.getFullYear()-i); else d.setMonth(d.getMonth()-i,1); const k2=gPer(g,dk(d)); if(g.since&&gRange(g,k2)[1]<g.since) continue; hist.push([k2,gValue(g,k2)>=g.target]); }
   return `<div class="gcard ${pct>=100?'won':''}"><button class="gmain" data-act="goaled" data-id="${esc(g.id)}"><div class="between"><b>${esc(g.title)}</b><small>${gPerLabel(g,key)}</small></div>
     <div class="gnum"><b>${v.toLocaleString('tr-TR')}</b><span> / ${(+g.target).toLocaleString('tr-TR')} ${esc(gUnit(g))}</span></div>
-    <div class="gbar"><i style="width:${pct}%"></i></div><p class="gp ${P.ok?'ok':'late'}">${P.txt}</p></button>
+    <div class="gbar"><i style="width:${pct}%"></i></div><p class="gp ${P.ok?'ok':'late'}">${P.txt}</p>${goalTreeBits(g)}</button>
     ${g.m==='manuel'?`<div class="gman"><button class="btn ghost" data-act="goalc" data-id="${esc(g.id)}|-1" aria-label="Bir azalt">−</button><button class="btn turq" data-act="goalc" data-id="${esc(g.id)}|1">+1 ${esc(gUnit(g))}</button></div>`:''}
     ${hist.length?`<div class="ghist" aria-label="Önceki dönemler">${hist.map(([k2,ok])=>`<span class="${ok?'ok':''}" title="${gPerLabel(g,k2)}: ${ok?'ulaşıldı':'ulaşılmadı'}">${g.per==='yil'?k2:gPerLabel(g,k2).slice(0,3)}</span>`).join('')}</div>`:''}</div>`;
 }
 function goalsSec(){
   const G=goals(); const ord=g=>g.per==='ay'?0:1;
-  return `<div class="gsec"><div class="between"><h3>Hedefler</h3><button class="linkb" data-act="goaled" data-id="">${ico('plus')} Hedef ekle</button></div>
+  return `<div class="gsec"><div class="between"><h3>Hedefler</h3><span style="display:flex;gap:14px">${G.length?`<button class="linkb" data-act="tree">Ağaç</button>`:''}<button class="linkb" data-act="goaled" data-id="">${ico('plus')} Hedef ekle</button></span></div>
     ${G.length?`<div class="ggrid">${G.sort((a,b)=>ord(a)-ord(b)).map(goalCard).join('')}</div>`:`<button class="gempty" data-act="goaled" data-id=""><b>Bu ay ya da bu yıl için bir hedef koy</b><span>Örneğin bu ay 4 kitap, bu yıl 3 hatim. İlerleme kayıtlarından kendiliğinden hesaplanır.</span></button>`}</div>`;
 }
 function openGoal(id){
@@ -2370,13 +2383,15 @@ function openGoal(id){
     <label id="gl_tw" ${g.m==='gorev'?'':'hidden'}><span class="lab">Hangi görev?</span><select id="gl_t">${S.tasks.filter(t=>!t.parent&&!t.under).map(t=>`<option value="${esc(t.id)}" ${g.task===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
     <div class="g2"><label><span class="lab">Hedef sayı</span><input id="gl_n" type="number" inputmode="numeric" min="1" value="${esc(g.target||'')}"></label>
       <label id="gl_uw" ${g.m==='manuel'?'':'hidden'}><span class="lab">Birim</span><input id="gl_u" value="${esc(g.unit||'kez')}" placeholder="kez, cüz, ders…"></label></div>
+    <label id="gl_pw" hidden><span class="lab">Hangi yıllık hedefin adımı?</span><select id="gl_p"><option value="">Bağımsız</option>${goals().filter(x=>x.per==='yil'&&x.id!==id).map(x=>`<option value="${esc(x.id)}" ${g.parent===x.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>
     <label><span class="lab">Başlık (boş bırakırsan kendiliğinden yazılır)</span><input id="gl_title" value="${esc(g.title||'')}" placeholder="Örneğin Ayda 4 kitap"></label>
     <p class="heta" id="gl_info"></p>
     <button class="btn turq" data-act="goalsave" data-id="${esc(id||'')}">Kaydet</button>
+    ${id&&g.per==='yil'?`<button class="btn ghost" data-act="goalsplit" data-id="${esc(id)}">Aylık adıma böl</button>`:''}${id?`<button class="btn ghost" data-act="tree">Hedef ağacını gör</button>`:''}
     ${id?`<button class="btn ghost" data-act="goaldel" data-id="${esc(id)}">Hedefi sil</button>`:''}</div>`);
   window._glPer=g.per;
   window._glEx=new Set(g.ex||[]);
-  const upd=()=>{ const m=$('gl_m').value; $('gl_tw').hidden=m!=='gorev'; $('gl_uw').hidden=m!=='manuel'; const t=goalDraft(); t.ex=[...window._glEx]; const key=gPer(t);
+  const upd=()=>{ const m=$('gl_m').value; $('gl_tw').hidden=m!=='gorev'; $('gl_pw').hidden=window._glPer!=='ay'||!$('gl_p').options[1]; $('gl_uw').hidden=m!=='manuel'; const t=goalDraft(); t.ex=[...window._glEx]; const key=gPer(t);
     let h=t.target?`${gPerLabel(t,key)}: şu ana kadar <b>${gValue(t,key)}</b> ${esc(gUnit(t))}.`:'';
     if(m==='kitap'||m==='hatim'){ const L=gDone(t,key); h+= L.length ? `<span class="glist">${L.map(x=>`<button type="button" class="gli ${x.off?'off':''}" data-act="goalex" data-id="${esc(x.key)}"><span>${esc(x.name)}<small>${kDate(x.end).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} bitti</small></span><em>${x.off?'Sayılmıyor':'Sayılıyor'}</em></button>`).join('')}</span><small class="muted">Bu dönemde bitirmediğin bir kitap varsa dokun, hedefe sayılmasın.</small>` : ' Bu dönemde bitirilmiş kayıt yok.'; }
     $('gl_info').innerHTML=h; };
@@ -2386,6 +2401,106 @@ function openGoal(id){
 function goalDraft(){ const m=$('gl_m').value, t={per:window._glPer||'ay',m,target:Math.max(1,Math.round(+$('gl_n').value||0)),task:m==='gorev'?$('gl_t').value:undefined,unit:m==='manuel'?($('gl_u').value.trim()||'kez'):undefined};
   const tn=m==='gorev'?(S.tasks.find(x=>x.id===t.task)||{}).name:''; const lbl={kitap:'kitap',sayfa:'sayfa kitap',hatim:'hatim',kuran:"sayfa Kur'an",gorev:`gün ${tn||'görev'}`,zincir:'gün tam zincir',manuel:t.unit};
   t.auto=`${t.per==='yil'?'Yılda':'Ayda'} ${t.target} ${lbl[m]}`; return t; }
+/* ================= HEDEF AĞACI: yıllık hedef → aylık adım → günlük görev ================= */
+const goalById = id => { const g=(S.goals||{})[id]; return g&&!g.del?g:null; };
+const kidGoals = g => goals().filter(x=>x.parent===g.id);
+const linkedTasks = g => S.tasks.filter(t=>!t.parent&&(t.hedef===g.id||(g.m==='gorev'&&g.task===t.id)));
+function treeTask(t){ const k=dk(), d=isDone(t,k); let n=0; for(let i=0;i<7;i++) if(isDone(t,addDays(k,-i))) n++;
+  return `<div class="tr-t ${d?'on':''}"><span class="tk">${d?ico('check'):''}</span><span class="tx2"><b>${esc(t.name)}</b><small>${d?'Bugün yapıldı':scheduled(t,k)||isWeekly(t)?'Bugün bekliyor':'Bugün planlı değil'} · son 7 günde ${n} kez</small></span></div>`; }
+function treeGoal(g,lvl){ const key=gPer(g), v=gValue(g,key), pct=Math.min(100,Math.round(v/Math.max(1,g.target)*100)), K=lvl===0?kidGoals(g):[], T=linkedTasks(g);
+  return `<div class="tr-g l${lvl}"><button class="tr-h" data-act="goaled" data-id="${esc(g.id)}"><div class="between"><b>${esc(g.title)}</b><small>${v.toLocaleString('tr-TR')} / ${(+g.target).toLocaleString('tr-TR')} ${esc(gUnit(g))}</small></div><div class="gbar"><i style="width:${pct}%"></i></div><small class="tr-p">${gPerLabel(g,key)}${pct>=100?' · tamam':''}</small></button>
+    ${K.map(x=>treeGoal(x,1)).join('')}${T.map(treeTask).join('')}
+    ${lvl===0&&g.per==='yil'&&!K.length?`<button class="linkb tr-add" data-act="goalsplit" data-id="${esc(g.id)}">${ico('plus')} Aylık adıma böl</button>`:''}
+    ${!T.length&&lvl===0&&!K.length?`<p class="muted tr-none">Bağlı görev yok. Görevi düzenle › Hedef alanından bağlayabilirsin.</p>`:''}</div>`; }
+function openTree(){ const G=goals(), Y=G.filter(g=>g.per==='yil'), M=G.filter(g=>g.per==='ay'&&!(g.parent&&goalById(g.parent)&&goalById(g.parent).per==='yil'));
+  const used=new Set(); G.forEach(g=>linkedTasks(g).forEach(t=>used.add(t.id))); const free=S.tasks.filter(t=>!t.parent&&!used.has(t.id));
+  modal(`<h3>Hedef ağacı</h3><p class="muted" style="margin:2px 0 12px">Büyük hedef, aylık adımı ve her gün yaptığın görevler bir arada. İlerleme kayıtlarından kendiliğinden hesaplanır.</p>
+    ${G.length?[...Y,...M].map(g=>treeGoal(g,0)).join(''):`<button class="gempty" data-act="goaled" data-id=""><b>Önce bir hedef koy</b><span>Örneğin yılda 24 kitap. Sonra aylık adıma bölüp görevlerini bağlarsın.</span></button>`}
+    ${free.length&&G.length?`<details class="tr-free"><summary>${free.length} görev bir hedefe bağlı değil</summary><p class="muted" style="font-size:var(--t-meta);margin:6px 0">Bir göreve dokun, Hedef alanından seç.</p><div class="chips">${free.map(t=>`<button class="chip" data-act="edit" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div></details>`:''}
+    <button class="btn ghost" style="width:100%;margin-top:14px" data-act="goaled" data-id="">${ico('plus')} Hedef ekle</button>`); }
+function goalTreeBits(g){ const P=g.parent&&goalById(g.parent), K=kidGoals(g), T=linkedTasks(g);
+  let h=''; if(P) h+=`<span class="gup">${esc(P.title)} hedefinin bu ayki adımı</span>`;
+  if(K.length) h+=`<span class="gkids">${K.map(x=>{ const k2=gPer(x), v=gValue(x,k2); return `<span class="${v>=x.target?'ok':''}">${esc(x.title)}: ${v} / ${x.target}</span>`; }).join('')}</span>`;
+  if(T.length) h+=`<span class="gtasks">${T.map(t=>`<span class="${isDone(t,dk())?'ok':''}">${esc(t.name)}</span>`).join('')}</span>`;
+  return h; }
+
+/* ================= AKŞAM DEĞERLENDİRMESİ ================= */
+const rvCfg = () => ({on:true, at:'21:00', ...((S.ui||{}).rvw||{})});
+const rvOf = k => (S.days[k]||{}).rv || null;
+const prioOf = k => { const y=rvOf(addDays(k,-1)); return y&&y.p ? y.p : ''; };
+function rvDue(){ const c=rvCfg(); if(!c.on) return false; const n=new Date(), [h,m]=c.at.split(':').map(Number), de=S.ui.dayEnd!=null?+S.ui.dayEnd:3;
+  return n.getHours()*60+n.getMinutes()>=h*60+m || n.getHours()<de; }
+function prioCard(){ const k=dk(), p=prioOf(k); if(!p) return ''; const d=!!(S.days[k]||{}).pd;
+  return `<button class="prio ${d?'done':''}" data-act="prio" aria-pressed="${d}"><span class="pk">${d?ico('check'):''}</span><span class="tx2"><small>Bugünün önceliği</small><b>${esc(p)}</b></span></button>`; }
+function rvCard(){ if(!rvDue()) return ''; const r=rvOf(dk());
+  if(r) return r.p?`<button class="rvcard doneish" data-act="rvopen"><small>Yarının önceliği</small><b>${esc(r.p)}</b></button>`:'';
+  return `<button class="rvcard" data-act="rvopen"><small>Günü değerlendir</small><b>Üç kısa soru, yarının önceliği</b></button>`; }
+function openRv(k=dk()){ const r=rvOf(k)||{}, p=prioOf(k), pd=(S.days[k]||{}).pd;
+  modal(`<h3>Günü değerlendir</h3><p class="muted" style="margin:2px 0 12px">${fmtDate(k)}</p><div class="form">
+    ${p?`<div class="surebox" style="margin-top:0;padding-top:0;border:0"><span class="lab">Bugünkü önceliğin: ${esc(p)}</span>${seg(pd===true?'1':pd===false?'0':'',[['1','Yaptım'],['0','Yapamadım']],'rvpd')}</div>`:''}
+    <label><span class="lab">Bugün iyi giden ne oldu?</span><textarea id="rv_g" rows="2" maxlength="300">${esc(r.g||'')}</textarea></label>
+    <label><span class="lab">Neyi daha iyi yapardım?</span><textarea id="rv_b" rows="2" maxlength="300">${esc(r.b||'')}</textarea></label>
+    <label><span class="lab">Yarın tek önceliğim ne?</span><input id="rv_p" maxlength="80" value="${esc(r.p||'')}" placeholder="Ör. Sunumun ilk taslağını bitirmek"></label>
+    <button class="btn turq" data-act="rvsave" data-id="${k}">Kaydet</button>
+    <button class="linkb" style="margin-top:4px;font-size:var(--t-meta)" data-act="rvlog">Önceki değerlendirmeler</button></div>`); }
+function openRvLog(){ const L=Object.keys(S.days).filter(k=>rvOf(k)).sort().reverse().slice(0,30);
+  let done=0, tot=0; L.forEach(k=>{ const n=addDays(k,1); if(rvOf(k).p&&n<dk()){ tot++; if((S.days[n]||{}).pd) done++; } });
+  modal(`<h3>Önceki değerlendirmeler</h3>${tot?`<p class="muted" style="margin:2px 0 10px">Son önceliklerinin ${done} / ${tot} tanesini yaptın.</p>`:''}
+    ${L.length?L.map(k=>{ const r=rvOf(k), n=(S.days[addDays(k,1)]||{}).pd; return `<div class="rvlog"><b>${fmtDate(k)}</b>${r.g?`<p><span>İyi giden:</span> ${esc(r.g)}</p>`:''}${r.b?`<p><span>Daha iyi:</span> ${esc(r.b)}</p>`:''}${r.p?`<p><span>Ertesi gün önceliği:</span> ${esc(r.p)}${addDays(k,1)<=dk()?(n?' ✓':addDays(k,1)<dk()?' · yapılmadı':''):''}</p>`:''}</div>`; }).join(''):'<p class="muted">Henüz değerlendirme yok.</p>'}`); }
+function rvQueue(today,now){ const c=rvCfg(), q=[]; if(!c.on) return q;
+  for(let i=0;i<7;i++){ const k=addDays(today,i); if(rvOf(k)) continue; const at=atOf(k,c.at); if(at>now) q.push({at:new Date(at).toISOString(), title:'Günü değerlendir', body:'Bugün ne iyi gitti? Yarın tek önceliğin ne?', tag:`rv-${k}`}); }
+  return q; }
+function rvSetHtml(){ const c=rvCfg(); return `<div class="panel"><h3>Akşam değerlendirmesi</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Bu saatten sonra Bugün sayfasında üç kısa soru çıkar. Yazdığın öncelik ertesi sabah en üstte durur.</p>
+  <label class="switch"><span><b>Değerlendirmeyi göster</b><small>Bildirimler açıksa bu saatte hatırlatır</small></span><input type="checkbox" data-f="rvOn" ${c.on?'checked':''}></label>
+  ${c.on?`<label class="switch"><span><b>Saat</b></span><input type="time" value="${esc(c.at)}" data-f="rvAt" style="max-width:130px"></label>`:''}</div>`; }
+
+/* ================= ODAK ZAMANLAYICISI ================= */
+let FC=null, fcInt=null; try{ FC=JSON.parse(localStorage.getItem('sefer-fc'))||null; }catch(e){ FC=null; }
+const fcSave = () => { try{ FC?localStorage.setItem('sefer-fc',JSON.stringify(FC)):localStorage.removeItem('sefer-fc'); }catch(e){} };
+const fcLeft = () => FC?(FC.running?FC.endAt-Date.now():FC.left):0;
+const foOf = k => ((S.days[k]||{}).fo)||{};
+const foMin = k => Object.values(foOf(k)).reduce((a,b)=>a+(+b||0),0);
+const hmin = m => m>=60?`${Math.floor(m/60)} sa${m%60?` ${m%60} dk`:''}`:`${m} dk`;
+function fcTaskList(){ const k=dk(); return S.tasks.filter(t=>!t.parent&&!t.vakit).sort((a,b)=>((scheduled(b,k)&&!isDone(b,k))-(scheduled(a,k)&&!isDone(a,k)))); }
+function openFocus(sel){ if(FC) return renderFocus(); const m=String(S.ui.fcMin||25), L=fcTaskList(), wk=fcWeek();
+  modal(`<h3>Odaklan</h3><p class="muted" style="margin:2px 0 12px">Bir iş seç ve süreyi başlat. Bitince odak dakikaların kaydedilir.${wk.tot?` Bu hafta ${hmin(wk.tot)} odaklandın.`:''}</p><div class="form">
+    <label><span class="lab">Neye odaklanacaksın?</span><select id="fc_t"><option value="">Serbest çalışma</option>${L.map(t=>`<option value="${esc(t.id)}" ${sel===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
+    <div><span class="lab">Süre</span>${seg(m,[['15','15 dk'],['25','25 dk'],['45','45 dk'],['60','60 dk']],'fcmin')}</div>
+    <button class="btn turq" data-act="fcgo">Başlat</button></div>`); }
+function renderFocus(){ if(!FC) return; const t=S.tasks.find(x=>x.id===FC.tid), left=fcLeft();
+  modal(`<h3>${t?esc(t.name):'Serbest çalışma'}</h3><p class="muted" style="margin-top:2px">Odak süresi. Telefonu bırak, tek işe bak.</p>
+    <div class="zikr" style="cursor:default">${ringSvg(1-left/FC.total)}<span class="zc"><b id="fcv">${mmss(left)}</b><small>${Math.round(FC.total/60000)} dakika</small></span></div>
+    <div class="between"><button class="btn ghost" data-act="fcstop">Vazgeç</button>
+      <button class="btn ${FC.running?'ghost':'turq'}" data-act="${FC.running?'fcpause':'fcresume'}" style="min-width:120px">${FC.running?'Duraklat':'Devam et'}</button>
+      <button class="btn ghost" data-act="fcend">Şimdi bitir</button></div>`); }
+function fcTick(){ if(!FC||!FC.running) return; const left=fcLeft(), C=2*Math.PI*104;
+  const v=$('fcv'); if(v){ v.textContent=mmss(left); const z=$('zring'); if(z) z.setAttribute('stroke-dasharray',`${C*(1-left/FC.total)} ${C}`); }
+  const h=$('fch'); if(h) h.textContent=`${mmss(left)} kaldı`;
+  if(left<=0) fcFinish(true); }
+function fcFinish(full,quiet){ if(!FC) return; const el=FC.total-Math.max(0,fcLeft()), min=full?Math.round(FC.total/60000):Math.floor(el/60000), tid=FC.tid;
+  FC=null; clearInterval(fcInt); fcSave();
+  const t=S.tasks.find(x=>x.id===tid);
+  if(min>=1){ const r=rec(); r.fo=r.fo||{}; const key=tid||'_'; r.fo[key]=(+r.fo[key]||0)+min; save(); }
+  if(full&&!quiet){ beep(); vib([200,100,200]); }
+  if(t&&t.type==='timer'&&!isDone(t,dk())&&min>=(+t.goal||10)){ closeModal(); completeTask(t.id); toast(`${min} dakika odaklandın. ${t.name} tamamlandı.`); return; }
+  render();
+  if(quiet){ if(min>=1) toast(`Odak süren doldu: ${min} dakika kaydedildi.`); return; }
+  modal(`<h3>${min>=1?'Odak tamam':'Odak kaydedilmedi'}</h3><p class="muted" style="margin:2px 0 12px">${min>=1?`${min} dakika kaydedildi${t?`, ${esc(t.name)}`:''}. Bugün toplam ${hmin(foMin(dk()))}.`:'Bir dakikadan kısa sürdü.'}</p><div class="form">
+    ${t&&!isDone(t,dk())?`<button class="btn turq" data-act="fcdone" data-id="${esc(t.id)}">Görevi de tamamla</button>`:''}
+    <button class="btn ghost" data-act="fcagain" data-id="${esc(tid||'')}">Bir tur daha</button></div>`); }
+function fcRestore(){ if(!FC) return; if(FC.running&&fcLeft()<=0) return fcFinish(true,true); if(FC.running) fcInt=setInterval(fcTick,250); }
+function fcCard(){ if(S.ui.fc===false) return ''; const today=foMin(dk());
+  if(FC){ const t=S.tasks.find(x=>x.id===FC.tid); return `<button class="fccard on" data-act="fcopen"><span class="tx2"><small>Odak · ${t?esc(t.name):'Serbest çalışma'}</small><b id="fch">${mmss(fcLeft())} ${FC.running?'kaldı':'duraklatıldı'}</b></span>${ico('timer')}</button>`; }
+  return `<button class="fccard" data-act="fcopen"><span class="tx2"><small>Odak${today?` · bugün ${hmin(today)}`:''}</small><b>Odaklan</b></span>${ico('timer')}</button>`; }
+function fcWeek(ws=wkStart(dk())){ const days=[], per={}; let tot=0; for(let i=0;i<7;i++){ const k=addDays(ws,i), o=foOf(k), m=foMin(k); days.push([k,m]); tot+=m; Object.entries(o).forEach(([id,v])=>{ per[id]=(per[id]||0)+(+v||0); }); } return {days,per,tot}; }
+function focusStats(){ let any=false; for(let i=0;i<28;i++) if(foMin(addDays(dk(),-i))){ any=true; break; } if(!any) return '';
+  const W=fcWeek(), P=fcWeek(addDays(wkStart(dk()),-7)), mx=Math.max(25,...W.days.map(d=>d[1])), top=Object.entries(W.per).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const nm=id=>id==='_'?'Serbest çalışma':((S.tasks.find(t=>t.id===id)||{}).name||'Silinmiş görev');
+  const diff=W.tot-P.tot;
+  return `<div class="panel fcstat"><div class="between"><h3>Odak</h3><button class="linkb" data-act="fcopen">Odaklan</button></div>
+    <div class="gnum"><b>${hmin(W.tot)}</b><span> bu hafta${P.tot?` · geçen hafta ${hmin(P.tot)} (${diff>=0?'+':'−'}${hmin(Math.abs(diff))})`:''}</span></div>
+    <div class="fcbars">${W.days.map(([k,m])=>`<div class="fcb ${k===dk()?'now':''}" title="${fmtDate(k)}: ${m} dk"><i style="height:${Math.round(m/mx*100)}%"></i><small>${WD2[wd(k)]}</small></div>`).join('')}</div>
+    ${top.length?`<div class="fctop">${top.map(([id,m])=>`<div class="log"><span>${esc(nm(id))}</span><b>${hmin(m)}</b></div>`).join('')}</div>`:''}</div>`; }
 /* ================= NAMAZ VAKİTLERİ ================= */
 const VAKIT=[['imsak','İmsak','Fajr'],['sabah','Sabah','Sabah'],['gunes','Güneş','Sunrise'],['ogle','Öğle','Dhuhr'],['ikindi','İkindi','Asr'],['aksam','Akşam','Maghrib'],['yatsi','Yatsı','Isha']];
 let VK={}; try{ VK=JSON.parse(localStorage.getItem('sefer-vakit'))||{}; }catch(e){ VK={}; }
@@ -2653,6 +2768,7 @@ function buildQueue(extra){
   q.push(...rapQueue(today,now));
   q.push(...ajQueue(today,now));
   q.push(...repQueue(today,now));
+  q.push(...rvQueue(today,now));
   if(extra) q.push(extra);
   return q.sort((a,b)=>a.at<b.at?-1:1).slice(0,240);
 }
@@ -3026,7 +3142,7 @@ function taskRow(t,k=dk()){
   else if(ty==='hatim'&&!t.quran&&!hasBook(t)){ hint='Kitabını girmek için dokun'; } else if(ty==='hatim'){ const h=hProg(t), g=effGoal(t); hint = `${!t.quran&&t.proj?esc(t.proj)+', ':''}${d?`bugün ${e.n} sayfa, `:prog?`bugün ${prog}${g?' / '+g:''} sayfa, `:g?`bugün ${g} sayfa hedef, `:''}sayfa ${h.cur} / ${h.total}${h.juz?`, ${h.juz}. cüz`:''}`; hbar=`<span class="mbar"><i style="width:${h.pct}%;background:${col(t)}"></i></span>`; }
   return `<button class="task ${d?'done':''} ${t.id===justDone?'pop':''}" data-act="toggle" data-id="${esc(t.id)}" aria-pressed="${d}">
     <span class="medal" style="--c:${col(t)}">${ico(icoFor(t))}</span>
-    <span class="tx"><b>${esc(t.name)}</b><small ${run?`id="tmh-${esc(t.id)}" style="color:var(--turq)"`:''}>${hint}</small>${hbar}</span>
+    <span class="tx"><b>${esc(t.name)}</b><small ${run?`id="tmh-${esc(t.id)}" style="color:var(--turq)"`:''}>${hint}</small>${t.hedef&&goalById(t.hedef)?`<small class="tgoal">Hedef: ${esc(goalById(t.hedef).title)}</small>`:''}${hbar}</span>
     ${st?`<span class="streak" title="${st} ${isWeekly(t)?'haftalık':'günlük'} seri">${ico('flame')}${st}${isWeekly(t)?' hf':''}</span>`:''}
     ${t.quick&&ty==='count'?`<span class="qctl">${(prog||(d&&e.n))?`<span class="qbtn" data-act="qminus" data-id="${esc(t.id)}" role="button" aria-label="Bir azalt">−</span>`:''}<span class="qbtn plus" aria-hidden="true">+</span></span>`
       : !d&&ty==='count'&&+t.goal&&prog ? `<span class="mring">${arcSvg(prog/+t.goal,34,3.5,'var(--gc,var(--saffron))',prog>999?'999+':prog,'t:'+t.id)}</span>`
@@ -3081,7 +3197,7 @@ function vBugun(){
   const ex=excuseBox(), left2=excuseLeft(), barP=need?Math.min(100,n/need*100):100;
   const exToday=excused(k);
   return `<div class="cols v-bugun"><div class="a-hero">
-    ${S.tasks.some(t=>!t.parent)?todayCard():''}${ajCard()}${focusNow()?`<button class="focuscard" data-act="wsum" data-id="${addDays(wkStart(dk()),-7)}"><small>Bu haftanın odağı</small><b>${esc(focusNow())}</b></button>`:''}${nmzCard(vnow)}${flowCard()}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
+    ${prioCard()}${S.tasks.some(t=>!t.parent)?todayCard():''}${rvCard()}${fcCard()}${ajCard()}${focusNow()?`<button class="focuscard" data-act="wsum" data-id="${addDays(wkStart(dk()),-7)}"><small>Bu haftanın odağı</small><b>${esc(focusNow())}</b></button>`:''}${nmzCard(vnow)}${flowCard()}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
     ${gV}${gD}${gG}${gS}
     ${!gV&&!gD&&!gG&&!gS&&T.length&&T.every(t=>isDone(t,k))?allDoneCard():''}${!S.tasks.filter(t=>!t.parent).length?emptyCard():''}
     ${W.length?`<div class="group"><div class="ghead"><h3>Bu hafta</h3><small>${W.filter(t=>weekMet(t,wkStart(k))).length} / ${W.length} hedef tamam</small></div>${W.map(t=>taskRow(t)).join('')}</div>`:''}
@@ -3137,7 +3253,7 @@ function vTakip(){
   return `<header class="phead"><h1>İstatistik</h1><p>Görevlerinin ${chainPct()===100?'hepsini':'en az %'+chainPct()+({50:"'sini",75:"'ini",90:"'ını"}[chainPct()]||"'ini")} yaptığın her gün zincire bir halka eklenir.</p></header>
     <div class="tk-grid"><div class="tk-top">${seriCard()}${goalsSec()}${yolCard()}
     ${vCal()}</div><div class="tk-r">
-    ${readChart()}
+    ${focusStats()}${readChart()}
  ${S.tasks.some(t=>t.type==='hatim'||(t.type==='pages'&&hasBook(t)))?`<div class="hsec"><h3>Hatim ve kitaplar</h3><div class="hgrid">${S.tasks.filter(t=>!t.parent&&(t.type==='hatim'||t.type==='books'||(t.type==='pages'&&hasBook(t)))).map(t=>t.type==='books'?booksGroup(t):t.quran||hasBook(t)?hatimCard(t):`<button class="hcard hempty" data-act="bedit" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><span>Okuduğun kitabı, sayfa sayısını ve bitirme hedefini gir.</span></button>`).join('')}</div></div>`:''}
     <button class="panel rapbtn" data-act="rapor"><b>Dua grubu raporu</b><span>Son raporundan bugüne kadar okudukların, gruba göndermeye hazır.</span></button>
     <h3 class="morehead">Daha fazla</h3>
@@ -3205,6 +3321,7 @@ function editTask(id){
     ${t.remind?`<label><span class="lab">Saat</span><input type="time" value="${esc(t.remind)}" data-f="remind" data-id="${esc(t.id)}"></label>`:''}
     ${t.rv&&t.rv.v?`<div class="g2"><label><span class="lab">Vakit</span><select data-f="rvv" data-id="${esc(t.id)}">${VAKIT.map(([v,l])=>`<option value="${v}" ${t.rv.v===v?'selected':''}>${l}</option>`).join('')}</select></label>
       <label><span class="lab">Dakika (önce: eksi)</span><input type="number" value="${esc(t.rv.off||0)}" data-f="rvoff" data-id="${esc(t.id)}"></label></div>${S.cityId?'':'<p class="muted" style="font-size:var(--t-meta)">Önce Ayarlar → Hatırlatma\'dan şehrini seç.</p>'}`:''}
+    ${goals().length?`<label><span class="lab">Hangi hedefe hizmet ediyor?</span><select data-f="hedef" data-id="${esc(t.id)}"><option value="">Yok</option>${goals().map(g=>`<option value="${esc(g.id)}" ${t.hedef===g.id?'selected':''}>${esc(g.title)}</option>`).join('')}</select></label>`:''}
     <label><span class="lab">Grup</span><select data-f="grp" data-id="${esc(t.id)}"><option value="ib" ${t.dini&&t.cat!=='saglik'?'selected':''}>İbadet</option><option value="ge" ${!t.dini&&t.cat!=='saglik'?'selected':''}>Gelişim</option><option value="sa" ${t.cat==='saglik'?'selected':''}>Sağlık</option></select></label>
     ${readTask(t)?`<label class="ck" style="margin:8px 0"><input type="checkbox" data-f="listen" data-id="${esc(t.id)}" ${canListen(t)?'checked':''}> Kitap dinleme de sayılsın <small class="muted">(sayfaya eklenmez; günlük dinleme hedefine ulaşınca görev tamam olur)</small></label>`:''}
     ${t.type==='count'?`<div class="g2"><label><span class="lab">Birim</span><input value="${esc(t.unit||'')}" data-f="unit" data-id="${esc(t.id)}" placeholder="bardak, mola…"></label><label class="ck" style="align-self:end"><input type="checkbox" data-f="quick" data-id="${esc(t.id)}" ${t.quick?'checked':''}> Dokununca +1</label></div>`:''}
@@ -3238,7 +3355,7 @@ function vAyarlar(){
       <p class="muted" style="font-size:var(--t-meta);margin-top:10px">Günlerini, hatırlatma saatini ya da sırasını değiştirmek için göreve dokun.</p>`;
   } else if(setTab==='hatirlatma'){
     const withTime=S.tasks.filter(t=>t.remind||(t.rv&&t.rv.v));
-    body=pushHtml()+nmzHtml()+rapSetHtml()+`<div class="panel"><h3>Takvim hatırlatmaları</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Bildirim kullanamıyorsan hatırlatmaları telefonunun takvimine de ekleyebilirsin. Görevlere saat vermek için Görevler sekmesinde göreve dokun.</p>
+    body=pushHtml()+nmzHtml()+rvSetHtml()+rapSetHtml()+`<div class="panel"><h3>Takvim hatırlatmaları</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Bildirim kullanamıyorsan hatırlatmaları telefonunun takvimine de ekleyebilirsin. Görevlere saat vermek için Görevler sekmesinde göreve dokun.</p>
       <label class="switch"><span><b>Günlük özet hatırlatması</b><small>Her gün bu saatte tüm görevler için bir hatırlatma</small></span><input type="time" id="rmt" value="${esc(S.remindAll||'')}" data-f="remindAll" style="max-width:130px"></label>
       <div class="rlist2">${withTime.length?withTime.map(t=>`<div class="log"><span>${esc(t.name)} <span class="muted">(${esc(isWeekly(t)?'her gün':dayTxt(t))})</span></span><b>${esc(t.remind||rvTxt(t))}</b></div>`).join(''):'<p class="muted" style="font-size:var(--t-body)">Henüz saat verilmiş görev yok.</p>'}</div>
       <button class="btn" style="margin-top:14px" data-act="ics">${ico('bell')} Takvimime ekle</button>
@@ -3257,6 +3374,7 @@ function vAyarlar(){
       <h3 style="margin-top:20px">Bugün listesi</h3>${seg(u.dense!==false?'1':'0',[['1','Kompakt'],['0','Geniş']],'uiDense')}
       <h3 style="margin-top:20px">Günün akışı</h3>${seg(u.flow===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiFlow')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında namaz vakitleri, saatli görevler ve ajanda işleri tek çizelgede.</p>
       <h3 style="margin-top:20px">Gün ne zaman bitsin?</h3>${seg(String(u.dayEnd!=null?u.dayEnd:3),[['0','00.00'],['2','02.00'],['3','03.00'],['4','04.00']],'uiDayEnd')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bu saatten önce yaptıkların bir önceki güne sayılır. Gece geç saatte yaptığın tesbihat ya da okuma dünün kaydına geçer.</p>
+      <h3 style="margin-top:20px">Odak kartı</h3>${seg(u.fc===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiFc')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında odak zamanlayıcısını açan kart.</p>
       <h3 style="margin-top:20px">Günün satırı</h3>${seg(u.quote===false?'0':'1',[['1','Göster'],['0','Gizle']],'uiQuote')}<p class="muted" style="font-size:var(--t-meta);margin-top:6px">Bugün sayfasında kütüphanendeki alıntılardan biri.</p>
       ${u.quote===false?'':`<button class="btn ghost" style="margin-top:8px" data-act="siqtopics">${ico('ilim')} Konular: ${(u.quoteTopics||[]).length?esc((u.quoteTopics||[]).slice(0,2).join(', '))+((u.quoteTopics||[]).length>2?` +${u.quoteTopics.length-2}`:''):'Tümü'}</button>`}</div>
       <div class="panel"><h3>Ses ve titreşim</h3>
@@ -3513,7 +3631,7 @@ const ACT={
   goalex:k=>{ const E=window._glEx; if(!E) return; E.has(k)?E.delete(k):E.add(k); window._glUpd&&window._glUpd(); },
   goalper:v=>{ window._glPer=v; document.querySelectorAll('#sheet [data-act="goalper"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); const e=$('gl_m'); if(e) e.dispatchEvent(new Event('input')); },
   goalsave:id=>{ const t=goalDraft(); if(!+$('gl_n').value) return toast('Hedef sayıyı yaz.'); S.goals=S.goals||{}; const nid=id||'g'+Date.now().toString(36), old=S.goals[nid]||{};
-    S.goals[nid]={...old,id:nid,per:t.per,m:t.m,target:t.target,task:t.task,unit:t.unit,ex:[...(window._glEx||[])],title:$('gl_title').value.trim()||t.auto,since:old.since||dk(),cnt:old.cnt||{},u:Date.now()}; save(); closeModal(); render(); toast(id?'Hedef güncellendi.':'Hedef eklendi.'); },
+    S.goals[nid]={...old,id:nid,per:t.per,m:t.m,target:t.target,task:t.task,unit:t.unit,ex:[...(window._glEx||[])],title:$('gl_title').value.trim()||t.auto,parent:t.per==='ay'?($('gl_p').value||undefined):undefined,since:old.since||dk(),cnt:old.cnt||{},u:Date.now()}; save(); closeModal(); render(); toast(id?'Hedef güncellendi.':'Hedef eklendi.'); },
   goaldel:id=>{ const g=(S.goals||{})[id]; if(!g) return; g.del=true; g.u=Date.now(); save(); closeModal(); render(); toast('Hedef silindi.',{label:'Geri al',fn:()=>{ delete g.del; g.u=Date.now(); save(); render(); }}); },
   goalc:v=>{ const [id,d]=v.split('|'), g=(S.goals||{})[id]; if(!g) return; const key=gPer(g); g.cnt=g.cnt||{}; g.cnt[key]=Math.max(0,(+g.cnt[key]||0)+(+d)); g.u=Date.now(); vib(8); save(); render(); },
   qhp:d=>{ const el=$('qhn'); el.value=Math.max(1,(+el.value||0)+(+d)); },
@@ -3620,6 +3738,29 @@ const ACT={
   uiFont:v=>{ S.ui.font=+v; save(); applyUI(); render(); },
   uiDayEnd:v=>{ S.ui.dayEnd=+v; save(); render(); toast(v==='0'?'Gün gece yarısı bitiyor.':`Gün gece ${v==='2'?'02':v==='3'?'03':'04'}.00'te bitiyor.`); },
   uiQuote:v=>{ S.ui.quote=v==='1'; save(); render(); },
+  uiFc:v=>{ S.ui.fc=v==='1'; save(); render(); },
+  tree:()=>openTree(),
+  goalsplit:id=>{ const g=goalById(id); if(!g) return; const ex=kidGoals(g)[0]; if(ex){ toast('Bu hedefin zaten aylık adımı var.'); return openGoal(ex.id); }
+    const key=gPer(g), v=gValue(g,key), ml=12-(+dk().slice(5,7))+1, per=Math.max(1,Math.ceil(Math.max(0,g.target-v)/ml)), nid='g'+Date.now().toString(36);
+    const tn=g.m==='gorev'?' '+((S.tasks.find(x=>x.id===g.task)||{}).name||''):'';
+    S.goals[nid]={id:nid,per:'ay',m:g.m,target:per,task:g.task,unit:g.unit,ex:[],title:`Ayda ${per} ${gUnit(g)}${tn}`,parent:id,since:dk(),cnt:{},u:Date.now()};
+    save(); render(); openTree(); toast(`Aylık adım eklendi: ayda ${per} ${gUnit(g)}. Kalan ${ml} ayda hedefe ulaşırsın.`); },
+  prio:()=>{ const r=rec(); r.pd=!r.pd; if(!r.pd) delete r.pd; vib(10); save(); render(); if(r.pd) toast('Bugünün önceliği tamam.'); },
+  rvopen:()=>openRv(),
+  rvlog:()=>openRvLog(),
+  rvpd:v=>{ const r=rec(); r.pd=v==='1'; save(); document.querySelectorAll('#sheet [data-act="rvpd"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); },
+  rvsave:k=>{ const o={g:$('rv_g').value.trim(),b:$('rv_b').value.trim(),p:$('rv_p').value.trim(),at:Date.now()}; if(!o.g&&!o.b&&!o.p) return toast('En az bir soruyu yanıtla.');
+    rec(k).rv=o; save(); closeModal(); render(); toast(o.p?'Kaydedildi. Yarın sabah önceliğin en üstte olacak.':'Değerlendirme kaydedildi.'); },
+  fcopen:()=>openFocus(),
+  fcmin:v=>{ const sel=$('fc_t')?.value||''; S.ui.fcMin=+v; save(false); openFocus(sel); },
+  fcgo:()=>{ const tid=$('fc_t').value||'', ms=(+S.ui.fcMin||25)*60000; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume&&actx.resume(); }catch(e){}
+    FC={tid,total:ms,left:ms,running:true,endAt:Date.now()+ms}; fcSave(); clearInterval(fcInt); fcInt=setInterval(fcTick,250); renderFocus(); render(); },
+  fcpause:()=>{ if(!FC) return; FC.left=Math.max(0,FC.endAt-Date.now()); FC.running=false; clearInterval(fcInt); fcSave(); renderFocus(); render(); },
+  fcresume:()=>{ if(!FC) return; FC.endAt=Date.now()+FC.left; FC.running=true; fcSave(); clearInterval(fcInt); fcInt=setInterval(fcTick,250); renderFocus(); render(); },
+  fcend:()=>fcFinish(false),
+  fcstop:()=>{ FC=null; clearInterval(fcInt); fcSave(); closeModal(); render(); toast('Odak iptal edildi.'); },
+  fcdone:id=>{ closeModal(); toggleTask(id); },
+  fcagain:id=>openFocus(id),
   siqtopics:()=>siTopicsSheet(),
   siqtsave:()=>{ S.ui.quoteTopics=[...document.querySelectorAll('#sheet input[data-qt]:checked')].map(x=>x.dataset.qt); save(); closeModal(); siQ.key=''; siLoadQuote(); render(); toast(S.ui.quoteTopics.length?'Günün satırı seçtiğin konulardan gelecek.':'Günün satırı tüm arşivden gelecek.'); },
   siqtall:()=>{ document.querySelectorAll('#sheet input[data-qt]').forEach(x=>x.checked=false); },
@@ -3686,6 +3827,8 @@ document.addEventListener('change',e=>{
     if(n){ r.prog[id]=n; if(r.done[id]) r.done[id].n=n; } else { delete r.prog[id]; delete r.done[id]; }
     recomputeParents(); save(); render(); openDay(k); return toast(n?`O gün ${n} sayfa olarak düzeltildi.`:'O günün kaydı silindi.'); }
   if(f==='dex'){ const k=el.dataset.id; if(el.checked&&excuseLeft(k)<=0){ el.checked=false; return toast('Bu ayki mazeret hakların bitti.'); } rec(k).excused=el.checked; save(); render(); return openDay(k); }
+  if(f==='rvOn'){ S.ui.rvw={...rvCfg(),on:el.checked}; save(); render(); return; }
+  if(f==='rvAt'){ if(el.value){ S.ui.rvw={...rvCfg(),at:el.value}; save(); render(); } return; }
   if(f==='riskTime'){ S.riskTime=el.value||'21:00'; save(); return; }
   if(f==='riskOn'){ S.riskOn=el.checked; save(); return; }
   if(f==='nmzOn'){ S.nmz={...nmz(),on:el.checked}; save(); render(); if(el.checked&&!pushOn()) toast('Bildirimlerin gelmesi için yukarıdan bildirimleri de aç.'); return; }
@@ -3749,7 +3892,7 @@ if(!S.cityId && !S.cityAuto){ S.cityId='62737'; S.cityAuto=true; }
 addHatim(); convKitap(); addCuma(); convMulti(); fixQuranPages(); mergeQuran(); dedupeKids(); yolSync();
 // Açılıştaki otomatik eklemeler 'yeni değişiklik' sayılmasın: yoksa başka cihazda silinmiş görevler geri gelir
 (S.tasks||[]).forEach(t=>{ if(!t.u) taskSnap[t.id]=taskJson(t); });
-readHash(); dilOff(); kildimFromUrl(); actFromUrl(); dropScreen(); raporFromUrl(); tmRestore(); applyUI(); save(false); render(); maybeWeekSummary(); loadCities(); loadVakit();
+readHash(); dilOff(); kildimFromUrl(); actFromUrl(); dropScreen(); raporFromUrl(); tmRestore(); fcRestore(); applyUI(); save(false); render(); maybeWeekSummary(); loadCities(); loadVakit();
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initCloud); else initCloud();
 siInit();
 try{ localStorage.removeItem('sefer-abh'); }catch(e){}
