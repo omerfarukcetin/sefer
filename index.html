@@ -908,7 +908,10 @@ body:has(#modal.open) #toast{bottom:auto!important;top:calc(14px + env(safe-area
 .tr-h{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}.tr-h small{color:var(--mist);font-size:var(--t-meta)}.tr-p{display:block;margin-top:4px}
 .tr-t{display:flex;gap:10px;align-items:center;margin:8px 0 0 12px}.tr-t .tk{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--lapis3);display:grid;place-items:center}.tr-t.on .tk{background:var(--turq);border-color:var(--turq);color:var(--lapis)}.tr-t .tk svg{width:12px;height:12px}
 .tr-t b{display:block;font-size:var(--t-body);font-weight:600}.tr-t small{color:var(--mist);font-size:var(--t-tiny)}.tr-none{font-size:var(--t-meta);margin:8px 0 0 12px}.tr-add{margin:8px 0 0 12px;font-size:var(--t-meta)}.tr-free{margin-top:14px}.tr-free summary{cursor:pointer;color:var(--mist)}
-.rvlog{padding:10px 0;border-bottom:1px solid var(--lapis3)}.rvlog p{margin:4px 0 0;font-size:var(--t-body)}.rvlog p span{color:var(--mist)}
+.quit .qdays{display:flex;flex-direction:column;align-items:center;min-width:44px}.quit .qdays b{font-size:1.35em;color:var(--turq);line-height:1}.quit .qdays small{font-size:var(--t-tiny);color:var(--mist)}
+.qbig{text-align:center}.qbig b{display:block;font-size:3.4em;line-height:1;color:var(--turq)}.qbig span{color:var(--mist)}
+.qstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.qstats div{background:var(--lapis2);border:1px solid var(--lapis3);border-radius:12px;padding:10px;text-align:center}.qstats b{display:block;font-size:1.2em}.qstats small{color:var(--mist);font-size:var(--t-tiny)}
+.qdots{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin-top:6px}.qdots i{aspect-ratio:1;border-radius:50%;background:var(--lapis3)}.qdots i.on{background:var(--turq)}.qdots i.bad{background:var(--red,#e5484d)}.qdots i.off{opacity:.35}
 .fcbars{display:flex;gap:6px;height:90px;align-items:flex-end;margin:12px 0 4px}.fcb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.fcb i{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:var(--turq);opacity:.85}.fcb.now i{background:var(--saffron)}.fcb small{font-size:var(--t-tiny);color:var(--mist)}.fctop{margin-top:8px}
 .hsince{display:block;color:var(--mist);font-size:var(--t-tiny);margin-top:2px}
 .flow h3{margin:0}.fl-hd{display:inline-flex;align-items:center;gap:6px}.fl-x{width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--mist);display:grid;place-items:center;cursor:pointer}.fl-x .ico{width:14px;height:14px}.fl-list{margin-top:10px;position:relative}
@@ -1806,7 +1809,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='149';
+const CFG=window.SEFER_CONFIG||{}, VER='150';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -1834,7 +1837,7 @@ function mergeDays(older,newer){
 function mergeState(local,remote){
   const lAt=+local.updatedAt||0, rAt=+remote.updatedAt||0, newer=rAt>=lAt?remote:local, older=newer===remote?local:remote;
   const byU=(a,b)=>{ const o={...(a||{})}; for(const [k,v] of Object.entries(b||{})) if(!o[k]||(+(v&&v.u)||0)>=(+(o[k]&&o[k].u)||0)) o[k]=v; return o; };
-  return merge({...newer, days:mergeDays(older.days,newer.days), ...mergeTasks(older,newer), yol:byU(older.yol,newer.yol), muh:byU(older.muh,newer.muh), goals:byU(older.goals,newer.goals), aj:{items:byU((older.aj||{}).items,(newer.aj||{}).items), lists:((+((older.aj||{}).lu)||0)>(+((newer.aj||{}).lu)||0)?(older.aj||{}).lists:(newer.aj||{}).lists)||(older.aj||{}).lists, lu:Math.max(+((older.aj||{}).lu)||0,+((newer.aj||{}).lu)||0)}, yolSeen:Math.max(+older.yolSeen||0,+newer.yolSeen||0)||undefined, updatedAt:Math.max(lAt,rAt)});
+  return merge({...newer, days:mergeDays(older.days,newer.days), ...mergeTasks(older,newer), yol:byU(older.yol,newer.yol), muh:byU(older.muh,newer.muh), goals:byU(older.goals,newer.goals), quit:byU(older.quit,newer.quit), aj:{items:byU((older.aj||{}).items,(newer.aj||{}).items), lists:((+((older.aj||{}).lu)||0)>(+((newer.aj||{}).lu)||0)?(older.aj||{}).lists:(newer.aj||{}).lists)||(older.aj||{}).lists, lu:Math.max(+((older.aj||{}).lu)||0,+((newer.aj||{}).lu)||0)}, yolSeen:Math.max(+older.yolSeen||0,+newer.yolSeen||0)||undefined, updatedAt:Math.max(lAt,rAt)});
 }
 /* görevler tek tek birleşir: her görevin son değişme zamanı (u) ve silinenlerin izi (tdel) */
 function mergeTasks(older,newer){
@@ -2424,36 +2427,42 @@ function goalTreeBits(g){ const P=g.parent&&goalById(g.parent), K=kidGoals(g), T
   if(T.length) h+=`<span class="gtasks">${T.map(t=>`<span class="${isDone(t,dk())?'ok':''}">${esc(t.name)}</span>`).join('')}</span>`;
   return h; }
 
-/* ================= AKŞAM DEĞERLENDİRMESİ ================= */
-const rvCfg = () => ({on:true, at:'21:00', ...((S.ui||{}).rvw||{})});
-const rvOf = k => (S.days[k]||{}).rv || null;
-const prioOf = k => { const y=rvOf(addDays(k,-1)); return y&&y.p ? y.p : ''; };
-function rvDue(){ const c=rvCfg(); if(!c.on) return false; const n=new Date(), [h,m]=c.at.split(':').map(Number), de=S.ui.dayEnd!=null?+S.ui.dayEnd:3;
-  return n.getHours()*60+n.getMinutes()>=h*60+m || n.getHours()<de; }
-function prioCard(){ const k=dk(), p=prioOf(k); if(!p) return ''; const d=!!(S.days[k]||{}).pd;
-  return `<button class="prio ${d?'done':''}" data-act="prio" aria-pressed="${d}"><span class="pk">${d?ico('check'):''}</span><span class="tx2"><small>Bugünün önceliği</small><b>${esc(p)}</b></span></button>`; }
-function rvCard(){ if(!rvDue()) return ''; const r=rvOf(dk());
-  if(r) return r.p?`<button class="rvcard doneish" data-act="rvopen"><small>Yarının önceliği</small><b>${esc(r.p)}</b></button>`:'';
-  return `<button class="rvcard" data-act="rvopen"><small>Günü değerlendir</small><b>Üç kısa soru, yarının önceliği</b></button>`; }
-function openRv(k=dk()){ const r=rvOf(k)||{}, p=prioOf(k), pd=(S.days[k]||{}).pd;
-  modal(`<h3>Günü değerlendir</h3><p class="muted" style="margin:2px 0 12px">${fmtDate(k)}</p><div class="form">
-    ${p?`<div class="surebox" style="margin-top:0;padding-top:0;border:0"><span class="lab">Bugünkü önceliğin: ${esc(p)}</span>${seg(pd===true?'1':pd===false?'0':'',[['1','Yaptım'],['0','Yapamadım']],'rvpd')}</div>`:''}
-    <label><span class="lab">Bugün iyi giden ne oldu?</span><textarea id="rv_g" rows="2" maxlength="300">${esc(r.g||'')}</textarea></label>
-    <label><span class="lab">Neyi daha iyi yapardım?</span><textarea id="rv_b" rows="2" maxlength="300">${esc(r.b||'')}</textarea></label>
-    <label><span class="lab">Yarın tek önceliğim ne?</span><input id="rv_p" maxlength="80" value="${esc(r.p||'')}" placeholder="Ör. Sunumun ilk taslağını bitirmek"></label>
-    <button class="btn turq" data-act="rvsave" data-id="${k}">Kaydet</button>
-    <button class="linkb" style="margin-top:4px;font-size:var(--t-meta)" data-act="rvlog">Önceki değerlendirmeler</button></div>`); }
-function openRvLog(){ const L=Object.keys(S.days).filter(k=>rvOf(k)).sort().reverse().slice(0,30);
-  let done=0, tot=0; L.forEach(k=>{ const n=addDays(k,1); if(rvOf(k).p&&n<dk()){ tot++; if((S.days[n]||{}).pd) done++; } });
-  modal(`<h3>Önceki değerlendirmeler</h3>${tot?`<p class="muted" style="margin:2px 0 10px">Son önceliklerinin ${done} / ${tot} tanesini yaptın.</p>`:''}
-    ${L.length?L.map(k=>{ const r=rvOf(k), n=(S.days[addDays(k,1)]||{}).pd; return `<div class="rvlog"><b>${fmtDate(k)}</b>${r.g?`<p><span>İyi giden:</span> ${esc(r.g)}</p>`:''}${r.b?`<p><span>Daha iyi:</span> ${esc(r.b)}</p>`:''}${r.p?`<p><span>Ertesi gün önceliği:</span> ${esc(r.p)}${addDays(k,1)<=dk()?(n?' ✓':addDays(k,1)<dk()?' · yapılmadı':''):''}</p>`:''}</div>`; }).join(''):'<p class="muted">Henüz değerlendirme yok.</p>'}`); }
-function rvQueue(today,now){ const c=rvCfg(), q=[]; if(!c.on) return q;
-  for(let i=0;i<7;i++){ const k=addDays(today,i); if(rvOf(k)) continue; const at=atOf(k,c.at); if(at>now) q.push({at:new Date(at).toISOString(), title:'Günü değerlendir', body:'Bugün ne iyi gitti? Yarın tek önceliğin ne?', tag:`rv-${k}`}); }
-  return q; }
-function rvSetHtml(){ const c=rvCfg(); return `<div class="panel"><h3>Akşam değerlendirmesi</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Bu saatten sonra Bugün sayfasında üç kısa soru çıkar. Yazdığın öncelik ertesi sabah en üstte durur.</p>
-  <label class="switch"><span><b>Değerlendirmeyi göster</b><small>Bildirimler açıksa bu saatte hatırlatır</small></span><input type="checkbox" data-f="rvOn" ${c.on?'checked':''}></label>
-  ${c.on?`<label class="switch"><span><b>Saat</b></span><input type="time" value="${esc(c.at)}" data-f="rvAt" style="max-width:130px"></label>`:''}</div>`; }
-
+/* ================= BIRAKMAK İSTEDİKLERİN: temiz gün sayacı ================= */
+const QUIT_MS=[1,3,7,14,21,30,60,90,180,365,730,1000];
+const quits = () => Object.values(S.quit||{}).filter(q=>!q.del).sort((a,b)=>(a.ord||0)-(b.ord||0)||a.id.localeCompare(b.id));
+const qClean = q => Math.max(0,daysBetween0(q.since,dk()));
+const qBest = q => Math.max(qClean(q),...(q.hist||[]).map(h=>daysBetween0(h.from,h.to)+1));
+const qNext = n => QUIT_MS.find(m=>m>n) || Math.ceil((n+1)/365)*365;
+const qPrev = n => [0,...QUIT_MS].filter(m=>m<=n).pop();
+const qSaved = q => (+q.cost||0)*daysBetween0(q.start||q.since,dk()) - (+q.cost||0)*(q.slips||[]).length;
+const qLbl = n => n>=365&&n%365===0?`${n/365} yıl`:`${n} gün`;
+function quitRow(q){ const n=qClean(q), nx=qNext(n), pv=qPrev(n), pct=Math.round((n-pv)/Math.max(1,nx-pv)*100);
+  return `<button class="task quit" data-act="qopen" data-id="${esc(q.id)}"><span class="medal" style="--c:var(--turq)">${ico('flame')}</span>
+    <span class="tx"><b>${esc(q.name)}</b><small>${n?`${n} gündür temiz`:'Bugün yeniden başladın'} · sıradaki: ${qLbl(nx)}</small><span class="mbar"><i style="width:${pct}%;background:var(--turq)"></i></span></span>
+    <span class="qdays"><b>${n}</b><small>gün</small></span></button>`; }
+function quitSec(){ const Q=quits(); if(!Q.length) return '';
+  return `<div class="group g-qt"><div class="ghead"><h3>Bıraktıklarım</h3><button class="linkb" data-act="qnew" style="font-size:var(--t-meta)">${ico('plus')} Ekle</button></div><div class="tcard">${Q.map(quitRow).join('')}</div></div>`; }
+function qDots(q){ let h=''; const sl=new Set(q.slips||[]), st=q.start||q.since; for(let i=29;i>=0;i--){ const k=addDays(dk(),-i); h+=`<i class="${k<st?'off':sl.has(k)?'bad':'on'}" title="${fmtDate(k)}"></i>`; } return h; }
+function openQuit(id){ const q=(S.quit||{})[id]; if(!q) return; const n=qClean(q), nx=qNext(n), b=qBest(q), sv=qSaved(q), sl=(q.slips||[]).length;
+  modal(`<h3>${esc(q.name)}</h3><p class="muted" style="margin:2px 0 12px">${fmtDate(q.since)} gününden beri</p>
+    <div class="qbig"><b>${n}</b><span>gün temiz</span></div>
+    <p class="muted" style="text-align:center;margin:4px 0 12px">${nx-n===1?'Yarın':`${nx-n} gün sonra`} ${qLbl(nx)} olacak.</p>
+    <div class="qstats"><div><b>${b}</b><small>en uzun seri</small></div><div><b>${sl}</b><small>kez bozuldu</small></div>${+q.cost?`<div><b>${Math.max(0,Math.round(sv)).toLocaleString('tr-TR')} ₺</b><small>cepte kalan</small></div>`:''}</div>
+    <span class="lab" style="margin-top:14px">Son 30 gün</span><div class="qdots">${qDots(q)}</div>
+    <div class="form" style="margin-top:14px">
+      <button class="btn red" data-act="qslip" data-id="${esc(id)}">${(q.slips||[]).includes(dk())?'Bugün bozuldu olarak işaretli':'Bugün bozuldu'}</button>
+      <details class="fold"><summary><span>Düzenle</span></summary><div class="form" style="margin-top:10px">
+        <label><span class="lab">Ad</span><input id="qt_n" maxlength="40" value="${esc(q.name)}"></label>
+        <div class="g2"><label><span class="lab">Temiz başlangıcı</span><input id="qt_s" type="date" value="${esc(q.since)}" max="${dk()}"></label>
+          <label><span class="lab">Günlük tasarruf (₺, isteğe bağlı)</span><input id="qt_c" type="number" inputmode="decimal" min="0" value="${esc(q.cost||'')}"></label></div>
+        <button class="btn" data-act="qsave" data-id="${esc(id)}">Kaydet</button>
+        <button class="btn ghost" data-act="qdel" data-id="${esc(id)}">Listeden sil</button></div></details></div>`); }
+function openQuitNew(){ modal(`<h3>Bırakmak istediğin bir şey</h3><p class="muted" style="margin:2px 0 12px">Her gün kendiliğinden temiz gün sayılır. Bozulduğu gün işaretlersin, sayaç baştan başlar; en uzun serin saklanır.</p><div class="form">
+    <label><span class="lab">Ne?</span><input id="qt_n" maxlength="40" placeholder="Ör. Gece telefona bakmak, şeker, sigara"></label>
+    <div class="chips">${['Gece geç yatmak','Şeker','Sosyal medyada gezinmek','Sigara','Gereksiz alışveriş'].map(x=>`<button class="chip" type="button" onclick="document.getElementById('qt_n').value='${x}'">${x}</button>`).join('')}</div>
+    <div class="g2"><label><span class="lab">Ne zamandan beri temizsin?</span><input id="qt_s" type="date" value="${dk()}" max="${dk()}"></label>
+      <label><span class="lab">Günlük tasarruf (₺, isteğe bağlı)</span><input id="qt_c" type="number" inputmode="decimal" min="0" placeholder="0"></label></div>
+    <button class="btn turq" data-act="qsave" data-id="">Ekle</button></div>`); setTimeout(()=>$('qt_n')?.focus(),80); }
 /* ================= ODAK ZAMANLAYICISI ================= */
 let FC=null, fcInt=null; try{ FC=JSON.parse(localStorage.getItem('sefer-fc'))||null; }catch(e){ FC=null; }
 const fcSave = () => { try{ FC?localStorage.setItem('sefer-fc',JSON.stringify(FC)):localStorage.removeItem('sefer-fc'); }catch(e){} };
@@ -2768,7 +2777,6 @@ function buildQueue(extra){
   q.push(...rapQueue(today,now));
   q.push(...ajQueue(today,now));
   q.push(...repQueue(today,now));
-  q.push(...rvQueue(today,now));
   if(extra) q.push(extra);
   return q.sort((a,b)=>a.at<b.at?-1:1).slice(0,240);
 }
@@ -3197,8 +3205,8 @@ function vBugun(){
   const ex=excuseBox(), left2=excuseLeft(), barP=need?Math.min(100,n/need*100):100;
   const exToday=excused(k);
   return `<div class="cols v-bugun"><div class="a-hero">
-    ${prioCard()}${S.tasks.some(t=>!t.parent)?todayCard():''}${rvCard()}${fcCard()}${ajCard()}${focusNow()?`<button class="focuscard" data-act="wsum" data-id="${addDays(wkStart(dk()),-7)}"><small>Bu haftanın odağı</small><b>${esc(focusNow())}</b></button>`:''}${nmzCard(vnow)}${flowCard()}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
-    ${gV}${gD}${gG}${gS}
+    ${S.tasks.some(t=>!t.parent)?todayCard():''}${fcCard()}${ajCard()}${focusNow()?`<button class="focuscard" data-act="wsum" data-id="${addDays(wkStart(dk()),-7)}"><small>Bu haftanın odağı</small><b>${esc(focusNow())}</b></button>`:''}${nmzCard(vnow)}${flowCard()}${S.ui.quote===false?'':`<div id="siq">${siQuoteHtml()}</div>`}</div><div class="a-tasks">
+    ${gV}${gD}${gG}${gS}${quitSec()}
     ${!gV&&!gD&&!gG&&!gS&&T.length&&T.every(t=>isDone(t,k))?allDoneCard():''}${!S.tasks.filter(t=>!t.parent).length?emptyCard():''}
     ${W.length?`<div class="group"><div class="ghead"><h3>Bu hafta</h3><small>${W.filter(t=>weekMet(t,wkStart(k))).length} / ${W.length} hedef tamam</small></div>${W.map(t=>taskRow(t)).join('')}</div>`:''}
     ${doneItems.length?`<details class="group donegrp" ${doneOpen?'open':''} ontoggle="doneOpen=this.open"><summary>${ico('check')} ${doneItems.length} görev tamamlandı</summary><div class="tcard">${doneItems.map(rowOf).join('')}</div></details>`:''}
@@ -3348,6 +3356,8 @@ function vAyarlar(){
       <div class="ghead" style="margin-top:20px"><h3>Görevlerin</h3><small>${S.tasks.filter(t=>!t.parent).length} görev</small></div><div class="tlist tcard">${S.tasks.filter(t=>!t.parent).map(t=>`<button class="trow2 g-${t.cat==='saglik'?'sa':t.dini?'ib':'ge'}" data-act="edit" data-id="${esc(t.id)}"><span class="medal sm" style="--c:${col(t)}">${ico(icoFor(t))}</span>
       <span class="tx"><b>${esc(t.name)}</b><small>${t.cat==='saglik'?'Sağlık · ':t.dini?'İbadet · ':''}${esc(taskSummary(t))}</small></span><span class="chev">›</span></button>`).join('')}</div>
       <button class="btn" style="width:100%;margin-top:12px" data-act="add">${ico('plus')} Görev ekle</button>
+      <div class="panel"><h3>Bıraktıklarım</h3><p class="muted" style="font-size:var(--t-body);margin-bottom:8px">${quits().length?`${quits().map(q=>`${esc(q.name)}: ${qClean(q)} gün`).join(', ')}.`:'Bırakmak istediğin alışkanlıklar için temiz gün sayacı. Zincire sayılmaz.'}</p>
+        <button class="btn" data-act="qnew">${ico('plus')} Ekle</button></div>
       <div class="panel"><h3>Kaza takibi</h3><p class="muted" style="font-size:var(--t-body);margin-bottom:8px">${kz()?(()=>{const st=kzStats();return `${fmtN(st.nLeft)} namaz${st.O.tot?`, ${fmtN(st.O.left)} oruç`:''} kaldı.`;})():'Kaza namazı ve orucu borcunu gir, kıldıkça işaretle. Zincire sayılmaz.'}</p>
         <button class="btn" data-act="${kz()?'kzset':'kzopen'}">${kz()?'Borcu düzenle':'Kaza takibini başlat'}</button></div>
       <div class="panel"><h3>Hazır görevler</h3><p class="muted" style="font-size:var(--t-body);margin-bottom:8px">Sağlık için hazır ayarlı görevler. Dokununca eklenir; zincire sayılmaz, istersen düzenleyebilirsin.</p>
@@ -3355,7 +3365,7 @@ function vAyarlar(){
       <p class="muted" style="font-size:var(--t-meta);margin-top:10px">Günlerini, hatırlatma saatini ya da sırasını değiştirmek için göreve dokun.</p>`;
   } else if(setTab==='hatirlatma'){
     const withTime=S.tasks.filter(t=>t.remind||(t.rv&&t.rv.v));
-    body=pushHtml()+nmzHtml()+rvSetHtml()+rapSetHtml()+`<div class="panel"><h3>Takvim hatırlatmaları</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Bildirim kullanamıyorsan hatırlatmaları telefonunun takvimine de ekleyebilirsin. Görevlere saat vermek için Görevler sekmesinde göreve dokun.</p>
+    body=pushHtml()+nmzHtml()+rapSetHtml()+`<div class="panel"><h3>Takvim hatırlatmaları</h3><p class="muted" style="font-size:var(--t-body);line-height:1.5">Bildirim kullanamıyorsan hatırlatmaları telefonunun takvimine de ekleyebilirsin. Görevlere saat vermek için Görevler sekmesinde göreve dokun.</p>
       <label class="switch"><span><b>Günlük özet hatırlatması</b><small>Her gün bu saatte tüm görevler için bir hatırlatma</small></span><input type="time" id="rmt" value="${esc(S.remindAll||'')}" data-f="remindAll" style="max-width:130px"></label>
       <div class="rlist2">${withTime.length?withTime.map(t=>`<div class="log"><span>${esc(t.name)} <span class="muted">(${esc(isWeekly(t)?'her gün':dayTxt(t))})</span></span><b>${esc(t.remind||rvTxt(t))}</b></div>`).join(''):'<p class="muted" style="font-size:var(--t-body)">Henüz saat verilmiş görev yok.</p>'}</div>
       <button class="btn" style="margin-top:14px" data-act="ics">${ico('bell')} Takvimime ekle</button>
@@ -3745,12 +3755,19 @@ const ACT={
     const tn=g.m==='gorev'?' '+((S.tasks.find(x=>x.id===g.task)||{}).name||''):'';
     S.goals[nid]={id:nid,per:'ay',m:g.m,target:per,task:g.task,unit:g.unit,ex:[],title:`Ayda ${per} ${gUnit(g)}${tn}`,parent:id,since:dk(),cnt:{},u:Date.now()};
     save(); render(); openTree(); toast(`Aylık adım eklendi: ayda ${per} ${gUnit(g)}. Kalan ${ml} ayda hedefe ulaşırsın.`); },
-  prio:()=>{ const r=rec(); r.pd=!r.pd; if(!r.pd) delete r.pd; vib(10); save(); render(); if(r.pd) toast('Bugünün önceliği tamam.'); },
-  rvopen:()=>openRv(),
-  rvlog:()=>openRvLog(),
-  rvpd:v=>{ const r=rec(); r.pd=v==='1'; save(); document.querySelectorAll('#sheet [data-act="rvpd"]').forEach(b=>b.classList.toggle('on',b.dataset.id===v)); },
-  rvsave:k=>{ const o={g:$('rv_g').value.trim(),b:$('rv_b').value.trim(),p:$('rv_p').value.trim(),at:Date.now()}; if(!o.g&&!o.b&&!o.p) return toast('En az bir soruyu yanıtla.');
-    rec(k).rv=o; save(); closeModal(); render(); toast(o.p?'Kaydedildi. Yarın sabah önceliğin en üstte olacak.':'Değerlendirme kaydedildi.'); },
+  qnew:()=>openQuitNew(),
+  qopen:id=>openQuit(id),
+  qsave:id=>{ const name=($('qt_n').value||'').trim(); if(!name) return toast('Adını yaz.'); const since=$('qt_s').value&&$('qt_s').value<=dk()?$('qt_s').value:dk(), cost=Math.max(0,+$('qt_c').value||0);
+    S.quit=S.quit||{}; const nid=id||'q'+Date.now().toString(36), old=S.quit[nid]||{};
+    S.quit[nid]={...old,id:nid,name,since,start:old.start&&old.start<since?old.start:since,cost:cost||undefined,slips:old.slips||[],hist:old.hist||[],ord:old.ord??quits().length,u:Date.now()};
+    save(); closeModal(); render(); toast(id?'Kaydedildi.':`Eklendi. ${qClean(S.quit[nid])} gün temiz.`); },
+  qslip:id=>{ const q=(S.quit||{})[id]; if(!q) return; const k=dk();
+    if((q.slips||[]).includes(k)){ // geri al
+      q.slips=q.slips.filter(x=>x!==k); const h=(q.hist||[]).pop(); if(h&&h.to===addDays(k,-1)) q.since=h.from; else if(h) q.hist.push(h); q.u=Date.now(); save(); render(); openQuit(id); return toast('Geri alındı.'); }
+    if(!confirmTwice('qslip'+id)) return toast('Sayaç baştan başlar. Emin isen bir daha dokun.');
+    const n=qClean(q); if(n>0){ q.hist=[...(q.hist||[]),{from:q.since,to:addDays(k,-1)}]; } q.slips=[...(q.slips||[]),k]; q.since=k; q.u=Date.now(); save(); render(); openQuit(id);
+    toast(n?`${n} günlük seri kayda geçti. Yarın yeniden 1. gün.`:'İşaretlendi.'); },
+  qdel:id=>{ const q=(S.quit||{})[id]; if(!q) return; if(!confirmTwice('qdel'+id)) return toast('Silmek için bir daha dokun.'); q.del=true; q.u=Date.now(); save(); closeModal(); render(); toast('Silindi.',{label:'Geri al',fn:()=>{ delete q.del; q.u=Date.now(); save(); render(); }}); },
   fcopen:()=>openFocus(),
   fcmin:v=>{ const sel=$('fc_t')?.value||''; S.ui.fcMin=+v; save(false); openFocus(sel); },
   fcgo:()=>{ const tid=$('fc_t').value||'', ms=(+S.ui.fcMin||25)*60000; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume&&actx.resume(); }catch(e){}
@@ -3827,8 +3844,6 @@ document.addEventListener('change',e=>{
     if(n){ r.prog[id]=n; if(r.done[id]) r.done[id].n=n; } else { delete r.prog[id]; delete r.done[id]; }
     recomputeParents(); save(); render(); openDay(k); return toast(n?`O gün ${n} sayfa olarak düzeltildi.`:'O günün kaydı silindi.'); }
   if(f==='dex'){ const k=el.dataset.id; if(el.checked&&excuseLeft(k)<=0){ el.checked=false; return toast('Bu ayki mazeret hakların bitti.'); } rec(k).excused=el.checked; save(); render(); return openDay(k); }
-  if(f==='rvOn'){ S.ui.rvw={...rvCfg(),on:el.checked}; save(); render(); return; }
-  if(f==='rvAt'){ if(el.value){ S.ui.rvw={...rvCfg(),at:el.value}; save(); render(); } return; }
   if(f==='riskTime'){ S.riskTime=el.value||'21:00'; save(); return; }
   if(f==='riskOn'){ S.riskOn=el.checked; save(); return; }
   if(f==='nmzOn'){ S.nmz={...nmz(),on:el.checked}; save(); render(); if(el.checked&&!pushOn()) toast('Bildirimlerin gelmesi için yukarıdan bildirimleri de aç.'); return; }
