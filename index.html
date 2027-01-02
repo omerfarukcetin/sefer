@@ -1269,7 +1269,7 @@ let toastAct=null;
 function toast(m,act){ const t=$('toast'); toastAct=act||null; const ok=/tamam|eklendi|kaydedildi|işaretlendi|silindi|düzeltildi|geri alındı|bitti|tebrik/i.test(m), warn=/yaz\.|gir\.|olmalı|çok fazla|yok\.|eşitlen|hata|bağlan/i.test(m);
   t.className=''; t.innerHTML=`<span class="tic ${warn?'w':ok?'o':''}">${ico(warn?'info':ok?'check':'info')}</span><span class="ttx"></span>${act?`<button class="tact" data-act="toastact">${act.label}</button>`:''}`; t.querySelector('.ttx').textContent=m;
   void t.offsetWidth; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>{ t.classList.remove('show'); toastAct=null; },act?5000:(m.length>70?4200:2800)); }
-function modal(h){ $('sheet').innerHTML=`<button class="shx" data-act="close" aria-label="Kapat">${ico('xmark')}</button>`+h; $('modal').classList.add('open'); }
+function modal(h){ delete $('sheet').dataset.quit; $('sheet').innerHTML=`<button class="shx" data-act="close" aria-label="Kapat">${ico('xmark')}</button>`+h; $('modal').classList.add('open'); }
 let afterClose=null;
 function closeModal(){ $('modal').classList.remove('open'); if(afterClose){ const f=afterClose; afterClose=null; f(); } }
 
@@ -1809,7 +1809,7 @@ function savePages(id,n){
 }
 
 /* ================= BULUT EŞİTLEME (Supabase, Emanet ile aynı hesap) ================= */
-const CFG=window.SEFER_CONFIG||{}, VER='150';
+const CFG=window.SEFER_CONFIG||{}, VER='151';
 const DIL_ENABLED=false; // İngilizce rehberi şimdilik kapalı; veriler (S.lang) ve kod duruyor
 function dilOff(){ if(DIL_ENABLED) return; const n=S.tasks.length; S.tasks=S.tasks.filter(t=>t.type!=='lang'); if(S.tasks.length!==n) save(); if(tab==='dil') tab='bugun'; }
 let sb=null, sbUser=null, cloudMsg='', saveT=null, saving=false, pendingSave=false, lastPull=0, authMode='in';
@@ -2434,7 +2434,22 @@ const qClean = q => Math.max(0,daysBetween0(q.since,dk()));
 const qBest = q => Math.max(qClean(q),...(q.hist||[]).map(h=>daysBetween0(h.from,h.to)+1));
 const qNext = n => QUIT_MS.find(m=>m>n) || Math.ceil((n+1)/365)*365;
 const qPrev = n => [0,...QUIT_MS].filter(m=>m<=n).pop();
-const qSaved = q => (+q.cost||0)*daysBetween0(q.start||q.since,dk()) - (+q.cost||0)*(q.slips||[]).length;
+const qSaved = q => { if(q.nefes&&NF){ const v=nfSaved(q); if(v!=null) return v; } return (+q.cost||0)*daysBetween0(q.start||q.since,dk()) - (+q.cost||0)*(q.slips||[]).length; };
+/* Nefes (aynı adresteki /sigara sitesi): marka ve günlük adet onun ayarından, fiyatlar zam geçmişinden. Sefer yalnızca okur. */
+let NF=null; try{ NF=JSON.parse(localStorage.getItem('sefer-nefes'))||null; }catch(e){ NF=null; }
+const nfAyar = () => { try{ return JSON.parse(localStorage.getItem('sigara_ayar'))||null; }catch(e){ return null; } };
+const nfAdet = () => Math.min(100,Math.max(1,+(nfAyar()||{}).adet||20));
+async function nfLoad(force){ const mid=(nfAyar()||{}).marka||'marlboro';
+  if(NF&&NF.mid===mid&&!force&&Date.now()-NF.at<864e5) return NF;
+  try{ const base=new URL('../sigara/',location.href), get=async u=>{ const r=await fetch(new URL(u,base),{cache:'no-cache'}); if(!r.ok) throw new Error(r.status); return r.json(); };
+    const M=await get('markalar.json'), L=M.markalar||[], m=L.find(x=>x.id===mid)||L[0]||{id:'marlboro',ad:'Marlboro',dosya:'fiyatlar.json'}, F=await get(m.dosya);
+    NF={mid:m.id, ad:F.marka||m.ad, pa:+F.paketteki_adet||20, list:(F.fiyatlar||[]).map(f=>[f.tarih,+f.fiyat]).filter(x=>x[1]>0).sort((x,y)=>x[0]<y[0]?-1:1), at:Date.now()};
+    try{ localStorage.setItem('sefer-nefes',JSON.stringify(NF)); }catch(e){}
+    if(quits().some(q=>q.nefes)){ render(); const o=$('modal').classList.contains('open')&&$('sheet').dataset.quit; if(o) openQuit(o); } }catch(e){}
+  return NF; }
+function nfPrice(k){ if(!NF||!NF.list.length) return null; let p=null; for(const [d,f] of NF.list){ if(d<=k) p=f; else break; } return p; }
+function nfSaved(q){ if(!NF||!NF.list.length) return null; const adet=nfAdet(), sl=new Set(q.slips||[]), end=dk(); let s=0, k=q.start||q.since, n=0;
+  while(k<=end&&n<20000){ if(!sl.has(k)){ const p=nfPrice(k); if(p!=null) s+=p/NF.pa*adet; } k=addDays(k,1); n++; } return s; }
 const qLbl = n => n>=365&&n%365===0?`${n/365} yıl`:`${n} gün`;
 function quitRow(q){ const n=qClean(q), nx=qNext(n), pv=qPrev(n), pct=Math.round((n-pv)/Math.max(1,nx-pv)*100);
   return `<button class="task quit" data-act="qopen" data-id="${esc(q.id)}"><span class="medal" style="--c:var(--turq)">${ico('flame')}</span>
@@ -2443,11 +2458,12 @@ function quitRow(q){ const n=qClean(q), nx=qNext(n), pv=qPrev(n), pct=Math.round
 function quitSec(){ const Q=quits(); if(!Q.length) return '';
   return `<div class="group g-qt"><div class="ghead"><h3>Bıraktıklarım</h3><button class="linkb" data-act="qnew" style="font-size:var(--t-meta)">${ico('plus')} Ekle</button></div><div class="tcard">${Q.map(quitRow).join('')}</div></div>`; }
 function qDots(q){ let h=''; const sl=new Set(q.slips||[]), st=q.start||q.since; for(let i=29;i>=0;i--){ const k=addDays(dk(),-i); h+=`<i class="${k<st?'off':sl.has(k)?'bad':'on'}" title="${fmtDate(k)}"></i>`; } return h; }
-function openQuit(id){ const q=(S.quit||{})[id]; if(!q) return; const n=qClean(q), nx=qNext(n), b=qBest(q), sv=qSaved(q), sl=(q.slips||[]).length;
+function openQuit(id){ const q=(S.quit||{})[id]; if(!q) return; if(q.nefes&&!NF) nfLoad(); setTimeout(()=>{ $('sheet').dataset.quit=id; }); const n=qClean(q), nx=qNext(n), b=qBest(q), sv=qSaved(q), sl=(q.slips||[]).length;
   modal(`<h3>${esc(q.name)}</h3><p class="muted" style="margin:2px 0 12px">${fmtDate(q.since)} gününden beri</p>
     <div class="qbig"><b>${n}</b><span>gün temiz</span></div>
     <p class="muted" style="text-align:center;margin:4px 0 12px">${nx-n===1?'Yarın':`${nx-n} gün sonra`} ${qLbl(nx)} olacak.</p>
-    <div class="qstats"><div><b>${b}</b><small>en uzun seri</small></div><div><b>${sl}</b><small>kez bozuldu</small></div>${+q.cost?`<div><b>${Math.max(0,Math.round(sv)).toLocaleString('tr-TR')} ₺</b><small>cepte kalan</small></div>`:''}</div>
+    <div class="qstats"><div><b>${b}</b><small>en uzun seri</small></div><div><b>${sl}</b><small>kez bozuldu</small></div>${+q.cost||(q.nefes&&NF)?`<div><b>${Math.max(0,Math.round(sv)).toLocaleString('tr-TR')} ₺</b><small>cepte kalan</small></div>`:''}</div>
+    ${q.nefes?(NF?`<p class="muted" style="font-size:var(--t-meta);margin:8px 0 0">${esc(NF.ad)}, bugün paket ${nfPrice(dk())} ₺, günde ${nfAdet()} adet. Tasarruf her günün kendi paket fiyatıyla hesaplanır, bozulan günler düşülür. <a class="linkb" href="../sigara/">Nefes'i aç</a></p>`:`<p class="muted" style="font-size:var(--t-meta);margin:8px 0 0">Nefes fiyatları yükleniyor…</p>`):''}
     <span class="lab" style="margin-top:14px">Son 30 gün</span><div class="qdots">${qDots(q)}</div>
     <div class="form" style="margin-top:14px">
       <button class="btn red" data-act="qslip" data-id="${esc(id)}">${(q.slips||[]).includes(dk())?'Bugün bozuldu olarak işaretli':'Bugün bozuldu'}</button>
@@ -2455,14 +2471,19 @@ function openQuit(id){ const q=(S.quit||{})[id]; if(!q) return; const n=qClean(q
         <label><span class="lab">Ad</span><input id="qt_n" maxlength="40" value="${esc(q.name)}"></label>
         <div class="g2"><label><span class="lab">Temiz başlangıcı</span><input id="qt_s" type="date" value="${esc(q.since)}" max="${dk()}"></label>
           <label><span class="lab">Günlük tasarruf (₺, isteğe bağlı)</span><input id="qt_c" type="number" inputmode="decimal" min="0" value="${esc(q.cost||'')}"></label></div>
+        ${nfBox(q.nefes)}
         <button class="btn" data-act="qsave" data-id="${esc(id)}">Kaydet</button>
         <button class="btn ghost" data-act="qdel" data-id="${esc(id)}">Listeden sil</button></div></details></div>`); }
-function openQuitNew(){ modal(`<h3>Bırakmak istediğin bir şey</h3><p class="muted" style="margin:2px 0 12px">Her gün kendiliğinden temiz gün sayılır. Bozulduğu gün işaretlersin, sayaç baştan başlar; en uzun serin saklanır.</p><div class="form">
+function openQuitNew(){ const imp=nfImportable(); modal(`<h3>Bırakmak istediğin bir şey</h3><p class="muted" style="margin:2px 0 12px">Her gün kendiliğinden temiz gün sayılır. Bozulduğu gün işaretlersin, sayaç baştan başlar; en uzun serin saklanır.</p><div class="form">
+    ${imp?`<button class="btn" data-act="nfimp">Nefes'teki sigara sayacını aktar (${fmtDate(imp.birakma)} gününden beri)</button>`:''}
     <label><span class="lab">Ne?</span><input id="qt_n" maxlength="40" placeholder="Ör. Gece telefona bakmak, şeker, sigara"></label>
     <div class="chips">${['Gece geç yatmak','Şeker','Sosyal medyada gezinmek','Sigara','Gereksiz alışveriş'].map(x=>`<button class="chip" type="button" onclick="document.getElementById('qt_n').value='${x}'">${x}</button>`).join('')}</div>
     <div class="g2"><label><span class="lab">Ne zamandan beri temizsin?</span><input id="qt_s" type="date" value="${dk()}" max="${dk()}"></label>
       <label><span class="lab">Günlük tasarruf (₺, isteğe bağlı)</span><input id="qt_c" type="number" inputmode="decimal" min="0" placeholder="0"></label></div>
+    ${nfBox(false)}
     <button class="btn turq" data-act="qsave" data-id="">Ekle</button></div>`); setTimeout(()=>$('qt_n')?.focus(),80); }
+function nfBox(on){ return `<label class="switch"><span><b>Tasarrufu Nefes'teki fiyatlarla hesapla</b><small>${nfAyar()?`Nefes'teki marka ve günde ${nfAdet()} adet kullanılır`:'Nefes açılmamış; Marlboro, günde 20 adet sayılır'}</small></span><input type="checkbox" id="qt_nf" ${on?'checked':''}></label>`; }
+function nfImportable(){ const a=nfAyar(); return a&&/^\d{4}-\d{2}-\d{2}$/.test(a.birakma||'')&&!quits().some(q=>q.nefes) ? a : null; }
 /* ================= ODAK ZAMANLAYICISI ================= */
 let FC=null, fcInt=null; try{ FC=JSON.parse(localStorage.getItem('sefer-fc'))||null; }catch(e){ FC=null; }
 const fcSave = () => { try{ FC?localStorage.setItem('sefer-fc',JSON.stringify(FC)):localStorage.removeItem('sefer-fc'); }catch(e){} };
@@ -3357,7 +3378,7 @@ function vAyarlar(){
       <span class="tx"><b>${esc(t.name)}</b><small>${t.cat==='saglik'?'Sağlık · ':t.dini?'İbadet · ':''}${esc(taskSummary(t))}</small></span><span class="chev">›</span></button>`).join('')}</div>
       <button class="btn" style="width:100%;margin-top:12px" data-act="add">${ico('plus')} Görev ekle</button>
       <div class="panel"><h3>Bıraktıklarım</h3><p class="muted" style="font-size:var(--t-body);margin-bottom:8px">${quits().length?`${quits().map(q=>`${esc(q.name)}: ${qClean(q)} gün`).join(', ')}.`:'Bırakmak istediğin alışkanlıklar için temiz gün sayacı. Zincire sayılmaz.'}</p>
-        <button class="btn" data-act="qnew">${ico('plus')} Ekle</button></div>
+        <button class="btn" data-act="qnew">${ico('plus')} Ekle</button>${nfImportable()?` <button class="btn ghost" data-act="nfimp">Nefes'ten aktar</button>`:''}</div>
       <div class="panel"><h3>Kaza takibi</h3><p class="muted" style="font-size:var(--t-body);margin-bottom:8px">${kz()?(()=>{const st=kzStats();return `${fmtN(st.nLeft)} namaz${st.O.tot?`, ${fmtN(st.O.left)} oruç`:''} kaldı.`;})():'Kaza namazı ve orucu borcunu gir, kıldıkça işaretle. Zincire sayılmaz.'}</p>
         <button class="btn" data-act="${kz()?'kzset':'kzopen'}">${kz()?'Borcu düzenle':'Kaza takibini başlat'}</button></div>
       <div class="panel"><h3>Hazır görevler</h3><p class="muted" style="font-size:var(--t-body);margin-bottom:8px">Sağlık için hazır ayarlı görevler. Dokununca eklenir; zincire sayılmaz, istersen düzenleyebilirsin.</p>
@@ -3757,9 +3778,11 @@ const ACT={
     save(); render(); openTree(); toast(`Aylık adım eklendi: ayda ${per} ${gUnit(g)}. Kalan ${ml} ayda hedefe ulaşırsın.`); },
   qnew:()=>openQuitNew(),
   qopen:id=>openQuit(id),
+  nfimp:()=>{ const a=nfImportable(); if(!a) return; const b=a.birakma>dk()?dk():a.birakma, nid='q'+Date.now().toString(36); S.quit=S.quit||{};
+    S.quit[nid]={id:nid,name:'Sigara',since:b,start:b,slips:[],hist:[],ord:quits().length,nefes:true,u:Date.now()}; save(); render(); openQuit(nid); nfLoad(true); toast(`Aktarıldı: ${qClean(S.quit[nid])} gün temiz.`); },
   qsave:id=>{ const name=($('qt_n').value||'').trim(); if(!name) return toast('Adını yaz.'); const since=$('qt_s').value&&$('qt_s').value<=dk()?$('qt_s').value:dk(), cost=Math.max(0,+$('qt_c').value||0);
     S.quit=S.quit||{}; const nid=id||'q'+Date.now().toString(36), old=S.quit[nid]||{};
-    S.quit[nid]={...old,id:nid,name,since,start:old.start&&old.start<since?old.start:since,cost:cost||undefined,slips:old.slips||[],hist:old.hist||[],ord:old.ord??quits().length,u:Date.now()};
+    S.quit[nid]={...old,id:nid,name,since,start:old.start&&old.start<since?old.start:since,cost:cost||undefined,slips:old.slips||[],hist:old.hist||[],ord:old.ord??quits().length,nefes:$('qt_nf')?.checked||undefined,u:Date.now()};
     save(); closeModal(); render(); toast(id?'Kaydedildi.':`Eklendi. ${qClean(S.quit[nid])} gün temiz.`); },
   qslip:id=>{ const q=(S.quit||{})[id]; if(!q) return; const k=dk();
     if((q.slips||[]).includes(k)){ // geri al
@@ -3907,7 +3930,7 @@ if(!S.cityId && !S.cityAuto){ S.cityId='62737'; S.cityAuto=true; }
 addHatim(); convKitap(); addCuma(); convMulti(); fixQuranPages(); mergeQuran(); dedupeKids(); yolSync();
 // Açılıştaki otomatik eklemeler 'yeni değişiklik' sayılmasın: yoksa başka cihazda silinmiş görevler geri gelir
 (S.tasks||[]).forEach(t=>{ if(!t.u) taskSnap[t.id]=taskJson(t); });
-readHash(); dilOff(); kildimFromUrl(); actFromUrl(); dropScreen(); raporFromUrl(); tmRestore(); fcRestore(); applyUI(); save(false); render(); maybeWeekSummary(); loadCities(); loadVakit();
+readHash(); dilOff(); kildimFromUrl(); actFromUrl(); dropScreen(); raporFromUrl(); tmRestore(); fcRestore(); applyUI(); if(quits().some(q=>q.nefes)) nfLoad(); save(false); render(); maybeWeekSummary(); loadCities(); loadVakit();
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initCloud); else initCloud();
 siInit();
 try{ localStorage.removeItem('sefer-abh'); }catch(e){}
